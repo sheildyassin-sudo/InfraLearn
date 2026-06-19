@@ -1,10 +1,12 @@
-import { cn } from "@/lib/utils/cn";
-import type { HTMLAttributes, ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+'use client';
 
-type AlertVariant = "error" | "success" | "info" | "warning";
+import { cn } from '@/lib/utils/cn';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 
-interface AlertProps extends HTMLAttributes<HTMLDivElement> {
+export type AlertVariant = 'error' | 'success' | 'info' | 'warning';
+
+export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   variant?: AlertVariant;
   icon?: ReactNode;
   dismissible?: boolean;
@@ -19,7 +21,7 @@ const icons: Record<AlertVariant, ReactNode> = {
 };
 
 export function Alert({
-  variant = "info",
+  variant = 'info',
   icon,
   dismissible,
   onDismiss,
@@ -30,18 +32,18 @@ export function Alert({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-lg border px-4 py-3 text-sm",
+        'flex items-start gap-3 rounded-lg border px-4 py-3 text-sm',
         {
-          "border-error/20 bg-error/5 text-error dark:border-error/30 dark:bg-error/10":
-            variant === "error",
-          "border-success/20 bg-success/5 text-success dark:border-success/30 dark:bg-success/10":
-            variant === "success",
-          "border-foreground/10 bg-surface text-foreground":
-            variant === "info",
-          "border-warning/20 bg-warning/5 text-warning dark:border-warning/30 dark:bg-warning/10":
-            variant === "warning",
+          'border-error/20 bg-error/5 text-error dark:border-error/30 dark:bg-error/10':
+            variant === 'error',
+          'border-success/20 bg-success/5 text-success dark:border-success/30 dark:bg-success/10':
+            variant === 'success',
+          'border-foreground/10 bg-surface text-foreground':
+            variant === 'info',
+          'border-warning/20 bg-warning/5 text-warning dark:border-warning/30 dark:bg-warning/10':
+            variant === 'warning',
         },
-        className,
+        className
       )}
       role="alert"
       {...props}

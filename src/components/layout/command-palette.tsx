@@ -2,16 +2,13 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { cn } from "@/lib/utils/cn";
 import {
   Search,
   LayoutDashboard,
   BookOpen,
   User,
-  Network,
-  Server,
-  Shield,
-  GraduationCap,
   CornerDownLeft,
 } from "lucide-react";
 
@@ -24,7 +21,13 @@ interface SearchItem {
   icon: React.ReactNode;
 }
 
-const searchItems: SearchItem[] = [
+interface CommandPaletteProps {
+  open: boolean;
+  onClose: () => void;
+  courses?: { id: string; title: string; description: string }[];
+}
+
+const navigationItems: SearchItem[] = [
   {
     id: "dashboard",
     label: "Dashboard",
@@ -49,51 +52,26 @@ const searchItems: SearchItem[] = [
     category: "account",
     icon: <User className="h-4 w-4" />,
   },
-  {
-    id: "course-networking",
-    label: "Computer Networking Fundamentals",
-    href: "/courses/1",
-    description: "TCP/IP, DNS, HTTP, network architecture",
-    category: "course",
-    icon: <Network className="h-4 w-4" />,
-  },
-  {
-    id: "course-cloud",
-    label: "Cloud Infrastructure Essentials",
-    href: "/courses/2",
-    description: "AWS, Docker, Kubernetes, cloud computing",
-    category: "course",
-    icon: <Server className="h-4 w-4" />,
-  },
-  {
-    id: "course-security",
-    label: "Security & Encryption",
-    href: "/courses/3",
-    description: "TLS, PKI, encryption, secure protocols",
-    category: "course",
-    icon: <Shield className="h-4 w-4" />,
-  },
-  {
-    id: "course-advanced",
-    label: "Advanced Network Design",
-    href: "/courses/4",
-    description: "BGP, OSPF, Anycast, load balancing",
-    category: "course",
-    icon: <GraduationCap className="h-4 w-4" />,
-  },
 ];
 
-interface CommandPaletteProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-export function CommandPalette({ open, onClose }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, courses = [] }: CommandPaletteProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+
+  const searchItems: SearchItem[] = [
+    ...navigationItems,
+    ...courses.map((course) => ({
+      id: `course-${course.id}`,
+      label: course.title,
+      href: `/courses/${course.id}`,
+      description: course.description,
+      category: "course" as const,
+      icon: <Image src="/branding/infralearn-icon.png" alt="" width={16} height={16} className="h-4 w-4" />,
+    })),
+  ];
 
   const results = query.trim()
     ? searchItems.filter(

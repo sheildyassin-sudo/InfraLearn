@@ -1,18 +1,18 @@
-import { cn } from "@/lib/utils/cn";
-import type { HTMLAttributes } from "react";
+import { cn } from '@/lib/utils/cn';
+import type { HTMLAttributes } from 'react';
 
-interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
+export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
   value: number;
   max?: number;
-  size?: "sm" | "md";
-  variant?: "default" | "accent";
+  size?: 'sm' | 'md';
+  variant?: 'default' | 'accent';
 }
 
 export function Progress({
   value,
   max = 100,
-  size = "sm",
-  variant = "default",
+  size = 'sm',
+  variant = 'default',
   className,
   ...props
 }: ProgressProps) {
@@ -21,19 +21,19 @@ export function Progress({
   return (
     <div
       className={cn(
-        "w-full overflow-hidden rounded-full bg-surface-hover",
+        'w-full overflow-hidden rounded-full bg-surface-hover',
         {
-          "h-1.5": size === "sm",
-          "h-2": size === "md",
+          'h-1.5': size === 'sm',
+          'h-2': size === 'md',
         },
-        className,
+        className
       )}
       {...props}
     >
       <div
-        className={cn("h-full rounded-full transition-all duration-500", {
-          "bg-foreground": variant === "default",
-          "bg-accent": variant === "accent",
+        className={cn('h-full rounded-full transition-all duration-500', {
+          'bg-foreground': variant === 'default',
+          'bg-accent': variant === 'accent',
         })}
         style={{ width: `${pct}%` }}
       />

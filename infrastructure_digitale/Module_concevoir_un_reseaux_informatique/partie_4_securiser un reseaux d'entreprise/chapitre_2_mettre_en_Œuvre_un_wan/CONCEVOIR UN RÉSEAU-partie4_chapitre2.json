@@ -1,0 +1,562 @@
+{
+  "metadata": {
+    "source_file_context": "Partie4_Chapitre2_Mettre_En_Oeuvre_WAN.pdf",
+    "chapitre": "Chapitre 2",
+    "titre_chapitre": "Mettre en œuvre un WAN",
+    "total_content_blocks": 32,
+    "estimated_read_time_min": 25
+  },
+  "key_concepts_badges": [
+    "VPN IPsec",
+    "ACL (Listes de contrôle d'accès)",
+    "NAT/PAT",
+    "WAN Technologies",
+    "Modèle OSI",
+    "Tunneling",
+    "Adressage IP",
+    "Sécurité réseau"
+  ],
+  "learning_objectives": [
+    "Comprendre les principes fondamentaux de sécurité des réseaux WAN et les technologies de connectivité associées",
+    "Maîtriser la conception et le déploiement des VPN site-à-site et client-à-site avec IPsec",
+    "Configurer et appliquer les listes de contrôle d'accès (ACL) pour le filtrage du trafic réseau aux couches 3 et 4 du modèle OSI",
+    "Implémenter les mécanismes NAT statique, dynamique et PAT pour l'optimisation de l'adressage IP",
+    "Analyser les associations de sécurité (SA) IPsec et les paramètres de tunneling (SPI, Transform, Key)",
+    "Distinguer les protocoles d'authentification (AH) et de chiffrement (ESP) dans une architecture VPN"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_wan_intro_1",
+      "type": "paragraph",
+      "section_context": "1.1 - Introduction aux technologies WAN",
+      "data": {
+        "text_content": "Le réseau étendu (WAN) constitue l'infrastructure de connectivité inter-sites d'une entreprise. Contrairement au LAN qui est entièrement propriété de l'organisation, le WAN est la propriété du fournisseur de services (FAI). L'organisation doit payer pour utiliser les services de réseau du fournisseur afin de connecter ses sites distants, ses filiales, ses télétravailleurs et ses partenaires commerciaux. Les fournisseurs de services WAN comprennent les opérateurs de réseau téléphonique, les opérateurs de réseau câblé et les fournisseurs de services par satellite."
+      }
+    },
+    {
+      "id": "block_wan_devices_2",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Périphériques et topologies WAN",
+      "data": {
+        "image_description": "Schéma d'architecture WAN illustrant un campus d'entreprise à gauche avec des groupes de travail connectés à un réseau fédérateur du bâtiment, lui-même raccordé au réseau fédérateur du campus. Au centre, le nuage WAN contient des routeurs et commutateurs WAN interconnectés. À droite, les sites distants incluent une filiale avec routeur, un télétravailleur et un utilisateur distant. Des flèches rouges indiquent les connexions actives entre le campus et les sites distants à travers le WAN.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Groupes de travail] --> B[Reseau federateur batiment]\n    B --> C[Reseau federateur campus]\n    C --> D[Routeur WAN]\n    D --> E[Cloud WAN]\n    E --> F[Routeur Filiale]\n    F --> G[Filial]\n    E --> H[Teletravailleur]\n    E --> I[Utilisateur distant]\n    style E fill:#e1f5fe"
+      }
+    },
+    {
+      "id": "block_wan_func_3",
+      "type": "topology_placeholder",
+      "section_context": "1.3 - Fonctionnement et technologies d'accès WAN",
+      "data": {
+        "image_description": "Schéma détaillé du fonctionnement WAN montrant des postes clients connectés via des modems dial-up à un serveur d'accès (Access Server). Ce serveur se connecte à un commutateur WAN qui achemine le trafic vers des routeurs centraux (Core Routers) dans le nuage WAN. Un autre commutateur WAN relie un routeur distant connecté à un CSU/DSU sur une ligne T1. En bas, deux chemins d'accès alternatifs sont illustrés : un réseau PSTN avec modem DSL et un réseau câblé avec modem câble, chacun connectant un poste client à Internet.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Poste Client 1] --> B[Modem]\n    C[Poste Client 2] --> D[Modem]\n    B --> E[Access Server]\n    D --> E\n    E --> F[WAN Switch]\n    F --> G[Core Router 1]\n    F --> H[Core Router 2]\n    G --> I[WAN Switch 2]\n    H --> I\n    I --> J[Routeur distant]\n    J --> K[CSU/DSU]\n    K --> L[Ligne T1]\n    M[PSTN] --> N[DSL Modem]\n    N --> O[Poste Client PSTN]\n    P[Cable Network] --> Q[Cable Modem]\n    Q --> R[Poste Client Cable]"
+      }
+    },
+    {
+      "id": "block_osi_wan_4",
+      "type": "table",
+      "section_context": "1.4 - Correspondance OSI et protocoles WAN",
+      "data": {
+        "title": "Services de réseau étendu dans le modèle OSI",
+        "headers": [
+          "Couche OSI",
+          "Nom français",
+          "Protocoles et technologies WAN"
+        ],
+        "rows": [
+          [
+            "7",
+            "Application",
+            "Services applicatifs (HTTP, FTP, SMTP)"
+          ],
+          [
+            "6",
+            "Présentation",
+            "Encodage, chiffrement des données"
+          ],
+          [
+            "5",
+            "Session",
+            "Gestion des sessions de communication"
+          ],
+          [
+            "4",
+            "Transport",
+            "TCP, UDP - Fiabilité et contrôle de flux"
+          ],
+          [
+            "3",
+            "Réseau",
+            "Routage IP, adressage logique"
+          ],
+          [
+            "2",
+            "Liaison de données",
+            "HDLC, PPP, Frame Relay, WAN Ethernet, MPLS, VSAT, Haut débit"
+          ],
+          [
+            "1",
+            "Physique",
+            "Connexions électriques, mécaniques et connexions d'exploitation"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_wan_tip_5",
+      "type": "alert_tip",
+      "section_context": "1.5 - Bonnes pratiques WAN",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Choix technologique WAN",
+        "text_content": "Le choix de la technologie WAN dépend directement des exigences de bande passante, de la criticité des données et du budget. Pour une connectivité inter-sites permanente et sécurisée, privilégiez les lignes dédiées (MPLS, Ethernet) ou les VPN IPsec sur Internet. Pour les accès sporadiques ou les télétravailleurs, les technologies DSL, câble ou 4G/5G couplées à un VPN client-à-site constituent une solution économique et scalable."
+      }
+    },
+    {
+      "id": "block_vpn_intro_6",
+      "type": "paragraph",
+      "section_context": "1.6 - Réseaux privés virtuels (VPN)",
+      "data": {
+        "text_content": "Les entreprises utilisent des réseaux privés virtuels (VPN) pour créer une connexion sécurisée de bout en bout par réseau privé sur des réseaux tiers, tels qu'Internet ou des réseaux publics. Le tunnel supprime la barrière de distance et permet aux utilisateurs distants d'accéder aux ressources réseau du site central. Un VPN est un réseau privé créé par tunneling sur un réseau public, généralement Internet. Cette technologie garantit la confidentialité, l'intégrité et l'authentification des données transitant sur des infrastructures non fiables."
+      }
+    },
+    {
+      "id": "block_vpn_scenarios_7",
+      "type": "table",
+      "section_context": "1.7 - Scénarios d'application des VPN",
+      "data": {
+        "title": "Scénarios de déploiement VPN",
+        "headers": [
+          "Type de VPN",
+          "Description",
+          "Technologies applicables"
+        ],
+        "rows": [
+          [
+            "Site-to-Site VPN",
+            "Connexion entre deux LAN distants (filiales, datacenters)",
+            "IPsec, L2TP, L2TP over IPsec, GRE over IPsec, IPsec over GRE"
+          ],
+          [
+            "Client-to-Site VPN",
+            "Connexion entre clients individuels et l'intranet d'entreprise",
+            "SSL, IPsec, L2TP, L2TP sur IPsec"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_vpn_arch_8",
+      "type": "topology_placeholder",
+      "section_context": "1.8 - Architecture VPN d'entreprise",
+      "data": {
+        "image_description": "Schéma d'architecture VPN montrant un site principal (Site principal) à droite avec un pare-feu Cisco ASA protégeant le réseau interne de l'entreprise. Ce site principal établit des tunnels VPN vers plusieurs entités distantes : un partenaire commercial équipé d'un routeur Cisco, un bureau régional protégé par un pare-feu Cisco ASA, un bureau SOHO avec un routeur Cisco, et un travailleur mobile utilisant Cisco AnyConnect. Un point de présence (POP) est illustré au centre comme point d'interconnexion. Les flèches orange bidirectionnelles indiquent les tunnels VPN sécurisés.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Site Principal] --> B[Pare-feu Cisco ASA]\n    B --> C[Reseau Entreprise]\n    B --> D[Cloud Internet]\n    D --> E[Partenaire commercial - Routeur Cisco]\n    D --> F[Bureau regional - Pare-feu ASA]\n    D --> G[SOHO - Routeur Cisco]\n    D --> H[Travailleur mobile - AnyConnect]\n    D --> I[POP - Point de presence]\n    style A fill:#c8e6c9\n    style B fill:#ffccbc"
+      }
+    },
+    {
+      "id": "block_ipsec_app_9",
+      "type": "paragraph",
+      "section_context": "1.9 - Application IPSec VPN",
+      "data": {
+        "text_content": "IPSec (Internet Protocol Security) facilite l'établissement d'une communication de réseau privé sur une infrastructure de réseau public. Il opère au niveau de la couche réseau (couche 3 OSI) et assure la confidentialité, l'intégrité et l'authentification des paquets IP. IPSec est devenu le standard de facto pour les VPN site-à-site et peut être combiné avec d'autres protocoles comme GRE ou L2TP pour étendre ses capacités de routage et de multiplexage."
+      }
+    },
+    {
+      "id": "block_ipsec_arch_10",
+      "type": "topology_placeholder",
+      "section_context": "1.10 - Architecture IPSec VPN",
+      "data": {
+        "image_description": "Schéma d'architecture IPSec VPN illustrant une connexion entre deux routeurs (RTA et RTB) à travers Internet. Un tunnel IPSec est établi entre eux. En dessous, deux boîtes détaillent les paramètres de l'Association de Sécurité (SA) pour chaque direction : Local Address, Remote Address, SPI inbound, SPI outbound, Key, et Transform (Proposal). Les flèches rouges indiquent les flux bidirectionnels à travers le tunnel sécurisé.",
+        "suggested_mermaid_fallback": "graph LR\n    A[RTA Routeur] -->|Internet| B[RTB Routeur]\n    A -.->|IPSec Tunnel| B\n    subgraph SA_RTA\n        C[Local Address]\n        D[Remote Address]\n        E[SPI inbound]\n        F[SPI outbound]\n        G[Key]\n        H[Transform Proposal]\n    end\n    subgraph SA_RTB\n        I[Local Address]\n        J[Remote Address]\n        K[SPI inbound]\n        L[SPI outbound]\n        M[Key]\n        N[Transform Proposal]\n    end\n    style A fill:#bbdefb\n    style B fill:#bbdefb"
+      }
+    },
+    {
+      "id": "block_ipsec_proto_11",
+      "type": "table",
+      "section_context": "1.11 - Protocoles de sécurité IPsec",
+      "data": {
+        "title": "Protocoles d'authentification et de chiffrement IPsec",
+        "headers": [
+          "Protocole",
+          "Fonction",
+          "Algorithmes supportés"
+        ],
+        "rows": [
+          [
+            "AH (Authentication Header)",
+            "Authentification uniquement - Vérification de l'intégrité et de l'origine",
+            "MD5, SHA-1, SHA-2"
+          ],
+          [
+            "ESP (Encapsulating Security Payload)",
+            "Authentification + Chiffrement - Confidentialité et intégrité",
+            "Authentification: MD5, SHA-1, SHA-2 | Chiffrement: DES, 3DES, AES"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_ipsec_tip_12",
+      "type": "alert_tip",
+      "section_context": "1.12 - Recommandations IPsec",
+      "data": {
+        "icon": "warning",
+        "title": "Sécurité des algorithmes IPsec",
+        "text_content": "En production, évitez l'utilisation de MD5 et DES qui sont considérés comme obsolètes et vulnérables aux attaques par force brute. Privilégiez SHA-256 (ou supérieur) pour l'authentification et AES-256 pour le chiffrement. L'ESP est recommandé sur AH car il fournit à la fois la confidentialité (chiffrement) et l'authentification, alors qu'AH ne fournit que l'authentification."
+      }
+    },
+    {
+      "id": "block_sa_13",
+      "type": "paragraph",
+      "section_context": "1.13 - Association de sécurité (SA)",
+      "data": {
+        "text_content": "Une Association de Sécurité (SA) spécifie les paramètres d'établissement de la connexion sécurisée. Elle définit les paramètres dans une seule direction (unidirectionnelle). Pour une communication bidirectionnelle, deux SA sont nécessaires : une dans chaque sens. Les paramètres clés incluent : l'adresse locale, l'adresse distante, le Security Parameter Index (SPI) entrant, le SPI sortant, la clé de session, et le transform set (proposition de protocoles et algorithmes). Le SPI est un identifiant unique de 32 bits qui permet au récepteur de déterminer quelle SA utiliser pour traiter un paquet reçu."
+      }
+    },
+    {
+      "id": "block_acl_intro_14",
+      "type": "paragraph",
+      "section_context": "2.1 - Introduction aux ACL",
+      "data": {
+        "text_content": "Les listes de contrôle d'accès (ACL) constituent un mécanisme fondamental de sécurité réseau. Elles assurent les tâches suivantes : limiter le trafic réseau pour accroître les performances, contrôler le flux de trafic, fournir un niveau de sécurité de base pour l'accès réseau, et filtrer le trafic en fonction de critères définis. Les ACL sont appliquées aux interfaces des routeurs et commutateurs pour autoriser ou refuser le passage des paquets."
+      }
+    },
+    {
+      "id": "block_acl_osi_15",
+      "type": "topology_placeholder",
+      "section_context": "2.2 - ACL et modèle OSI",
+      "data": {
+        "image_description": "Schéma du modèle OSI à 7 couches (Application, Présentation, Session, Transport, Réseau, Liaison de données, Physique) avec une annotation indiquant que le filtrage des paquets intervient sur les couches 3 (Réseau) et 4 (Transport). Des flèches oranges relient cette annotation aux deux couches concernées.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Application - Couche 7]\n    B[Presentation - Couche 6]\n    C[Session - Couche 5]\n    D[Transport - Couche 4]\n    E[Reseau - Couche 3]\n    F[Liaison de donnees - Couche 2]\n    G[Physique - Couche 1]\n    H[Filtrage des paquets]\n    H -->|Couche 3| E\n    H -->|Couche 4| D\n    style D fill:#fff3e0\n    style E fill:#fff3e0"
+      }
+    },
+    {
+      "id": "block_acl_example_16",
+      "type": "topology_placeholder",
+      "section_context": "2.3 - Exemple de filtrage des paquets",
+      "data": {
+        "image_description": "Schéma réseau illustrant l'application des ACL sur trois routeurs (R1, R2, R3). R2 connecte Internet via une ACL entrante avec les règles : autoriser les e-mails entrants, refuser le trafic Telnet entrant. R1 connecte les switches S1 et S2 avec une ACL refusant la vidéo sur S1 et l'accès de S1 à S2. R3 connecte le sous-réseau HR (172.17.0.0/20) avec une ACL refusant l'accès de HR. S3 a une ACL refusant les mises à jour, le trafic FTP et le trafic Web. Les ACL sont représentées par des blocs gris avec l'étiquette 'A CL'.",
+        "suggested_mermaid_fallback": "graph TD\n    Internet -->|ACL| R2\n    R2 -->|ACL| R1\n    R2 -->|ACL| R3\n    R1 --> S1\n    R1 --> S2\n    R3 -->|ACL| HR[172.17.0.0/20]\n    R3 --> S3\n    style Internet fill:#e3f2fd\n    style R2 fill:#c8e6c9\n    style R1 fill:#c8e6c9\n    style R3 fill:#c8e6c9"
+      }
+    },
+    {
+      "id": "block_acl_flow_17",
+      "type": "topology_placeholder",
+      "section_context": "2.4 - Logique de filtrage des paquets",
+      "data": {
+        "image_description": "Diagramme de flux illustrant le processus de filtrage des paquets. En haut, la structure d'un paquet est montrée : En-tête de trame (HDLC), Paquet IP, Segment TCP, Données. Le flux commence par 'En provenance de quel réseau ?' - si Réseau A, vérifier 'Demande des services du port 80 ?' - Oui = Autoriser, Non = Refuser. Si Réseau B, vérifier 'Demande des services du port 80 ?' - Oui = Refuser, Non = Autoriser. Cet exemple illustre le filtrage basé sur l'adresse source (couche 3) et le port de destination (couche 4).",
+        "suggested_mermaid_fallback": "flowchart TD\n    A[Paquet entrant] --> B{En provenance de quel reseau?}\n    B -->|Reseau A| C{Demande port 80?}\n    B -->|Reseau B| D{Demande port 80?}\n    C -->|Oui| E[Autoriser]\n    C -->|Non| F[Refuser]\n    D -->|Oui| G[Refuser]\n    D -->|Non| H[Autoriser]\n    style A fill:#ffebee\n    style E fill:#c8e6c9\n    style H fill:#c8e6c9\n    style F fill:#ffcdd2\n    style G fill:#ffcdd2"
+      }
+    },
+    {
+      "id": "block_acl_tip_18",
+      "type": "alert_tip",
+      "section_context": "2.5 - Bonnes pratiques ACL",
+      "data": {
+        "icon": "warning",
+        "title": "Placement des ACL entrantes et sortantes",
+        "text_content": "Les ACL entrantes filtrent les paquets avant qu'ils ne soient acheminés vers l'interface de sortie. Les ACL sortantes filtrent les paquets après le routage, juste avant qu'ils ne quittent l'interface de sortie. Pour maximiser l'efficacité, placez les ACL étendues aussi près que possible de la source du trafic indésirable, et les ACL standard aussi près que possible de la destination. L'ordre des règles dans une ACL est critique : le premier match détermine l'action, et une règle implicite 'deny any' existe toujours en fin de liste."
+      }
+    },
+    {
+      "id": "block_nat_intro_19",
+      "type": "paragraph",
+      "section_context": "3.1 - Réseaux privés et publics",
+      "data": {
+        "text_content": "La translation d'adresses réseau (NAT) est une mesure prise contre l'épuisement rapide des adresses IPv4 publiques. La passerelle (Gateway) fonctionne comme une limite d'adresse entre le réseau privé interne et le réseau public externe (Internet). Les adresses privées définies par la RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) ne sont pas routables sur Internet et doivent être traduites en adresses publiques pour communiquer avec l'extérieur."
+      }
+    },
+    {
+      "id": "block_nat_private_public_20",
+      "type": "topology_placeholder",
+      "section_context": "3.2 - Frontière Private/Public",
+      "data": {
+        "image_description": "Schéma simple montrant deux postes clients avec les adresses 192.168.1.1/24 et 192.168.1.2/24 connectés à un switch SWA. Le switch est relié à un routeur (R) qui marque la frontière entre le réseau Private (à gauche) et le réseau Public (à droite). Côté public, le routeur utilise l'adresse 200.10.10.0/30 pour se connecter à Internet. Une ligne pointillée rouge verticale sépare les deux zones.",
+        "suggested_mermaid_fallback": "graph LR\n    A[PC1 192.168.1.1/24] --> SWA\n    B[PC2 192.168.1.2/24] --> SWA\n    SWA --> R[Routeur]\n    R -->|200.10.10.0/30| Internet\n    subgraph Private\n        A\n        B\n        SWA\n    end\n    subgraph Public\n        Internet\n    end\n    style Private fill:#e8f5e9\n    style Public fill:#e3f2fd"
+      }
+    },
+    {
+      "id": "block_nat_behavior_21",
+      "type": "paragraph",
+      "section_context": "3.3 - Comportement du NAT",
+      "data": {
+        "text_content": "Les limites du NAT sont représentées à l'intérieur (Inside) ou à l'échelle mondiale (Global). La traduction des adresses se fait entre les interfaces Inside et Global du routeur. L'interface Inside fait face au réseau privé interne, tandis que l'interface Global fait face au réseau public externe. Cette terminologie est essentielle pour configurer correctement les différents types de NAT."
+      }
+    },
+    {
+      "id": "block_nat_static_22",
+      "type": "topology_placeholder",
+      "section_context": "3.4 - NAT statique",
+      "data": {
+        "image_description": "Schéma illustrant le NAT statique. Host A (192.168.1.1) envoie un paquet avec source 192.168.1.1 et destination 1.1.1.1. Après passage par le routeur RTA, le paquet sort avec source 200.10.10.5 et destination 1.1.1.1. En retour, le paquet arrive avec source 1.1.1.1 et destination 200.10.10.5, puis est traduit en destination 192.168.1.1. C'est un mapping un-à-un entre adresse privée et publique.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Host A 192.168.1.1] --> SWA\n    B[Host B 192.168.1.2] --> SWA\n    SWA --> RTA\n    RTA -->|200.10.10.1/24| Internet\n    subgraph NAT\n        C[192.168.1.1 <--> 200.10.10.5]\n    end\n    style NAT fill:#fff3e0"
+      }
+    },
+    {
+      "id": "block_nat_static_desc_23",
+      "type": "paragraph",
+      "section_context": "3.4 - NAT statique (description)",
+      "data": {
+        "text_content": "Le NAT statique établit un mapping un-à-un (one-to-one) entre une adresse privée et une adresse publique. Chaque adresse privée est associée de manière permanente à une adresse publique spécifique. Cette approche limite le besoin de gestion des adresses avec les flux de session et est idéale pour les serveurs internes qui doivent être accessibles depuis l'extérieur (serveurs Web, mail, DNS). Cependant, elle consomme autant d'adresses publiques que d'hôtes internes à exposer."
+      }
+    },
+    {
+      "id": "block_nat_dynamic_24",
+      "type": "topology_placeholder",
+      "section_context": "3.5 - NAT dynamique",
+      "data": {
+        "image_description": "Schéma illustrant le NAT dynamique. Host A (192.168.1.1) et Host B (192.168.1.2) partagent un pool d'adresses publiques (Address Group : 200.10.10.11, 200.10.10.12). Les paquets sortants sont traduits vers différentes adresses publiques du pool selon disponibilité. Deux tables montrent les mappings : 192.168.1.0/24 vers 192.168.1.1 et 192.168.1.2, et 200.10.10.0/24 vers 200.10.10.11 et 200.10.10.12.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Host A 192.168.1.1] --> SWA\n    B[Host B 192.168.1.2] --> SWA\n    SWA --> RTA\n    RTA -->|200.10.10.1/24| Internet\n    subgraph Pool\n        C[200.10.10.11]\n        D[200.10.10.12]\n    end\n    style Pool fill:#fff3e0"
+      }
+    },
+    {
+      "id": "block_nat_dynamic_desc_25",
+      "type": "paragraph",
+      "section_context": "3.5 - NAT dynamique (description)",
+      "data": {
+        "text_content": "Le NAT dynamique mappe les adresses privées sur la base d'un pool d'adresses publiques disponibles. Il permet aux utilisateurs d'utiliser des adresses publiques en fonction des besoins, sans mapping permanent. Lorsqu'un hôte interne initie une connexion, le routeur attribue dynamiquement une adresse publique libre du pool. Une fois la session terminée, l'adresse est libérée et peut être réattribuée. Cette méthode est plus économique en adresses publiques que le NAT statique, mais le nombre de connexions simultanées est limité par la taille du pool."
+      }
+    },
+    {
+      "id": "block_pat_26",
+      "type": "topology_placeholder",
+      "section_context": "3.6 - Network Address Port Translation (PAT)",
+      "data": {
+        "image_description": "Schéma illustrant le PAT (Port Address Translation). Host A (192.168.1.1:1025) et Host B (192.168.1.2:1028) partagent la même adresse publique 200.10.10.11 mais avec des ports différents (2843 et 2844). La table de translation montre les mappings complets incluant les numéros de port : 192.168.1.1:1025 <-> 200.10.10.11:2843 et 192.168.1.2:1028 <-> 200.10.10.11:2844. Cela permet à plusieurs hôtes internes de partager une seule adresse IP publique.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Host A 192.168.1.1:1025] --> SWA\n    B[Host B 192.168.1.2:1028] --> SWA\n    SWA -->|G0/0/1| RTA\n    RTA -->|200.10.10.1/24| Internet\n    subgraph PAT\n        C[192.168.1.1:1025 <--> 200.10.10.11:2843]\n        D[192.168.1.2:1028 <--> 200.10.10.11:2844]\n    end\n    style PAT fill:#fff3e0"
+      }
+    },
+    {
+      "id": "block_pat_desc_27",
+      "type": "paragraph",
+      "section_context": "3.6 - PAT (description)",
+      "data": {
+        "text_content": "Le Network Address Port Translation (PAT), également appelé NAT overload, utilise les numéros de port pour distinguer les mappings partageant la même adresse publique. Chaque connexion sortante est identifiée par un quadruplet unique : adresse IP source, port source, adresse IP destination, port destination. Le routeur maintient une table de translation qui associe chaque combinaison (adresse privée, port privé) à une combinaison (adresse publique, port public). Le PAT est la forme de NAT la plus courante dans les réseaux d'entreprise et domestiques car elle permet à des centaines d'hôtes internes de partager une seule adresse IP publique."
+      }
+    },
+    {
+      "id": "block_pat_example_28",
+      "type": "topology_placeholder",
+      "section_context": "3.7 - Exemple PAT avancé",
+      "data": {
+        "image_description": "Schéma complexe illustrant un exemple PAT complet. Réseau interne avec PC1 (192.168.10.10) et PC2 (192.168.11.10) connectés au routeur R1. R1 se connecte via un nuage WAN au routeur R2 (interface S0/0/0 : 209.165.200.224/27, S0/1/0 : .225). R2 connecte Internet avec deux serveurs externes : Svr1 (209.165.201.1) et Svr2 (209.165.202.129). Les encarts montrent les détails des paquets : PC1 vers Svr1 avec translation de 192.168.10.10:1444 vers 209.165.200.225:1444. PC2 vers Svr2 avec translation de 192.168.10.11:1444 vers 209.165.200.225:1445. La table NAT complète montre les quatre colonnes : Adresse locale interne, Adresse globale interne, Adresse globale externe, Adresse locale externe.",
+        "suggested_mermaid_fallback": "graph TD\n    PC1[PC1 192.168.10.10] --> R1\n    PC2[PC2 192.168.11.10] --> R1\n    R1 -->|WAN| R2\n    R2 --> Internet\n    Internet --> Svr1[209.165.201.1]\n    Internet --> Svr2[209.165.202.129]\n    subgraph TableNAT\n        T1[192.168.10.10:1444 <-> 209.165.200.225:1444]\n        T2[192.168.10.11:1444 <-> 209.165.200.225:1445]\n    end\n    style R2 fill:#c8e6c9"
+      }
+    },
+    {
+      "id": "block_cli_acl_29",
+      "type": "cli_terminal",
+      "section_context": "2.6 - Configuration ACL Cisco IOS",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Configuration d'une ACL étendue pour le filtrage du trafic",
+        "commands": [
+          "Router(config)# access-list 100 permit tcp any any eq 80",
+          "Router(config)# access-list 100 permit tcp any any eq 443",
+          "Router(config)# access-list 100 permit tcp any any eq 25",
+          "Router(config)# access-list 100 deny tcp any any eq 23",
+          "Router(config)# access-list 100 deny ip 172.17.0.0 0.0.15.255 any",
+          "Router(config)# access-list 100 permit ip any any",
+          "Router(config)# interface GigabitEthernet0/0",
+          "Router(config-if)# ip access-group 100 in"
+        ]
+      }
+    },
+    {
+      "id": "block_cli_nat_30",
+      "type": "cli_terminal",
+      "section_context": "3.8 - Configuration NAT/PAT Cisco IOS",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Configuration du PAT (NAT overload)",
+        "commands": [
+          "Router(config)# interface GigabitEthernet0/0",
+          "Router(config-if)# ip nat inside",
+          "Router(config)# interface GigabitEthernet0/1",
+          "Router(config-if)# ip nat outside",
+          "Router(config)# access-list 1 permit 192.168.1.0 0.0.0.255",
+          "Router(config)# ip nat inside source list 1 interface GigabitEthernet0/1 overload",
+          "Router(config)# ip nat inside source static 192.168.1.10 200.10.10.10",
+          "Router# show ip nat translations",
+          "Router# show ip nat statistics"
+        ]
+      }
+    },
+    {
+      "id": "block_cli_ipsec_31",
+      "type": "cli_terminal",
+      "section_context": "1.14 - Configuration IPsec VPN Cisco IOS",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Configuration d'un tunnel VPN IPsec site-à-site",
+        "commands": [
+          "Router(config)# crypto isakmp policy 10",
+          "Router(config-isakmp)# encryption aes 256",
+          "Router(config-isakmp)# hash sha256",
+          "Router(config-isakmp)# authentication pre-share",
+          "Router(config-isakmp)# group 14",
+          "Router(config)# crypto isakmp key cisco123 address 203.0.113.1",
+          "Router(config)# crypto ipsec transform-set MY_SET esp-aes 256 esp-sha-hmac",
+          "Router(config)# crypto map MY_MAP 10 ipsec-isakmp",
+          "Router(config-crypto-map)# set peer 203.0.113.1",
+          "Router(config-crypto-map)# set transform-set MY_SET",
+          "Router(config-crypto-map)# match address 100",
+          "Router(config)# interface GigabitEthernet0/1",
+          "Router(config-if)# crypto map MY_MAP"
+        ]
+      }
+    },
+    {
+      "id": "block_mermaid_wan_32",
+      "type": "interactive_canvas",
+      "section_context": "1.15 - Vue d'ensemble de l'architecture WAN sécurisée",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Architecture WAN avec VPN, ACL et NAT",
+        "code_content": "graph TD\n    A[Site Central] --> B[Pare-feu ASA]\n    B --> C[Routeur Core]\n    C --> D[Internet]\n    D --> E[Routeur Filiale]\n    E --> F[LAN Filiale]\n    D --> G[Teletravailleur]\n    D --> H[Partenaire]\n    C --> I[NAT/PAT]\n    C --> J[ACL Filtrage]\n    C --> K[VPN IPsec]\n    K --> E\n    K --> G\n    style A fill:#c8e6c9\n    style B fill:#ffccbc\n    style K fill:#bbdefb\n    style I fill:#fff3e0\n    style J fill:#fff3e0"
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Dans le modèle OSI, sur quelles couches le filtrage des paquets par ACL intervient-il principalement ?",
+      "options": [
+        "A. Couches 1 et 2 (Physique et Liaison de données)",
+        "B. Couches 3 et 4 (Réseau et Transport)",
+        "C. Couches 5 et 6 (Session et Présentation)",
+        "D. Couches 6 et 7 (Présentation et Application)"
+      ],
+      "reponse_correcte": "B. Couches 3 et 4 (Réseau et Transport)",
+      "explication": "Les listes de contrôle d'accès (ACL) filtrent le trafic en se basant sur les adresses IP source/destination (couche 3 - Réseau) et les numéros de port TCP/UDP (couche 4 - Transport). Cela permet de contrôler finement quels flux sont autorisés ou refusés en fonction à la fois de l'origine/destination logique et du service applicatif utilisé."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la différence fondamentale entre le protocole AH et le protocole ESP dans IPsec ?",
+      "options": [
+        "A. AH chiffre les données tandis qu'ESP ne fait qu'authentifier",
+        "B. ESP fournit à la fois l'authentification et le chiffrement, tandis qu'AH ne fournit que l'authentification",
+        "C. AH et ESP sont identiques dans leurs fonctionnalités",
+        "D. ESP est utilisé uniquement pour les VPN client-à-site et AH pour les VPN site-à-site"
+      ],
+      "reponse_correcte": "B. ESP fournit à la fois l'authentification et le chiffrement, tandis qu'AH ne fournit que l'authentification",
+      "explication": "AH (Authentication Header) assure uniquement l'authentification et l'intégrité des paquets via des algorithmes de hachage (MD5, SHA-1, SHA-2). ESP (Encapsulating Security Payload) offre à la fois l'authentification ET le chiffrement des données via des algorithmes comme DES, 3DES et AES. ESP est donc préféré dans la plupart des déploiements car il garantit la confidentialité en plus de l'intégrité."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans une architecture VPN IPsec site-à-site, pourquoi faut-il deux Associations de Sécurité (SA) pour établir une communication bidirectionnelle ?",
+      "options": [
+        "A. Parce qu'une seule SA ne peut pas supporter la bande passante requise",
+        "B. Parce que chaque SA est unidirectionnelle et définit les paramètres de sécurité dans un seul sens",
+        "C. Parce que deux SA sont nécessaires pour le chiffrement et le déchiffrement séparément",
+        "D. Parce que le protocole IKE exige obligatoirement quatre SA pour chaque tunnel"
+      ],
+      "reponse_correcte": "B. Parce que chaque SA est unidirectionnelle et définit les paramètres de sécurité dans un seul sens",
+      "explication": "Une Association de Sécurité (SA) IPsec est par définition unidirectionnelle. Elle spécifie les paramètres de sécurité (SPI, clé, transform set, adresses locales/distances) pour un flux dans une seule direction. Pour une communication bidirectionnelle entre deux routeurs (RTA et RTB), il faut donc une SA pour le flux RTA→RTB et une autre SA pour le flux RTB→RTA. Chaque SA possède son propre SPI (Security Parameter Index) unique."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Un administrateur réseau doit permettre à 50 hôtes internes (192.168.10.0/24) d'accéder à Internet via une seule adresse IP publique 203.0.113.5. Quelle technologie NAT doit-il configurer ?",
+      "options": [
+        "A. NAT statique avec 50 mappings un-à-un",
+        "B. NAT dynamique avec un pool de 50 adresses publiques",
+        "C. PAT (NAT overload) avec translation de ports",
+        "D. Aucune translation d'adresse n'est nécessaire"
+      ],
+      "reponse_correcte": "C. PAT (NAT overload) avec translation de ports",
+      "explication": "Le PAT (Port Address Translation), aussi appelé NAT overload, permet à plusieurs hôtes internes de partager une seule adresse IP publique en utilisant des numéros de port uniques pour distinguer les différentes sessions. Avec le NAT statique, il faudrait 50 adresses publiques. Avec le NAT dynamique, il faudrait un pool d'au moins 50 adresses. Seul le PAT répond à la contrainte d'une seule adresse publique pour 50 hôtes."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Quelle commande Cisco IOS permet de vérifier les translations NAT actuellement actives sur un routeur ?",
+      "options": [
+        "A. show ip nat translations",
+        "B. show nat active",
+        "C. display nat table",
+        "D. show ip nat statistics"
+      ],
+      "reponse_correcte": "A. show ip nat translations",
+      "explication": "La commande 'show ip nat translations' affiche la table de translation NAT active, montrant les correspondances entre adresses locales internes, adresses globales internes, adresses globales externes et adresses locales externes. La commande 'show ip nat statistics' affiche quant à elle des statistiques globales sur les performances NAT (nombre de translations, hits, misses) mais pas les mappings individuels actifs."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur configure une ACL étendue avec les règles suivantes : permit tcp any any eq 80, deny tcp any any eq 23, permit ip any any. Quel sera le comportement pour un paquet Telnet (port 23) provenant de n'importe quelle source ?",
+      "options": [
+        "A. Le paquet sera autorisé car la dernière règle est permit ip any any",
+        "B. Le paquet sera refusé par la règle deny tcp any any eq 23",
+        "C. Le paquet sera autorisé car Telnet utilise TCP et la première règle autorise TCP",
+        "D. Le comportement dépend de l'interface sur laquelle l'ACL est appliquée"
+      ],
+      "reponse_correcte": "B. Le paquet sera refusé par la règle deny tcp any any eq 23",
+      "explication": "Les ACL sont traitées séquentiellement du haut vers le bas, et le premier match détermine l'action. Un paquet Telnet (TCP port 23) ne correspond pas à la première règle (port 80), mais correspond exactement à la deuxième règle 'deny tcp any any eq 23'. Il sera donc refusé immédiatement, sans évaluation des règles suivantes. L'ordre des règles dans une ACL est donc critique pour la sécurité."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle technologie VPN est la plus appropriée pour connecter un télétravailleur isolé au réseau interne de l'entreprise de manière sécurisée ?",
+      "options": [
+        "A. Un VPN site-à-site IPsec entre le routeur du télétravailleur et le routeur central",
+        "B. Un VPN client-à-site utilisant SSL ou IPsec avec un client logiciel comme AnyConnect",
+        "C. Une connexion Frame Relay dédiée entre le domicile et le siège social",
+        "D. Un tunnel GRE non sécurisé sur Internet"
+      ],
+      "reponse_correcte": "B. Un VPN client-à-site utilisant SSL ou IPsec avec un client logiciel comme AnyConnect",
+      "explication": "Le VPN client-à-site (remote access VPN) est spécifiquement conçu pour les utilisateurs individuels qui se connectent depuis des emplacements distants. Les technologies SSL et IPsec avec des clients comme Cisco AnyConnect permettent une authentification utilisateur, un chiffrement des données et une connexion à la demande. Le VPN site-à-site nécessite des équipements dédiés aux deux extrémités, Frame Relay est une technologie WAN obsolète et coûteuse, et GRE seul ne fournit aucune sécurité."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans une configuration IPsec, le paramètre 'Transform Set' définit :",
+      "options": [
+        "A. Les adresses IP des extrémités du tunnel uniquement",
+        "B. La combinaison de protocoles et d'algorithmes de sécurité à appliquer aux paquets",
+        "C. La durée de vie maximale de la clé pré-partagée",
+        "D. Le nombre maximal de tunnels simultanés supportés"
+      ],
+      "reponse_correcte": "B. La combinaison de protocoles et d'algorithmes de sécurité à appliquer aux paquets",
+      "explication": "Le Transform Set dans IPsec définit la combinaison de protocoles de sécurité (AH et/ou ESP), d'algorithmes de chiffrement (DES, 3DES, AES) et d'algorithmes d'authentification (MD5, SHA-1, SHA-2) qui seront utilisés pour protéger le trafic dans le tunnel. Par exemple, 'esp-aes 256 esp-sha-hmac' définit ESP avec AES-256 pour le chiffrement et SHA-HMAC pour l'authentification. Ce paramètre est négocié lors de la phase 2 de IKE."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Quelle est la principale limitation du NAT statique par rapport au NAT dynamique dans un réseau d'entreprise ?",
+      "options": [
+        "A. Le NAT statique ne supporte pas le protocole TCP",
+        "B. Le NAT statique consomme autant d'adresses publiques que d'hôtes mappés",
+        "C. Le NAT statique ne permet pas les connexions entrantes",
+        "D. Le NAT statique nécessite un serveur DHCP obligatoirement"
+      ],
+      "reponse_correcte": "B. Le NAT statique consomme autant d'adresses publiques que d'hôtes mappés",
+      "explication": "Le NAT statique établit un mapping permanent un-à-un entre une adresse privée et une adresse publique. Cela signifie que pour chaque hôte interne exposé, une adresse publique unique est consommée. Cette approche est coûteuse en adresses IPv4 publiques et peu scalable. Le NAT dynamique, quant à lui, partage un pool d'adresses publiques entre plusieurs hôtes selon les besoins, et le PAT permet même à plusieurs hôtes de partager une seule adresse publique via la translation de ports."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur doit configurer un tunnel VPN IPsec entre le siège social (10.0.0.0/16) et une filiale (192.168.50.0/24). Il souhaite que seul le trafic entre ces deux réseaux transite par le tunnel. Quelle commande crypto map est essentielle pour définir le trafic concerné ?",
+      "options": [
+        "A. crypto map MY_MAP 10 set peer 203.0.113.1",
+        "B. crypto map MY_MAP 10 match address 100",
+        "C. crypto map MY_MAP 10 set transform-set MY_SET",
+        "D. crypto map MY_MAP 10 ipsec-isakmp"
+      ],
+      "reponse_correcte": "B. crypto map MY_MAP 10 match address 100",
+      "explication": "La commande 'match address' dans la configuration crypto map fait référence à une ACL (ici l'ACL 100) qui définit précisément quel trafic doit être protégé par IPsec. L'ACL 100 contiendrait typiquement : 'permit ip 10.0.0.0 0.0.255.255 192.168.50.0 0.0.0.255'. Sans cette commande, le routeur ne saurait pas quels paquets doivent être encapsulés dans le tunnel IPsec. Les autres commandes définissent le peer distant, le transform set et le type de crypto map, mais ne spécifient pas le trafic à protéger."
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-import { cn } from "@/lib/utils/cn";
-import type { ReactNode } from "react";
-import { Inbox } from "lucide-react";
+import Image from 'next/image';
+import { cn } from '@/lib/utils/cn';
+import type { ReactNode } from 'react';
 
-interface EmptyStateProps {
+export interface EmptyStateProps {
   icon?: ReactNode;
   title: string;
   description?: string;
@@ -20,12 +20,12 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center py-12 text-center animate-fade-in",
-        className,
+        'flex flex-col items-center justify-center py-12 text-center animate-fade-in',
+        className
       )}
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-muted mb-4">
-        {icon ?? <Inbox className="h-6 w-6" />}
+        {icon ?? <Image src="/branding/infralearn-icon.png" alt="" width={24} height={24} className="h-6 w-6 opacity-40" />}
       </div>
       <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       {description && (

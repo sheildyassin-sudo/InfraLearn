@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { cn } from "@/lib/utils/cn";
-import type { ReactNode } from "react";
-import { X } from "lucide-react";
-import { useEffect, useCallback } from "react";
+import { cn } from '@/lib/utils/cn';
+import type { ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { useEffect, useCallback } from 'react';
 
-interface ModalProps {
+export interface ModalProps {
   open: boolean;
   onClose: () => void;
   title?: string;
@@ -24,19 +24,19 @@ export function Modal({
 }: ModalProps) {
   const handleEsc = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === 'Escape') onClose();
     },
-    [onClose],
+    [onClose]
   );
 
   useEffect(() => {
     if (open) {
-      document.addEventListener("keydown", handleEsc);
-      document.body.style.overflow = "hidden";
+      document.addEventListener('keydown', handleEsc);
+      document.body.style.overflow = 'hidden';
     }
     return () => {
-      document.removeEventListener("keydown", handleEsc);
-      document.body.style.overflow = "";
+      document.removeEventListener('keydown', handleEsc);
+      document.body.style.overflow = '';
     };
   }, [open, handleEsc]);
 
@@ -50,8 +50,8 @@ export function Modal({
       />
       <div
         className={cn(
-          "relative z-50 w-full max-w-lg rounded-xl border border-border bg-background shadow-xl animate-fade-in",
-          className,
+          'relative z-50 w-full max-w-lg rounded-xl border border-border bg-background shadow-xl animate-fade-in',
+          className
         )}
       >
         {(title || description) && (

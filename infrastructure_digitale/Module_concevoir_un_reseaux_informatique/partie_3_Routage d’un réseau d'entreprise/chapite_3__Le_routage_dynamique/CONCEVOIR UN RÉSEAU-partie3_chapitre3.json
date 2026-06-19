@@ -1,0 +1,613 @@
+{
+  "metadata": {
+    "source_file_context": "Partie3_Chapitre3_Routage_IP.pdf",
+    "chapitre": "Chapitre 3",
+    "titre_chapitre": "Routage Dynamique",
+    "total_content_blocks": 32,
+    "estimated_read_time_min": 18
+  },
+  "key_concepts_badges": [
+    "Routage à Vecteur de Distance",
+    "Routage à État de Liaison",
+    "Protocole RIP",
+    "Protocole OSPF",
+    "Algorithme Bellman-Ford",
+    "Algorithme Dijkstra SPF",
+    "Convergence Réseau",
+    "DR/BDR OSPF"
+  ],
+  "learning_objectives": [
+    "Comprendre les principes fondamentaux du routage à vecteur de distance et distinguer ses mécanismes de convergence",
+    "Maîtriser les concepts du routage à état de liaison et l'algorithme de Dijkstra",
+    "Configurer et dépanner le protocole RIP (v1, v2, ng) en environnement Cisco",
+    "Déployer et optimiser le protocole OSPF avec gestion des zones, des voisins et des DR/BDR",
+    "Analyser les tables de routage et interpréter les métriques administratives et composites"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_intro_1",
+      "type": "interactive_canvas",
+      "section_context": "3.0 - Introduction au Routage Dynamique",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Taxonomie des Protocoles de Routage Dynamique",
+        "code_content": "flowchart TD\n    A[Protocoles de Routage Dynamique] --> B[IGP - Interior Gateway Protocols]\n    A --> C[EGP - Exterior Gateway Protocols]\n    B --> D[Distance Vector]\n    B --> E[Link-State]\n    D --> F[RIPv1]\n    D --> G[RIPv2]\n    D --> H[IGRP]\n    D --> I[EIGRP]\n    E --> J[OSPF]\n    E --> K[IS-IS]\n    C --> L[BGP - Path Vector]"
+      }
+    },
+    {
+      "id": "block_dv_1",
+      "type": "paragraph",
+      "section_context": "3.1 - Principes de Routage à Vecteur de Distance",
+      "data": {
+        "text_content": "Le routage à vecteur de distance (Distance Vector Routing) est une famille de protocoles IGP où chaque routeur évalue la distance vers une destination en fonction du nombre de sauts (hops) et de la direction (vecteur) indiquée par ses voisins immédiats. Chaque routeur maintient une table de routage contenant la meilleure distance connue vers chaque réseau de destination, ainsi que le prochain saut (next-hop) associé. Les mises à jour sont échangées périodiquement entre voisins, généralement par broadcast ou multicast, et contiennent l'intégralité ou une partie de la table de routage. L'algorithme de Bellman-Ford est au cœur de ce mécanisme, permettant de calculer itérativement les plus courts chemins en accumulant les métriques reçues des voisins."
+      }
+    },
+    {
+      "id": "block_dv_2",
+      "type": "table",
+      "section_context": "3.1 - Principes de Routage à Vecteur de Distance",
+      "data": {
+        "title": "Caractéristiques Clés du Routage à Vecteur de Distance",
+        "headers": [
+          "Caractéristique",
+          "Description Technique"
+        ],
+        "rows": [
+          [
+            "Convergence",
+            "État où tous les routeurs partagent une vue cohérente et identique de la topologie réseau"
+          ],
+          [
+            "Temps de convergence",
+            "Durée nécessaire après une modification topologique pour atteindre une nouvelle convergence stable"
+          ],
+          [
+            "Mises à jour",
+            "Envoyées périodiquement (toutes les 30 secondes pour RIP), contenant les tables de routage des voisins"
+          ],
+          [
+            "Mode de diffusion",
+            "Broadcast (255.255.255.255) pour RIPv1 ; Multicast (224.0.0.9) pour RIPv2 et EIGRP"
+          ],
+          [
+            "Algorithme",
+            "Bellman-Ford : accumulation itérative des métriques reçues des voisins"
+          ],
+          [
+            "Métrique par défaut",
+            "Nombre de sauts (hop count) ; exceptions avec IGRP et EIGRP qui utilisent une métrique composite"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_dv_3",
+      "type": "topology_placeholder",
+      "section_context": "3.1 - Principes de Routage à Vecteur de Distance",
+      "data": {
+        "image_description": "Diagramme illustrant le mécanisme de mise à jour à vecteur de distance entre deux routeurs voisins. Le routeur 'Local' reçoit une mise à jour du routeur 'Voisin' indiquant une métrique x pour une destination. Le lien direct entre les deux routeurs possède une métrique y. Le routeur Local calcule la métrique totale comme x + y et l'intègre dans sa table de routage. Les flèches rouges symbolisent le flux de la mise à jour et le calcul cumulatif de la métrique.",
+        "suggested_mermaid_fallback": "flowchart LR\n    A[Routeur Local<br/>Table de routage] -->|Métrique = y| B[Lien Direct]\n    B -->|Mise à jour<br/>Métrique = x| C[Routeur Voisin]\n    A -->|Métrique = x + y| D[Table de routage<br/>Mise à jour intégrée]"
+      }
+    },
+    {
+      "id": "block_dv_4",
+      "type": "alert_tip",
+      "section_context": "3.1 - Principes de Routage à Vecteur de Distance",
+      "data": {
+        "icon": "warning",
+        "title": "Convergence Rapide et Cohérence des Tables",
+        "text_content": "Une convergence rapide est impérative en production pour minimiser les périodes d'incohérence des tables de routage. Pendant la convergence, des boucles de routage peuvent survenir si des routeurs conservent des informations obsolètes. Les protocoles à vecteur de distance sont particulièrement sensibles à ce phénomène en raison de leur mécanisme d'apprentissage par rumeur (routing by rumor), où chaque routeur fait confiance aveuglément aux informations transmises par ses voisins sans connaître la topologie globale."
+      }
+    },
+    {
+      "id": "block_ls_1",
+      "type": "paragraph",
+      "section_context": "3.2 - Principes de Routage à État de Liaison",
+      "data": {
+        "text_content": "Le routage à état de liaison (Link-State Routing) représente une approche fondamentalement différente du routage à vecteur de distance. Chaque routeur construit une carte topologique complète du réseau en collectant des informations d'état de liaison (Link-State Advertisements - LSA) auprès de tous les autres routeurs du domaine. Ces LSA sont inondées (flooded) de manière fiable à travers le réseau via des relations de voisinage structurées. Chaque routeur maintient une base de données d'état de liaison (LSDB - Link-State Database) identique à celle de ses pairs. À partir de cette LSDB, il exécute l'algorithme de Dijkstra (Shortest Path First - SPF) pour calculer l'arbre des plus courts chemins depuis sa propre perspective, puis en déduit sa table de routage IP. Cette approche garantit une convergence rapide et une absence de boucles de routage intrinsèques."
+      }
+    },
+    {
+      "id": "block_ls_2",
+      "type": "table",
+      "section_context": "3.2 - Principes de Routage à État de Liaison",
+      "data": {
+        "title": "Comparaison Distance Vector vs Link-State",
+        "headers": [
+          "Critère",
+          "Distance Vector",
+          "Link-State"
+        ],
+        "rows": [
+          [
+            "Vue topologique",
+            "Partielle (vue des voisins uniquement)",
+            "Globale (carte complète du réseau)"
+          ],
+          [
+            "Algorithme",
+            "Bellman-Ford",
+            "Dijkstra SPF"
+          ],
+          [
+            "Mises à jour",
+            "Périodiques, tables complètes",
+            "Déclenchées par événement, LSA incrémentales"
+          ],
+          [
+            "Convergence",
+            "Lente (30+ secondes)",
+            "Rapide (quelques secondes)"
+          ],
+          [
+            "Utilisation CPU/Mémoire",
+            "Faible",
+            "Élevée (LSDB complète)"
+          ],
+          [
+            "Exemples de protocoles",
+            "RIP, IGRP, EIGRP",
+            "OSPF, IS-IS"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_ls_3",
+      "type": "topology_placeholder",
+      "section_context": "3.2 - Principes de Routage à État de Liaison",
+      "data": {
+        "image_description": "Schéma illustrant le mécanisme de flooding des Link-State Updates dans un réseau à état de liaison. Le routeur A détecte une modification d'état sur l'un de ses liens (symbolisée par une croix rouge). Il génère un Link Update from A qui est inondé vers les routeurs B, C et D. Chaque routeur récepteur (B, C, D) propage à son tour l'update vers ses autres voisins (B vers C, C vers B et D, D vers son voisin suivant), assurant ainsi une synchronisation complète de la LSDB dans tout le domaine. Chaque routeur maintient sa propre Link-State Table.",
+        "suggested_mermaid_fallback": "flowchart TD\n    A[Routeur A<br/>Link-State Table A] -->|Link Update from A| B[Routeur B<br/>Link-State Table B]\n    A -->|Link Update from A| C[Routeur C<br/>Link-State Table C]\n    A -->|Link Update from A| D[Routeur D<br/>Link-State Table D]\n    B <-->|Link Update from A| C\n    C <-->|Link Update from A| D"
+      }
+    },
+    {
+      "id": "block_ls_4",
+      "type": "interactive_canvas",
+      "section_context": "3.2 - Principes de Routage à État de Liaison",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Flux de Données OSPF : LSA Flooding vers Table de Routage",
+        "code_content": "flowchart LR\n    A[Topologie OSPF<br/>Site A] -->|LSA Flooding| B[LSDB]\n    B -->|Contient| C[LSA of RTA]\n    B -->|Contient| D[LSA of RTB]\n    B -->|Contient| E[LSA of RTC]\n    B -->|SPF Algorithm| F[Shortest Path Tree]\n    F -->|Route Calculation| G[IP Routing Table<br/>destination / next-hop / cost]"
+      }
+    },
+    {
+      "id": "block_rip_1",
+      "type": "paragraph",
+      "section_context": "3.3 - Protocole RIP",
+      "data": {
+        "text_content": "Le Routing Information Protocol (RIP) est un protocole de routage intérieur (IGP) à vecteur de distance, standardisé et largement déployé dans les réseaux d'entreprise de petite taille. Il est disponible en trois versions distinctes, chacune apportant des améliorations significatives en termes de fonctionnalités et de compatibilité. RIP utilise l'algorithme de Bellman-Ford pour calculer les meilleures routes, avec une métrique strictement basée sur le nombre de sauts (hop count). La distance administrative par défaut de RIP est de 120, ce qui signifie qu'en présence de routes apprises via plusieurs protocoles, RIP sera moins préféré que des protocoles possédant une distance administrative plus faible (OSPF = 110, EIGRP interne = 90)."
+      }
+    },
+    {
+      "id": "block_rip_2",
+      "type": "table",
+      "section_context": "3.3 - Protocole RIP",
+      "data": {
+        "title": "Évolution des Versions RIP",
+        "headers": [
+          "Caractéristique",
+          "RIPv1 (RFC 1058)",
+          "RIPv2 (RFC 2453)",
+          "RIPng (RFC 2080)"
+        ],
+        "rows": [
+          [
+            "Année de standardisation",
+            "1988",
+            "1993-1998",
+            "Post-1998"
+          ],
+          [
+            "Mode de diffusion",
+            "Broadcast 255.255.255.255",
+            "Multicast 224.0.0.9",
+            "Multicast FF02::9"
+          ],
+          [
+            "Classful / Classless",
+            "Classful (pas de masque)",
+            "Classless (support CIDR/VLSM)",
+            "Classless natif IPv6"
+          ],
+          [
+            "Authentification",
+            "Non supportée",
+            "Supportée (texte/MD5)",
+            "IPSec"
+          ],
+          [
+            "Protocole de transport",
+            "UDP port 520",
+            "UDP port 520",
+            "UDP port 521"
+          ],
+          [
+            "Support IPv6",
+            "Non",
+            "Non",
+            "Oui, natif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_rip_3",
+      "type": "alert_tip",
+      "section_context": "3.3 - Protocole RIP",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Métrique RIP et Diamètre du Réseau",
+        "text_content": "La métrique maximale utilisable dans RIP est de 15 sauts. Une métrique de 16 est considérée comme infinie et signifie que le réseau de destination est inaccessible. Cette limitation impose un diamètre maximal de 15 routeurs pour tout réseau utilisant RIP, ce qui le rend inadapté aux grands réseaux d'entreprise. En production, cette contrainte est souvent contournée par l'utilisation d'OSPF ou EIGRP pour les réseaux de grande envergure."
+      }
+    },
+    {
+      "id": "block_rip_4",
+      "type": "topology_placeholder",
+      "section_context": "3.3 - Protocole RIP",
+      "data": {
+        "image_description": "Topologie réseau illustrant le concept de hop count dans RIP. Le routeur R1 est connecté à R2 par un lien de 1 hop, R2 à R3 par 2 hops, et R3 à R4 par 3 hops. Trois chemins distincts relient R1 à R4 : le chemin supérieur via R2-R3 (1+2+3 = 6 hops), le chemin central via R5 (métrique non spécifiée), et le chemin inférieur via R6-R7-R8 (métrique non spécifiée). Ce diagramme démontre visuellement comment RIP sélectionne le chemin avec le nombre minimal de sauts, indépendamment de la bande passante ou de la latence des liens.",
+        "suggested_mermaid_fallback": "flowchart LR\n    R1[Routeur R1] -->|1 Hop| R2[Routeur R2]\n    R2 -->|2 Hop| R3[Routeur R3]\n    R3 -->|3 Hop| R4[Routeur R4]\n    R1 -->|Chemin central| R5[Routeur R5]\n    R5 --> R4\n    R1 --> R6[Routeur R6]\n    R6 --> R7[Routeur R7]\n    R7 --> R8[Routeur R8]\n    R8 --> R4"
+      }
+    },
+    {
+      "id": "block_rip_5",
+      "type": "topology_placeholder",
+      "section_context": "3.3 - Protocole RIP",
+      "data": {
+        "image_description": "Schéma de trois routeurs R1, R2 et R3 interconnectés en chaîne, illustrant les tables de routage RIP avec leurs métriques. R1 est connecté au réseau 192.168.1.0/24 (directement connecté), R2 est au centre avec les réseaux 10.0.0.0/24 et 20.0.0.0/24 directement connectés, et R3 est connecté au réseau 192.168.3.0/24 (directement connecté). Les tables de routage affichent les routes apprises via RIP avec la métrique [120/x] où x est le nombre de sauts. Par exemple, R1 apprend 192.168.3.0/24 via 10.0.0.2 avec une métrique [120/2]. Les flèches bleues bidirectionnelles indiquent les échanges périodiques de mises à jour RIP entre les voisins.",
+        "suggested_mermaid_fallback": "flowchart LR\n    NET1[192.168.1.0/24] -->|C| R1[Routeur R1<br/>.1]\n    R1 <-->|RIP UPDATE<br/>10.0.0.0/24| R2[Routeur R2<br/>.2 / .2]\n    R2 <-->|RIP UPDATE<br/>20.0.0.0/24| R3[Routeur R3<br/>.1]\n    R3 -->|C| NET3[192.168.3.0/24]\n    R1 -->|R 192.168.3.0/24 [120/2]<br/>via 10.0.0.2| R2\n    R3 -->|R 192.168.1.0/24 [120/2]<br/>via 20.0.0.2| R2"
+      }
+    },
+    {
+      "id": "block_rip_6",
+      "type": "cli_terminal",
+      "section_context": "3.3 - Protocole RIP",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Configuration de Base RIPv2 sur un Routeur Cisco",
+        "commands": [
+          "Router(config)# router rip",
+          "Router(config-router)# version 2",
+          "Router(config-router)# no auto-summary",
+          "Router(config-router)# network 192.168.1.0",
+          "Router(config-router)# network 10.0.0.0",
+          "Router(config-router)# passive-interface GigabitEthernet0/0",
+          "Router(config-router)# exit",
+          "Router# show ip route rip",
+          "Router# show ip protocols"
+        ]
+      }
+    },
+    {
+      "id": "block_rip_7",
+      "type": "topology_placeholder",
+      "section_context": "3.3 - Protocole RIP",
+      "data": {
+        "image_description": "Diagramme illustrant le problème du compte à l'infini (count to infinity) dans un réseau RIP. Le réseau 1 devient hors service (HS) sur le routeur E. Les routeurs A, B, C et D maintiennent des distances croissantes vers le réseau 1 : A indique distance 15, B indique distance 14, C indique distance 13, et D indique distance 12. Les flèches rouges montrent les mises à jour circulant en boucle entre les routeurs. La table de routage en bas indique que la métrique maximale est 16, rendant le réseau 1 inaccessible. Ce phénomène démontre la lenteur de convergence et le risque de boucles de routage inhérent aux protocoles à vecteur de distance.",
+        "suggested_mermaid_fallback": "flowchart TD\n    E[Routeur E<br/>Réseau 1, HS] -->|Lien coupé| A[Routeur A<br/>Réseau 1, Distance 15]\n    A <-->|Mise à jour| B[Routeur B<br/>Réseau 1, Distance 14]\n    B <-->|Mise à jour| C[Routeur C<br/>Réseau 1, Distance 13]\n    C <-->|Mise à jour| D[Routeur D<br/>Réseau 1, Distance 12]\n    D <-->|Mise à jour| A\n    D -->|Métrique Max 16<br/>Réseau 1 Inaccessible| TAB[Table de Routage]"
+      }
+    },
+    {
+      "id": "block_ospf_1",
+      "type": "paragraph",
+      "section_context": "3.4 - Protocole OSPF",
+      "data": {
+        "text_content": "Open Shortest Path First (OSPF) est un protocole de routage intérieur à état de liaison standardisé par l'IETF (RFC 2328). Conçu pour répondre aux limitations de RIP, OSPF offre une convergence rapide, une utilisation efficace de la bande passante grâce aux mises à jour déclenchées par événement, et une métrique basée sur le coût (cost) qui prend en compte la bande passante des liens. OSPF est hautement scalable grâce à son architecture hiérarchique par zones (areas), permettant de partitionner un grand réseau en domaines de routage plus petits et gérables. Chaque routeur OSPF est identifié par un Router ID de 32 bits, généralement dérivé de l'adresse IP la plus élevée d'une interface loopback ou physique active."
+      }
+    },
+    {
+      "id": "block_ospf_2",
+      "type": "table",
+      "section_context": "3.4 - Protocole OSPF",
+      "data": {
+        "title": "Avantages Fondamentaux d'OSPF",
+        "headers": [
+          "Avantage",
+          "Description Opérationnelle"
+        ],
+        "rows": [
+          [
+            "Minimal Routing Traffic",
+            "Mises à jour LSA déclenchées par événement, pas de broadcast périodique de tables complètes"
+          ],
+          [
+            "Rapid Convergence",
+            "Détection rapide des changements topologiques et recalcul SPF local, convergence en quelques secondes"
+          ],
+          [
+            "Scalable",
+            "Architecture hiérarchique par zones (areas) réduisant la taille de la LSDB et la charge CPU"
+          ],
+          [
+            "Accurate Route Metrics",
+            "Métrique basée sur le coût (cost = référence/bande passante), reflétant fidèlement la qualité des liens"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_ospf_3",
+      "type": "paragraph",
+      "section_context": "3.4.1 - Router ID OSPF",
+      "data": {
+        "text_content": "Le Router ID (RID) est une valeur sur 32 bits qui identifie de manière unique chaque routeur au sein d'un domaine OSPF. Bien que formaté comme une adresse IPv4, le RID n'a pas besoin d'être routable ou assigné à une interface physique. La sélection du Router ID suit une hiérarchie stricte : (1) l'adresse IP configurée manuellement via la commande 'router-id' sous le processus OSPF est prioritaire ; (2) en l'absence de configuration manuelle, l'adresse IP la plus élevée parmi les interfaces loopback actives est choisie ; (3) si aucune interface loopback n'existe, l'adresse IP la plus élevée parmi les interfaces physiques actives est sélectionnée. La stabilité du RID est critique car tout changement de RID provoque une réinitialisation complète des adjacences OSPF et un recalcul de la topologie."
+      }
+    },
+    {
+      "id": "block_ospf_4",
+      "type": "paragraph",
+      "section_context": "3.4.2 - Types de Réseaux OSPF",
+      "data": {
+        "text_content": "OSPF classe les interfaces réseau en différents types selon leur technologie de couche 2, ce qui influence directement le comportement de découverte des voisins et l'élection du Designated Router (DR). Les réseaux basés sur Ethernet adoptent par défaut le type Broadcast (multi-access), où plusieurs routeurs partagent le même segment et où l'élection DR/BDR est nécessaire pour optimiser les échanges d'adjacence. Les technologies en série telles que PPP (Point-to-Point Protocol) et HDLC (High-Level Data Link Control) sont configurées par défaut en mode Point-to-Point, où seule une adjacence directe est possible et aucune élection DR/BDR n'a lieu. D'autres types existent comme NBMA (Non-Broadcast Multi-Access) pour les réseaux Frame Relay, et Point-to-Multipoint pour des topologies hub-and-spoke spécifiques."
+      }
+    },
+    {
+      "id": "block_ospf_5",
+      "type": "topology_placeholder",
+      "section_context": "3.4.2 - Types de Réseaux OSPF",
+      "data": {
+        "image_description": "Deux diagrammes comparatifs illustrant les types de réseaux OSPF. Le premier montre une topologie point-to-point avec trois routeurs RTA (1.1.1.1), RTB (2.2.2.2) et RTC (3.3.3.3) formant un triangle complet, où chaque paire de routeurs établit une adjacence directe sans DR/BDR. Le second diagramme montre un réseau broadcast avec quatre routeurs RTA, RTB, RTC et RTD (4.4.4.4) connectés à un segment Ethernet partagé, symbolisé par une ligne horizontale commune. En mode broadcast, tous les routeurs sont sur le même domaine de diffusion et l'élection DR/BDR est requise.",
+        "suggested_mermaid_fallback": "flowchart TD\n    subgraph Point_to_Point\n        A1[RTA 1.1.1.1] --- B1[RTB 2.2.2.2]\n        B1 --- C1[RTC 3.3.3.3]\n        C1 --- A1\n    end\n    subgraph Broadcast\n        A2[RTA 1.1.1.1] --- SEG[Segment Ethernet<br/>Broadcast]\n        B2[RTB 2.2.2.2] --- SEG\n        C2[RTC 3.3.3.3] --- SEG\n        D2[RTD 4.4.4.4] --- SEG\n    end"
+      }
+    },
+    {
+      "id": "block_ospf_6",
+      "type": "paragraph",
+      "section_context": "3.4.3 - DR et BDR",
+      "data": {
+        "text_content": "Dans les réseaux multi-accès de type Broadcast ou NBMA, OSPF utilise le mécanisme du Designated Router (DR) et du Backup Designated Router (BDR) pour optimiser la formation des adjacences et réduire la charge de flooding des LSA. Sans ce mécanisme, un réseau à n routeurs nécessiterait n(n-1)/2 adjacences, ce qui deviendrait rapidement ingérable. Avec DR/BDR, seules 2n-3 adjacences sont nécessaires : chaque routeur non-DR (DROther) forme une adjacence full avec le DR et le BDR, mais reste en état 2-Way avec les autres DROthers. Le DR est responsable de la collecte et de la distribution des LSA sur le segment, tandis que le BDR assure la continuité en cas de défaillance du DR. L'élection se base sur la priorité OSPF de l'interface (valeur 0-255, défaut = 1) ; en cas d'égalité, le Router ID le plus élevé l'emporte. Une priorité de 0 désactive la participation à l'élection."
+      }
+    },
+    {
+      "id": "block_ospf_7",
+      "type": "topology_placeholder",
+      "section_context": "3.4.3 - DR et BDR",
+      "data": {
+        "image_description": "Diagramme d'un réseau broadcast à quatre routeurs RTA (1.1.1.1), RTB (2.2.2.2), RTC (3.3.3.3, BDR) et RTD (4.4.4.4, DR) connectés à un segment Ethernet horizontal. Les lignes pointillées rouges montrent les relations d'adjacence full entre chaque routeur et le DR (RTD), ainsi qu'entre chaque routeur et le BDR (RTC). RTA et RTB sont également reliés par une ligne jaune pointillée indiquant une relation de voisinage (Neighbor) en état 2-Way, sans adjacence full. Ce schéma illustre parfaitement l'optimisation des adjacences dans un segment multi-accès OSPF.",
+        "suggested_mermaid_fallback": "flowchart LR\n    SEG[Segment Ethernet]\n    A[RTA 1.1.1.1] --- SEG\n    B[RTB 2.2.2.2] --- SEG\n    C[RTC 3.3.3.3<br/>BDR] --- SEG\n    D[RTD 4.4.4.4<br/>DR] --- SEG\n    A -.->|Adjacent| D\n    A -.->|Adjacent| C\n    B -.->|Adjacent| D\n    B -.->|Adjacent| C\n    A -.->|Neighbor 2-Way| B"
+      }
+    },
+    {
+      "id": "block_ospf_8",
+      "type": "paragraph",
+      "section_context": "3.4.4 - États des Voisins et des Liaisons",
+      "data": {
+        "text_content": "La machine à états OSPF définit la progression des relations entre voisins, depuis la découverte initiale jusqu'à l'établissement d'une adjacence full. Les états fondamentaux sont : Down (aucune activité reçue du voisin), Init (paquet Hello reçu mais le propre RID n'apparaît pas dans le Hello du voisin), 2-Way (communication bidirectionnelle établie, condition minimale pour les réseaux broadcast), ExStart (négociation des paramètres d'échange de LSDB), Exchange (transmission des descriptions de LSA via DBD packets), Loading (demande et réception des LSA manquants via LSR/LSU), et Full (synchronisation LSDB complète, adjacence opérationnelle). Seuls les voisins en état Full participent au calcul SPF et au forwarding du trafic de routage."
+      }
+    },
+    {
+      "id": "block_ospf_9",
+      "type": "cli_terminal",
+      "section_context": "3.4.4 - États des Voisins et des Liaisons",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Vérification des Voisins et de la LSDB OSPF",
+        "commands": [
+          "Router# show ip ospf neighbor",
+          "Router# show ip ospf neighbor detail",
+          "Router# show ip ospf database",
+          "Router# show ip ospf database router",
+          "Router# show ip ospf interface brief",
+          "Router# show ip route ospf"
+        ]
+      }
+    },
+    {
+      "id": "block_ospf_10",
+      "type": "paragraph",
+      "section_context": "3.4.5 - OSPF à Zone Unique",
+      "data": {
+        "text_content": "Dans une configuration OSPF à zone unique (Single-Area OSPF), tous les routeurs du domaine administratif partagent une même base de données d'état de liaison (LSDB) et appartiennent tous à une zone commune. Bien que n'importe quel numéro de zone puisse être attribué, la convention et la meilleure pratique recommandent l'utilisation de la zone 0 (également appelée backbone area). Cette architecture simplifiée est adaptée aux réseaux de petite taille mais présente des limitations en termes de scalabilité : chaque routeur doit maintenir la LSDB complète du réseau, ce qui consomme de la mémoire et des cycles CPU, et tout changement topologique déclenche un recalcul SPF sur l'ensemble des routeurs."
+      }
+    },
+    {
+      "id": "block_ospf_11",
+      "type": "topology_placeholder",
+      "section_context": "3.4.5 - OSPF à Zone Unique",
+      "data": {
+        "image_description": "Topologie OSPF à zone unique montrant six routeurs (RTA, RTB, RTC, RTD, RTE, RTF) tous contenus dans une ellipse pointillée nommée 'Area 0'. RTA est connecté à RTB, RTD et RTC. RTB est connecté à RTA, RTC et RTF. RTC est connecté à RTA, RTB et RTE. RTE est connecté uniquement à RTC. RTD est connecté uniquement à RTA. RTF est connecté uniquement à RTB. Tous les routeurs partagent la même LSDB et exécutent le calcul SPF sur l'intégralité de la topologie.",
+        "suggested_mermaid_fallback": "flowchart TD\n    subgraph Area_0\n        A[RTA] --- B[RTB]\n        A --- D[RTD]\n        A --- C[RTC]\n        B --- C\n        B --- F[RTF]\n        C --- E[RTE]\n    end"
+      }
+    },
+    {
+      "id": "block_ospf_12",
+      "type": "paragraph",
+      "section_context": "3.4.6 - OSPF à Zones Multiples",
+      "data": {
+        "text_content": "L'architecture OSPF multi-zones (Multi-Area OSPF) partitionne le domaine de routage en plusieurs zones, chacune maintenant sa propre base de données d'état de liaison (LSDB) distincte. Cette segmentation réduit drastiquement l'impact du calcul SPF en limitant la propagation des LSA à l'intérieur de chaque zone. Seuls les routeurs situés à la frontière entre zones (Area Border Routers - ABR) maintiennent des LSDB multiples et sont responsables de la summarization et de la redistribution des routes entre zones. La zone 0 (backbone) demeure obligatoire et sert de hub central interconnectant toutes les autres zones. Cette hiérarchie permet de construire des réseaux d'entreprise à très grande échelle tout en préservant des temps de convergence optimaux et une utilisation raisonnable des ressources matérielles."
+      }
+    },
+    {
+      "id": "block_ospf_13",
+      "type": "topology_placeholder",
+      "section_context": "3.4.6 - OSPF à Zones Multiples",
+      "data": {
+        "image_description": "Topologie OSPF à zones multiples montrant une architecture hiérarchique avec une zone backbone centrale (Area 0) et trois zones périphériques (Area 1, Area 2, Area 3). RTA et RTB sont des ABR (Area Border Routers) connectés à la fois à Area 0 et à leurs zones respectives. RTA connecte Area 1 (contenant RTD) à Area 0. RTB connecte Area 3 (contenant RTF) à Area 0. RTC est également un ABR connectant Area 2 (contenant RTE) à Area 0. Les lignes épaisses représentent les liens backbone entre les ABR. Chaque zone possède sa propre ellipse pointillée et sa LSDB indépendante.",
+        "suggested_mermaid_fallback": "flowchart TD\n    subgraph Area_0_Backbone\n        A[RTA - ABR] --- B[RTB - ABR]\n        A --- C[RTC - ABR]\n        B --- C\n    end\n    subgraph Area_1\n        D[RTD] --- A\n    end\n    subgraph Area_2\n        E[RTE] --- C\n    end\n    subgraph Area_3\n        F[RTF] --- B\n    end"
+      }
+    },
+    {
+      "id": "block_ospf_14",
+      "type": "topology_placeholder",
+      "section_context": "3.4.7 - OSPF over MPLS",
+      "data": {
+        "image_description": "Topologie avancée illustrant le déploiement d'OSPF over MPLS pour interconnecter trois sites distants (Site A, Site B, Site C). RTA au Site A est connecté à RTB et RTC via OSPF en local, puis à un routeur central via un lien étiqueté 'OSPF over MPLS'. Ce routeur central interconnecte également le Site B et le Site C. Le Site B contient un routeur connecté à un cloud local. Le Site C contient deux routeurs en relation OSPF locale. Cette architecture démontre comment OSPF peut être étendu au-dessus d'un backbone MPLS pour fournir une connectivité transparente entre sites géographiquement dispersés tout en préservant les relations de voisinage et la LSDB cohérente.",
+        "suggested_mermaid_fallback": "flowchart TD\n    subgraph Site_A\n        A1[RTA] --- A2[RTB]\n        A1 --- A3[RTC]\n    end\n    subgraph MPLS_Backbone\n        A1 -.->|OSPF over MPLS| CORE[Routeur Central]\n    end\n    subgraph Site_B\n        CORE --- B1[Routeur Site B]\n        B1 --- B_CLOUD[Cloud Local]\n    end\n    subgraph Site_C\n        CORE --- C1[Routeur Site C]\n        C1 --- C2[Routeur Local]\n        C1 -.->|OSPF| C2\n    end"
+      }
+    },
+    {
+      "id": "block_ospf_15",
+      "type": "cli_terminal",
+      "section_context": "3.4 - Protocole OSPF",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Configuration OSPF Multi-Area sur Routeur ABR",
+        "commands": [
+          "Router(config)# router ospf 1",
+          "Router(config-router)# router-id 1.1.1.1",
+          "Router(config-router)# network 10.0.0.0 0.0.0.255 area 0",
+          "Router(config-router)# network 192.168.1.0 0.0.0.255 area 1",
+          "Router(config-router)# area 1 range 192.168.1.0 255.255.255.0",
+          "Router(config-router)# exit",
+          "Router(config)# interface GigabitEthernet0/0",
+          "Router(config-if)# ip ospf priority 10",
+          "Router(config-if)# ip ospf cost 100",
+          "Router# show ip ospf border-routers"
+        ]
+      }
+    },
+    {
+      "id": "block_ospf_16",
+      "type": "alert_tip",
+      "section_context": "3.4 - Protocole OSPF",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Optimisation du Coût OSPF et Bande Passante",
+        "text_content": "La métrique OSPF (cost) est calculée par la formule coût = bande passante de référence / bande passante de l'interface. La bande passante de référence par défaut sur les équipements Cisco est de 100 Mbps, ce qui pose problème avec les liens modernes de 1 Gbps ou 10 Gbps car le coût minimum est plafonné à 1. Pour les réseaux utilisant des liens à haut débit, il est impératif de reconfigurer la bande passante de référence via la commande 'auto-cost reference-bandwidth' sous le processus OSPF, ou de définir manuellement le coût par interface avec 'ip ospf cost'."
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel algorithme est utilisé par le protocole RIP pour calculer les meilleures routes dans un réseau ?",
+      "options": [
+        "Algorithme de Dijkstra (SPF)",
+        "Algorithme de Bellman-Ford",
+        "Algorithme de Floyd-Warshall",
+        "Algorithme de Kruskal"
+      ],
+      "reponse_correcte": "Algorithme de Bellman-Ford",
+      "explication": "RIP est un protocole à vecteur de distance qui utilise l'algorithme de Bellman-Ford pour calculer itérativement les plus courts chemins en accumulant les métriques reçues des voisins. L'algorithme de Dijkstra (SPF) est utilisé par OSPF et IS-IS, tandis que Floyd-Warshall et Kruskal sont des algorithmes de théorie des graphes non utilisés dans ces protocoles de routage."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle est la distance administrative par défaut du protocole RIP sur un routeur Cisco ?",
+      "options": [
+        "90",
+        "100",
+        "110",
+        "120"
+      ],
+      "reponse_correcte": "120",
+      "explication": "La distance administrative (AD) de RIP est de 120 par défaut sur les équipements Cisco. Cette valeur indique la fiabilité relative du protocole : plus l'AD est faible, plus la route est préférée. À titre de comparaison, EIGRP interne a une AD de 90, OSPF de 110, et une route statique a une AD de 1 (ou 0 si connectée directement)."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans un réseau OSPF multi-accès de type Broadcast, quel est le rôle principal du Designated Router (DR) ?",
+      "options": [
+        "Il calcule exclusivement l'algorithme SPF pour tous les routeurs du segment",
+        "Il limite le nombre d'adjacences nécessaires et centralise la distribution des LSA sur le segment",
+        "Il remplace le Backup Designated Router en cas de défaillance du backbone",
+        "Il agit comme passerelle par défaut pour tout le trafic inter-zone"
+      ],
+      "reponse_correcte": "Il limite le nombre d'adjacences nécessaires et centralise la distribution des LSA sur le segment",
+      "explication": "Dans un réseau multi-accès, le DR optimise la formation des adjacences en réduisant le nombre de relations full de n(n-1)/2 à 2n-3. Le DR collecte les LSA des DROthers et les redistribue, tandis que le BDR assure la continuité. Le calcul SPF reste local à chaque routeur, le BDR est le backup du DR (pas du backbone), et la passerelle par défaut est une fonction de couche 3 indépendante du rôle DR."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Un administrateur réseau configure RIPv2 sur trois routeurs interconnectés en chaîne. Le réseau distant est à 3 sauts du routeur source. Quelle métrique [administrative/métrique] sera affichée dans la table de routage pour ce réseau distant ?",
+      "options": [
+        "[110/3]",
+        "[120/3]",
+        "[90/3]",
+        "[120/4]"
+      ],
+      "reponse_correcte": "[120/3]",
+      "explication": "La notation [120/3] indique une distance administrative de 120 (caractéristique de RIP) et une métrique de 3 sauts. Le nombre de sauts correspond au nombre de routeurs traversés pour atteindre le réseau de destination. OSPF utiliserait [110/x] et EIGRP interne [90/x]. La métrique 4 serait incorrecte car le réseau n'est qu'à 3 sauts."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "analysis",
+      "question": "Dans une topologie OSPF à zones multiples, un routeur ABR connecte Area 1 à Area 0. Quelles bases de données d'état de liaison (LSDB) ce routeur doit-il maintenir ?",
+      "options": [
+        "Une seule LSDB contenant la fusion des zones 0 et 1",
+        "Deux LSDB distinctes : une pour Area 0 et une pour Area 1",
+        "Une LSDB pour Area 0 uniquement, les routes d'Area 1 étant apprises via BGP",
+        "Trois LSDB : une pour chaque zone plus une LSDB de résumé globale"
+      ],
+      "reponse_correcte": "Deux LSDB distinctes : une pour Area 0 et une pour Area 1",
+      "explication": "Un Area Border Router (ABR) est un routeur dont au moins une interface appartient à la zone backbone (Area 0) et au moins une autre interface à une zone non-backbone. Par conséquent, il doit maintenir une LSDB distincte pour chaque zone à laquelle il est connecté. Il est responsable de la summarization et de la redistribution des routes entre ces zones, mais ne fusionne pas les LSDB."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un routeur OSPF possède une interface loopback configurée avec l'adresse 10.1.1.1/32 et une interface physique GigabitEthernet0/0 avec l'adresse 192.168.1.1/24. Aucun router-id n'est configuré manuellement. Quel Router ID sera sélectionné par OSPF ?",
+      "options": [
+        "192.168.1.1 car c'est l'interface physique active avec la bande passante la plus élevée",
+        "10.1.1.1 car les interfaces loopback sont prioritaires sur les interfaces physiques",
+        "192.168.1.1 car c'est l'adresse IP la plus élevée numériquement",
+        "10.1.1.1 car c'est l'adresse IP la plus élevée parmi les interfaces loopback"
+      ],
+      "reponse_correcte": "10.1.1.1 car les interfaces loopback sont prioritaires sur les interfaces physiques",
+      "explication": "La sélection du Router ID OSPF suit une hiérarchie stricte : (1) router-id configuré manuellement, (2) adresse IP la plus élevée parmi les interfaces loopback actives, (3) adresse IP la plus élevée parmi les interfaces physiques actives. Même si 192.168.1.1 est numériquement supérieur à 10.1.1.1, la priorité est donnée aux interfaces loopback en raison de leur stabilité. La bande passante n'intervient pas dans la sélection du RID."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans un réseau RIP, un administrateur observe que la métrique d'un réseau distant oscille entre 14 et 15 sauts sur plusieurs routeurs, sans jamais atteindre 16. Quel phénomène réseau cela suggère-t-il ?",
+      "options": [
+        "Une convergence normale suite à une modification topologique",
+        "Un phénomène de compte à l'infini (count to infinity) en cours de résolution",
+        "Une erreur de configuration des timers RIP",
+        "Un problème de MTU sur les interfaces série"
+      ],
+      "reponse_correcte": "Un phénomène de compte à l'infini (count to infinity) en cours de résolution",
+      "explication": "Le compte à l'infini est un phénomène caractéristique des protocoles à vecteur de distance où des routeurs s'échangent mutuellement des routes obsolètes en boucle, incrémentant progressivement la métrique. Avec une limite à 15 sauts utilisable et 16 = infini, les métriques oscillantes proches de 15 indiquent une boucle de routage en cours de convergence lente. Les split horizon, route poisoning et hold-down timers sont des mécanismes conçus pour atténuer ce problème."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Quelle commande Cisco IOS permet de désactiver la summarisation automatique des réseaux classful dans une configuration RIPv2 ?",
+      "options": [
+        "no auto-summary",
+        "no summary-address",
+        "no classful-routing",
+        "disable auto-aggregate"
+      ],
+      "reponse_correcte": "no auto-summary",
+      "explication": "La commande 'no auto-summary' sous le mode de configuration du routeur RIP désactive la summarisation automatique aux frontières de classe (classful boundaries). Sans cette commande, RIPv2 résumerait les routes aux limites de classe A/B/C, ce qui empêcherait le support du CIDR et du VLSM. Cette commande est essentielle dans les réseaux modernes utilisant des sous-réseaux de tailles variables."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans un segment Ethernet OSPF avec quatre routeurs (priorités respectives : RTA=5, RTB=10, RTC=0, RTD=10), quels seront les rôles DR et BDR après l'élection ?",
+      "options": [
+        "DR = RTB, BDR = RTD (priorité la plus élevée, puis RID le plus élevé en cas d'égalité)",
+        "DR = RTD, BDR = RTB (RID le plus élevé, car les priorités sont égales)",
+        "DR = RTB, BDR = RTA",
+        "DR = RTA, BDR = RTB"
+      ],
+      "reponse_correcte": "DR = RTB, BDR = RTD (priorité la plus élevée, puis RID le plus élevé en cas d'égalité)",
+      "explication": "L'élection DR/BDR se base d'abord sur la priorité OSPF de l'interface (0-255, défaut=1). RTC avec priorité 0 est exclu. RTB et RTD ont la priorité maximale (10). En cas d'égalité de priorité, le Router ID (RID) le plus élevé départage. Si RTB possède le RID le plus élevé entre RTB et RTD, RTB devient DR et RTD devient BDR. RTA (priorité 5) et RTC (priorité 0) ne peuvent pas être élus."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur observe que deux routeurs OSPF sur un segment Ethernet restent bloqués à l'état 2-Way et n'atteignent jamais Full. Quelle est la cause la plus probable ?",
+      "options": [
+        "Les routeurs sont tous deux DROther et OSPF n'établit pas d'adjacence full entre DROthers sur un segment broadcast",
+        "Les Router ID sont identiques, provoquant un conflit d'identité",
+        "Les zones OSPF sont différentes sur les deux interfaces",
+        "Le type de réseau est configuré en Point-to-Point sur les deux interfaces"
+      ],
+      "reponse_correcte": "Les routeurs sont tous deux DROther et OSPF n'établit pas d'adjacence full entre DROthers sur un segment broadcast",
+      "explication": "Sur un segment broadcast OSPF, seuls le DR et le BDR établissent des adjacences full avec tous les autres routeurs. Les routeurs DROther (non-DR/BDR) restent en état 2-Way entre eux, ce qui est le comportement normal et attendu pour optimiser le nombre d'adjacences. Si les RID étaient identiques, les routeurs ne formeraient même pas de voisinage. Des zones différentes empêcheraient la formation de voisinage. Un type Point-to-Point ne nécessite pas d'élection DR/BDR et formerait une adjacence full directe."
+    }
+  ]
+}

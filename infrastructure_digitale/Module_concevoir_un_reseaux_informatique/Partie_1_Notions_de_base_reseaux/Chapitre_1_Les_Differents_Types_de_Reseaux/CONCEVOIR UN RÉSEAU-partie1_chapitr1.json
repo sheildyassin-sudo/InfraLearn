@@ -1,0 +1,447 @@
+{
+  "metadata": {
+    "source_file_context": "Partie1_Chapitre_1(1).pdf - OFPPT CCNA Formation",
+    "chapitre": "Chapitre 1",
+    "titre_chapitre": "Les Différents Types de Réseaux",
+    "total_content_blocks": 22,
+    "estimated_read_time_min": 18
+  },
+  "key_concepts_badges": [
+    "Topologies Réseau",
+    "PAN / LAN / MAN / WAN",
+    "Hub vs Switch",
+    "Modèle OSI",
+    "Cloud Computing",
+    "BYOD",
+    "Topologie Bus",
+    "Topologie Étoile"
+  ],
+  "learning_objectives": [
+    "Définir ce qu'est un réseau informatique et identifier ses composants fondamentaux",
+    "Classifier les réseaux selon leur portée géographique (PAN, LAN, MAN, WAN)",
+    "Distinguer les topologies physiques et logiques (bus, étoile, anneau, maillée)",
+    "Analyser les avantages et inconvénients de chaque topologie réseau",
+    "Comprendre l'évolution des tendances réseau : BYOD, collaboration en ligne, cloud computing"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_intro_1",
+      "type": "paragraph",
+      "section_context": "1.1 - Description d'un réseau",
+      "data": {
+        "text_content": "Un réseau informatique est l'ensemble d'équipements interconnectés entre eux dans une zone géographique donnée, permettant le partage de ressources, de données et de services. Les réseaux sont utilisés pour un certain nombre de raisons essentielles au fonctionnement moderne des organisations."
+      }
+    },
+    {
+      "id": "block_intro_2",
+      "type": "table",
+      "section_context": "1.1 - Description d'un réseau",
+      "data": {
+        "title": "Raisons d'utilisation d'un réseau informatique",
+        "headers": [
+          "Type de partage",
+          "Description technique"
+        ],
+        "rows": [
+          [
+            "Partage d'informations",
+            "Applications telles que le courrier électronique ou l'accès à des sites Web internes et externes"
+          ],
+          [
+            "Partage de fichiers",
+            "Accès à un lecteur réseau partagé contenant des documents, images et autres fichiers"
+          ],
+          [
+            "Partage de ressources",
+            "Connexion d'une imprimante au réseau utilisée par plusieurs utilisateurs sans connexion directe à chaque poste"
+          ],
+          [
+            "Partage d'applications",
+            "Accès simultané au même logiciel métier par plusieurs utilisateurs (ex: service financier)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_composants_1",
+      "type": "paragraph",
+      "section_context": "1.2 - Composants d'un réseau",
+      "data": {
+        "text_content": "Les équipements de réseau sont utilisés pour étendre les connexions de câble, concentrer les connexions, convertir les formats de données et gérer les transferts de données. Chacun de ces périphériques est associé à une couche du modèle OSI et offre un ensemble de fonctionnalités spécifiques. On peut les positionner dans un niveau (couche / Layer) du modèle de référence."
+      }
+    },
+    {
+      "id": "block_composants_2",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Composants d'un réseau",
+      "data": {
+        "image_description": "Diagramme d'architecture réseau montrant les composants fondamentaux : un nuage (Nuage/Cloud), une station de travail TCP/IP, un serveur TCP/IP, un routeur, un pare-feu (Firewall), un routeur-pare-feu, un commutateur de couche 3 (switch L3), un commutateur de couche 2 (switch L2), un contrôleur Wi-Fi, un point d'accès Wi-Fi et des ondes radios. Les éléments sont disposés en grille avec des icônes vectorielles bleues sur fond blanc.",
+        "suggested_mermaid_fallback": "flowchart TD\n    A[Nuage / Cloud] --> B[Routeur]\n    B --> C[Pare-feu]\n    C --> D[Commutateur Couche 3]\n    D --> E[Commutateur Couche 2]\n    E --> F[Station de travail TCP/IP]\n    E --> G[Serveur TCP/IP]\n    E --> H[Point d'accès Wi-Fi]\n    H --> I[Ondes radios]\n    I --> J[Appareils mobiles]\n    D --> K[Contrôleur Wi-Fi]"
+      }
+    },
+    {
+      "id": "block_types_1",
+      "type": "paragraph",
+      "section_context": "1.3 - Différents types de réseaux",
+      "data": {
+        "text_content": "Le critère principal de classification des réseaux est la distance qui sépare les équipements. Selon cette portée géographique, on distingue quatre grandes catégories de réseaux, chacune avec ses spécificités techniques et ses cas d'usage."
+      }
+    },
+    {
+      "id": "block_types_2",
+      "type": "table",
+      "section_context": "1.3 - Différents types de réseaux",
+      "data": {
+        "title": "Classification des réseaux par portée géographique",
+        "headers": [
+          "Type de réseau",
+          "Acronyme",
+          "Portée typique",
+          "Caractéristiques"
+        ],
+        "rows": [
+          [
+            "Réseau personnel",
+            "PAN",
+            "~1 mètre",
+            "Interconnexion d'appareils personnels (Bluetooth, USB)"
+          ],
+          [
+            "Réseau local",
+            "LAN",
+            "~100 mètres",
+            "Réseau d'entreprise ou domicile, haut débit, faible latence"
+          ],
+          [
+            "Réseau métropolitain",
+            "MAN",
+            "~10 kilomètres",
+            "Couvre une ville ou un campus universitaire"
+          ],
+          [
+            "Réseau étendu",
+            "WAN",
+            "~100+ kilomètres",
+            "Interconnexion de sites distants, Internet global"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_types_3",
+      "type": "interactive_canvas",
+      "section_context": "1.3 - Différents types de réseaux",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Hiérarchie des réseaux par portée",
+        "code_content": "graph LR\n    A[PAN<br/>1m] --> B[LAN<br/>100m]\n    B --> C[MAN<br/>10km]\n    C --> D[WAN<br/>100km+]\n    style A fill:#0055a4,color:#fff\n    style B fill:#00a8c6,color:#fff\n    style C fill:#f18f01,color:#fff\n    style D fill:#c4c4c4,color:#333"
+      }
+    },
+    {
+      "id": "block_types_4",
+      "type": "topology_placeholder",
+      "section_context": "1.3 - Différents types de réseaux",
+      "data": {
+        "image_description": "Diagramme illustrant la hiérarchie des réseaux avec des bâtiments colorés interconnectés. En bas : le PAN (Personal Area Network) avec des bâtiments bleus et des points verts. Au milieu : le LAN (Local Area Network) avec des bâtiments de différentes couleurs. Au-dessus : le MAN (Metropolitan Area Network) avec des bâtiments plus grands reliés entre eux. En haut : le WAN (Wide Area Network) représenté par un globe terrestre bleu avec des connexions internationales colorées reliant les différents sites.",
+        "suggested_mermaid_fallback": "graph TD\n    WAN[Globe - WAN] --> MAN1[Ville A - MAN]\n    WAN --> MAN2[Ville B - MAN]\n    MAN1 --> LAN1[Site 1 - LAN]\n    MAN1 --> LAN2[Site 2 - LAN]\n    MAN2 --> LAN3[Site 3 - LAN]\n    LAN1 --> PAN1[Appareils - PAN]\n    LAN2 --> PAN2[Appareils - PAN]"
+      }
+    },
+    {
+      "id": "block_topo_1",
+      "type": "paragraph",
+      "section_context": "1.4 - Avantages et inconvénients des différentes topologies",
+      "data": {
+        "text_content": "La topologie d'un réseau désigne la façon d'interconnecter les équipements dans une zone donnée. On distingue les topologies physiques (agencement réel des câbles et équipements) et les topologies logiques (flux de données). Les principales topologies physiques sont : linéaire (bus), en étoile, en anneau, en arbre, maillée et hybride."
+      }
+    },
+    {
+      "id": "block_topo_2",
+      "type": "interactive_canvas",
+      "section_context": "1.4 - Avantages et inconvénients des différentes topologies",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Topologies réseau fondamentales",
+        "code_content": "graph TD\n    subgraph Bus\n        B1[N1] --- B2[N2] --- B3[N3] --- B4[N4]\n    end\n    subgraph Etoile\n        E0[Hub/Switch] --- E1[N1]\n        E0 --- E2[N2]\n        E0 --- E3[N3]\n        E0 --- E4[N4]\n    end\n    subgraph Anneau\n        A1[N1] --- A2[N2] --- A3[N3] --- A4[N4] --- A1\n    end\n    subgraph Maillee\n        M1[N1] --- M2[N2]\n        M1 --- M3[N3]\n        M2 --- M3\n        M2 --- M4[N4]\n        M3 --- M4\n        M1 --- M4\n    end"
+      }
+    },
+    {
+      "id": "block_topo_bus_1",
+      "type": "alert_tip",
+      "section_context": "1.4.1 - Topologie Bus",
+      "data": {
+        "icon": "warning",
+        "title": "Limites critiques de la topologie Bus",
+        "text_content": "La topologie physique et logique en bus présente des inconvénients majeurs en production : diffusion généralisée des trames (broadcast), risques élevés de collision entre paquets, qualité de service dégradée et débit faible. Chaque station est connectée à un câble principal commun (backbone). Si le câble principal est coupé, l'ensemble du segment réseau tombe."
+      }
+    },
+    {
+      "id": "block_topo_bus_2",
+      "type": "topology_placeholder",
+      "section_context": "1.4.1 - Topologie Bus",
+      "data": {
+        "image_description": "Schéma de topologie bus montrant 8 ordinateurs (PC1 à PC8) connectés en série sur un câble principal horizontal noir. Les PC sont disposés en deux rangées (4 en haut, 4 en bas), chacun relié verticalement au câble backbone commun. Cette architecture représente le modèle classique Ethernet 10BASE2 ou 10BASE5.",
+        "suggested_mermaid_fallback": "graph LR\n    PC1[PC1] --- CABLE[Câble Principal]\n    PC2 --- CABLE\n    PC3 --- CABLE\n    PC4 --- CABLE\n    PC5 --- CABLE\n    PC6 --- CABLE\n    PC7 --- CABLE\n    PC8[PC8] --- CABLE"
+      }
+    },
+    {
+      "id": "block_topo_etoile_hub",
+      "type": "paragraph",
+      "section_context": "1.4.2 - Topologie Étoile avec HUB",
+      "data": {
+        "text_content": "Dans la topologie physique en étoile avec HUB, tous les équipements terminaux sont connectés à un concentrateur (Hub) central. Le Hub opère au niveau de la couche 1 (physique) du modèle OSI. Il retransmet les signaux électriques reçus sur un port vers tous les autres ports, créant ainsi un domaine de collision unique pour l'ensemble des ports."
+      }
+    },
+    {
+      "id": "block_topo_etoile_hub_2",
+      "type": "topology_placeholder",
+      "section_context": "1.4.2 - Topologie Étoile avec HUB",
+      "data": {
+        "image_description": "Schéma de topologie étoile avec HUB central jaune. Cinq ordinateurs rétro (écrans verts, style pixel art) sont connectés au Hub central par des lignes oranges. Le Hub retransmet les données à tous les ports, créant un domaine de collision unique.",
+        "suggested_mermaid_fallback": "graph TD\n    HUB[Hub<br/>Couche 1] --- PC1[PC 1]\n    HUB --- PC2[PC 2]\n    HUB --- PC3[PC 3]\n    HUB --- PC4[PC 4]\n    HUB --- PC5[PC 5]\n    style HUB fill:#ffd700"
+      }
+    },
+    {
+      "id": "block_topo_etoile_switch",
+      "type": "paragraph",
+      "section_context": "1.4.3 - Topologie Étoile avec SWITCH",
+      "data": {
+        "text_content": "La topologie physique en étoile avec SWITCH représente une évolution majeure. Le commutateur (Switch) opère au niveau de la couche 2 (liaison de données) du modèle OSI. Il maintient une table d'adresses MAC (CAM table) et commute les trames uniquement vers le port destinataire approprié. Cela élimine les collisions, améliore la qualité de service et augmente considérablement le débit global du réseau."
+      }
+    },
+    {
+      "id": "block_topo_etoile_switch_2",
+      "type": "topology_placeholder",
+      "section_context": "1.4.3 - Topologie Étoile avec SWITCH",
+      "data": {
+        "image_description": "Comparaison avant/après montrant la transition d'un réseau segmenté avec pont (Bridge) vers un réseau commuté. À gauche : deux segments (Segment 1 et Segment 2) séparés par un pont avec table MAC. À droite : un Switch central avec 8 ports numérotés connectant directement les PC1 à PC8 en étoile pure, sans segmentation nécessaire. Texte en haut : 'Pas de collision' et 'Qualité et débit améliorés'.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Avant\n        S1[Segment 1] --- BRIDGE[Pont]\n        BRIDGE --- S2[Segment 2]\n    end\n    subgraph Apres\n        SW[Switch<br/>8 ports] --- P1[PC1]\n        SW --- P2[PC2]\n        SW --- P3[PC3]\n        SW --- P4[PC4]\n        SW --- P5[PC5]\n        SW --- P6[PC6]\n        SW --- P7[PC7]\n        SW --- P8[PC8]\n    end"
+      }
+    },
+    {
+      "id": "block_tendances_1",
+      "type": "paragraph",
+      "section_context": "1.5 - Tendances des réseaux",
+      "data": {
+        "text_content": "À mesure que de nouvelles technologies et nouveaux appareils d'utilisateurs finaux arrivent sur le marché, les entreprises et les consommateurs doivent continuer à s'adapter à cet environnement en constante évolution. Plusieurs tendances majeures en matière de réseautage affectent les organisations et les consommateurs : BYOD, collaboration en ligne, communications vidéo et cloud computing."
+      }
+    },
+    {
+      "id": "block_tendances_byod",
+      "type": "alert_tip",
+      "section_context": "1.5.1 - BYOD",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Bring Your Own Device (BYOD)",
+        "text_content": "Le BYOD donne aux utilisateurs finaux la liberté d'utiliser des outils personnels pour accéder aux informations et communiquer sur un réseau d'entreprise ou domestique. Il s'agit notamment des ordinateurs portables, tablettes, téléphones intelligents et lecteurs électroniques. Cette tendance impose de nouveaux défis de sécurité et de gestion des politiques d'accès."
+      }
+    },
+    {
+      "id": "block_tendances_collab",
+      "type": "paragraph",
+      "section_context": "1.5.2 - Collaboration en ligne",
+      "data": {
+        "text_content": "La collaboration est définie comme l'acte de travailler avec un autre ou d'autres sur un projet commun. Les outils de collaboration, tels que Cisco WebEx, offrent aux employés, étudiants, enseignants, clients et partenaires un moyen de se connecter instantanément, d'interagir et d'atteindre leurs objectifs communs. Ces plateformes intègrent la messagerie instantanée, le partage d'écran et les réunions virtuelles."
+      }
+    },
+    {
+      "id": "block_tendances_cloud",
+      "type": "paragraph",
+      "section_context": "1.5.3 - Cloud Computing",
+      "data": {
+        "text_content": "Le cloud computing est l'un des moyens par lequel nous accédons aux données et les stockons. Il nous permet de stocker des fichiers personnels, voire de sauvegarder un disque entier sur des serveurs sur Internet. Des applications telles que le traitement de texte et la retouche photo sont accessibles à l'aide du cloud, sans installation locale. On distingue trois modèles de déploiement : le cloud privé (infrastructure dédiée), le cloud public (ressources partagées) et le cloud hybride (combinaison des deux)."
+      }
+    },
+    {
+      "id": "block_tendances_cloud_2",
+      "type": "interactive_canvas",
+      "section_context": "1.5.3 - Cloud Computing",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Architecture Cloud Computing",
+        "code_content": "graph TD\n    subgraph Services\n        MOB[Mobile]\n        APP[Applications]\n        DB[Database]\n        STO[Storage]\n        SRV[Server]\n    end\n    subgraph Cloud\n        CC[Cloud Computing]\n    end\n    subgraph Modeles\n        PRI[Private Cloud]\n        PUB[Public Cloud]\n        HYB[Hybrid Cloud]\n    end\n    MOB --> CC\n    APP --> CC\n    DB --> CC\n    STO --> CC\n    SRV --> CC\n    CC --> PRI\n    CC --> PUB\n    CC --> HYB"
+      }
+    },
+    {
+      "id": "block_recap_osi",
+      "type": "table",
+      "section_context": "1.2 - Composants d'un réseau",
+      "data": {
+        "title": "Correspondance équipements / couches OSI",
+        "headers": [
+          "Couche OSI",
+          "Équipement associé",
+          "Fonction principale"
+        ],
+        "rows": [
+          [
+            "Couche 1 - Physique",
+            "Hub, Câbles, Cartes réseau",
+            "Transmission des signaux électriques/optiques"
+          ],
+          [
+            "Couche 2 - Liaison de données",
+            "Switch, Pont (Bridge)",
+            "Commutation de trames, adressage MAC"
+          ],
+          [
+            "Couche 3 - Réseau",
+            "Routeur, Commutateur L3",
+            "Routage de paquets, adressage IP"
+          ],
+          [
+            "Couche 4 - Transport",
+            "Pare-feu (stateful)",
+            "Gestion des sessions TCP/UDP"
+          ],
+          [
+            "Couches 5-7",
+            "Passerelle, Proxy, Serveurs",
+            "Application, présentation, session"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel est le critère principal de classification des différents types de réseaux informatiques ?",
+      "options": [
+        "La vitesse de transmission des données",
+        "La distance qui sépare les équipements",
+        "Le nombre d'utilisateurs connectés",
+        "Le protocole de communication utilisé"
+      ],
+      "reponse_correcte": "La distance qui sépare les équipements",
+      "explication": "Selon le document OFPPT, le critère de classification des réseaux est explicitement défini comme étant la distance qui sépare les équipements. Cette distance détermine la catégorie : PAN (~1m), LAN (~100m), MAN (~10km) ou WAN (~100km+)."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle couche du modèle OSI est associée au fonctionnement d'un concentrateur (Hub) ?",
+      "options": [
+        "Couche 2 - Liaison de données",
+        "Couche 3 - Réseau",
+        "Couche 1 - Physique",
+        "Couche 4 - Transport"
+      ],
+      "reponse_correcte": "Couche 1 - Physique",
+      "explication": "Le Hub opère au niveau de la couche 1 (physique) du modèle OSI. Il se contente de retransmettre les signaux électriques reçus sur un port vers tous les autres ports, sans analyse des adresses MAC ou IP."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans une topologie en étoile avec Switch, pourquoi n'y a-t-il pas de collision entre les trames ?",
+      "options": [
+        "Parce que le Switch utilise des câbles fibre optique",
+        "Parce que le Switch commute les trames uniquement vers le port destinataire grâce à sa table MAC",
+        "Parce que les ordinateurs ne transmettent pas simultanément",
+        "Parce que le Switch fonctionne à une fréquence plus élevée"
+      ],
+      "reponse_correcte": "Parce que le Switch commute les trames uniquement vers le port destinataire grâce à sa table MAC",
+      "explication": "Le Switch opère au niveau de la couche 2 (liaison de données) et maintient une table d'adresses MAC (CAM table). Lorsqu'il reçoit une trame, il consulte cette table et commute la trame uniquement vers le port correspondant à l'adresse MAC destinataire, éliminant ainsi les collisions."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "analysis",
+      "question": "Un administrateur réseau doit interconnecter trois bâtiments d'un campus universitaire distants de 5 kilomètres. Quel type de réseau doit-il mettre en place ?",
+      "options": [
+        "Un PAN (Personal Area Network)",
+        "Un LAN (Local Area Network)",
+        "Un MAN (Metropolitan Area Network)",
+        "Un WAN (Wide Area Network)"
+      ],
+      "reponse_correcte": "Un MAN (Metropolitan Area Network)",
+      "explication": "Avec une portée de 5 kilomètres couvrant plusieurs bâtiments d'un campus, le réseau approprié est un MAN (Metropolitan Area Network) dont la portée typique est d'environ 10 kilomètres. Un LAN serait limité à environ 100 mètres et un WAN serait excessif pour cette distance."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "analysis",
+      "question": "Quels sont les trois inconvénients majeurs de la topologie physique et logique en bus ?",
+      "options": [
+        "Coût élevé, complexité d'installation, maintenance difficile",
+        "Diffusion, collision, qualité et débit faible",
+        "Latence élevée, perte de paquets, redondance nulle",
+        "Sécurité faible, scalabilité limitée, dépendance au Hub"
+      ],
+      "reponse_correcte": "Diffusion, collision, qualité et débit faible",
+      "explication": "Selon le document, les inconvénients les plus fréquents de la topologie bus sont : la diffusion généralisée (broadcast) des trames, les risques de collision entre paquets, et la dégradation de la qualité de service avec un débit faible."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Une entreprise souhaite permettre à ses employés d'utiliser leurs smartphones personnels pour accéder au réseau d'entreprise. Quelle tendance réseau correspond à ce scénario ?",
+      "options": [
+        "Cloud Computing",
+        "Collaboration en ligne",
+        "BYOD (Bring Your Own Device)",
+        "Communications vidéo"
+      ],
+      "reponse_correcte": "BYOD (Bring Your Own Device)",
+      "explication": "Le BYOD (Bring Your Own Device) est défini comme la tendance donnant aux utilisateurs finaux la liberté d'utiliser des outils personnels (smartphones, tablettes, ordinateurs portables) pour accéder aux informations et communiquer sur un réseau d'entreprise."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur remplace un Hub par un Switch dans une topologie en étoile. Quel est l'impact principal sur le domaine de collision ?",
+      "options": [
+        "Le domaine de collision reste identique",
+        "Le domaine de collision est réduit à chaque port du Switch",
+        "Le domaine de collision est étendu à tous les VLANs",
+        "Le domaine de collision est remplacé par un domaine de broadcast"
+      ],
+      "reponse_correcte": "Le domaine de collision est réduit à chaque port du Switch",
+      "explication": "Avec un Hub, tous les ports partagent un seul domaine de collision. Avec un Switch, chaque port constitue son propre domaine de collision grâce à la commutation de trames basée sur les adresses MAC. Cela élimine pratiquement les collisions dans un réseau full-duplex."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la définition correcte du cloud computing selon le document ?",
+      "options": [
+        "Un réseau privé virtuel pour les entreprises",
+        "Un moyen d'accéder aux données et de les stocker sur des serveurs Internet",
+        "Un protocole de sécurisation des communications",
+        "Une topologie réseau distribuée en maillage"
+      ],
+      "reponse_correcte": "Un moyen d'accéder aux données et de les stocker sur des serveurs Internet",
+      "explication": "Le document définit le cloud computing comme l'un des moyens par lequel nous accédons aux données et les stockons, permettant de stocker des fichiers personnels ou de sauvegarder un disque entier sur des serveurs sur Internet."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Dans un réseau d'entreprise, quel équipement permet à la fois de router les paquets entre différents réseaux et de filtrer le trafic selon des règles de sécurité ?",
+      "options": [
+        "Un commutateur de couche 2",
+        "Un Hub",
+        "Un routeur-pare-feu (Firewall Router)",
+        "Un point d'accès Wi-Fi"
+      ],
+      "reponse_correcte": "Un routeur-pare-feu (Firewall Router)",
+      "explication": "Selon le diagramme des composants réseau du document, le 'Routeur Pare-feu' est l'équipement qui combine les fonctions de routage (couche 3) et de filtrage de sécurité. Il permet de router les paquets entre réseaux tout en appliquant des politiques de sécurité."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un technicien doit choisir entre une topologie maillée et une topologie en bus pour un data center critique. Quels arguments justifient le choix de la topologie maillée ?",
+      "options": [
+        "Coût réduit et simplicité d'installation",
+        "Redondance des chemins et tolérance aux pannes",
+        "Facilité de maintenance et faible consommation énergétique",
+        "Compatibilité avec les anciens protocoles et câbles coaxiaux"
+      ],
+      "reponse_correcte": "Redondance des chemins et tolérance aux pannes",
+      "explication": "La topologie maillée (maillée) offre une redondance maximale car chaque nœud est interconnecté avec plusieurs autres nœuds. En cas de défaillance d'un lien ou d'un nœud, le trafic peut emprunter un chemin alternatif. C'est essentiel pour un data center critique où la haute disponibilité est primordiale, contrairement à la topologie bus qui est un point unique de défaillance."
+    }
+  ]
+}

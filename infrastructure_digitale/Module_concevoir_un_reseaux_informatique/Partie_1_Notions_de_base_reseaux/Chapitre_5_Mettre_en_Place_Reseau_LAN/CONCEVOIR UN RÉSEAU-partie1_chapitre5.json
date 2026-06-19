@@ -1,0 +1,597 @@
+{
+  "metadata": {
+    "source_file_context": "Partie1_Chapitre_5.pdf - OFPPT CCNA Formation",
+    "chapitre": "Chapitre 5",
+    "titre_chapitre": "Mettre en Place un Réseau LAN",
+    "total_content_blocks": 28,
+    "estimated_read_time_min": 22
+  },
+  "key_concepts_badges": [
+    "Conception Réseau",
+    "Architecture Hiérarchique",
+    "Core/Aggregation/Access",
+    "Sélection Équipements",
+    "Sécurité Couche 2",
+    "Dépannage Structuré",
+    "Top-Down/Bottom-Up",
+    "DHCP Snooping"
+  ],
+  "learning_objectives": [
+    "Comprendre le cycle de vie de la conception d'un réseau : Plan, Design, Implement, Operate, Improve",
+    "Maîtriser l'architecture hiérarchique à trois couches (Core, Aggregation, Access) et à deux couches",
+    "Sélectionner les équipements réseau adaptés selon les critères de type, fonction, densité et débit",
+    "Identifier les mécanismes de protection contre les attaques de couche 2",
+    "Appliquer le processus de dépannage réseau structuré et les méthodes Top-Down/Bottom-Up"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_cycle_vie",
+      "type": "paragraph",
+      "section_context": "5.1 - Conception d'un réseau LAN",
+      "data": {
+        "text_content": "La conception d'un réseau suit un cycle de vie structuré composé de cinq phases : Plan (planifier), Design (concevoir), Implement (implémenter), Operate (exploiter) et Improve (améliorer). Ce cycle itératif garantit que le réseau évolue en permanence pour répondre aux besoins changeants de l'organisation."
+      }
+    },
+    {
+      "id": "block_planning_vs_design",
+      "type": "table",
+      "section_context": "5.1 - Conception d'un réseau LAN",
+      "data": {
+        "title": "Planning vs Design",
+        "headers": [
+          "Phase",
+          "Focus",
+          "Activités"
+        ],
+        "rows": [
+          [
+            "Planning",
+            "Recherche des exigences et conditions extérieures de mise en œuvre",
+            "Analyse des besoins, contraintes budgétaires, délais, réglementations"
+          ],
+          [
+            "Design",
+            "Mise en œuvre technologique",
+            "Architecture technique, sélection des équipements, plan d'adressage, redondance"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_conception_types",
+      "type": "table",
+      "section_context": "5.1 - Conception d'un réseau LAN",
+      "data": {
+        "title": "Types de conception réseau",
+        "headers": [
+          "Type de conception",
+          "Éléments couverts"
+        ],
+        "rows": [
+          [
+            "Conception physique",
+            "Topologie physique, sélection du périphérique matériel, sélection de la liaison d'interconnexion, configurations de base des appareils"
+          ],
+          [
+            "Conception logique",
+            "Conception LAN, conception WAN, conception de la structure de routage, conception de sortie de réseau, conception haute disponibilité"
+          ],
+          [
+            "Conception du sous-système",
+            "Conception VPN, conception WLAN, conception de centres de données, conception de la gestion de réseau"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_hierarchique_intro",
+      "type": "paragraph",
+      "section_context": "5.1.1 - Réseau hiérarchique",
+      "data": {
+        "text_content": "L'architecture hiérarchique est le modèle de conception réseau le plus répandu dans les entreprises. Elle divise le réseau en couches fonctionnelles distinctes, chacune avec un rôle spécifique. Cette approche facilite la scalabilité, la gestion et le dépannage."
+      }
+    },
+    {
+      "id": "block_architecture_3_couches",
+      "type": "topology_placeholder",
+      "section_context": "5.1.1 - Réseau hiérarchique à trois couches",
+      "data": {
+        "image_description": "Diagramme d'architecture hiérarchique à trois couches. En haut (rouge) : Core layer avec deux commutateurs/routeurs interconnectés par des liens noirs épais (trunk). Au milieu (bleu) : Aggregation layer avec trois commutateurs interconnectés en maillage partiel avec le Core. En bas (vert) : Access layer avec neuf commutateurs d'accès connectés aux switches d'agrégation. Cette architecture classique Cisco offre scalabilité et redondance.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Core\n        C1[Core Switch 1] --- C2[Core Switch 2]\n    end\n    subgraph Aggregation\n        A1[Aggr Switch 1]\n        A2[Aggr Switch 2]\n        A3[Aggr Switch 3]\n    end\n    subgraph Access\n        S1[Access 1]\n        S2[Access 2]\n        S3[Access 3]\n        S4[Access 4]\n        S5[Access 5]\n        S6[Access 6]\n        S7[Access 7]\n        S8[Access 8]\n        S9[Access 9]\n    end\n    C1 --- A1\n    C1 --- A2\n    C1 --- A3\n    C2 --- A1\n    C2 --- A2\n    C2 --- A3\n    A1 --- S1\n    A1 --- S2\n    A1 --- S3\n    A2 --- S4\n    A2 --- S5\n    A3 --- S6\n    A3 --- S7\n    A3 --- S8\n    A3 --- S9"
+      }
+    },
+    {
+      "id": "block_3_couches_details",
+      "type": "table",
+      "section_context": "5.1.1 - Réseau hiérarchique à trois couches",
+      "data": {
+        "title": "Rôles des trois couches hiérarchiques",
+        "headers": [
+          "Couche",
+          "Rôle",
+          "Caractéristiques"
+        ],
+        "rows": [
+          [
+            "Core (Cœur)",
+            "Commutation rapide et fiable entre les zones de distribution",
+            "Haute disponibilité, redondance, faible latence, pas de traitement de paquets (ACL, QoS)"
+          ],
+          [
+            "Aggregation (Distribution)",
+            "Agrégation des liens d'accès, routage inter-VLAN, politiques de sécurité",
+            "Commutation L3, ACL, QoS, agrégation de liens, redondance"
+          ],
+          [
+            "Access (Accès)",
+            "Connexion des utilisateurs finaux et des périphériques",
+            "Commutation L2, sécurité de port, PoE, VLAN d'accès"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_architecture_2_couches",
+      "type": "topology_placeholder",
+      "section_context": "5.1.2 - Architecture à deux couches",
+      "data": {
+        "image_description": "Diagramme d'architecture à deux couches (Collapsed Core). En haut : Access layer avec six commutateurs d'accès connectés en étoile. En bas : Core layer avec deux commutateurs/routeurs centraux interconnectés. Les switches d'accès sont directement reliés au Core sans couche d'agrégation intermédiaire. Cette architecture est adaptée aux petits et moyens réseaux.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Core_Collapsed\n        C1[Core Switch 1] --- C2[Core Switch 2]\n    end\n    subgraph Access\n        A1[Access 1]\n        A2[Access 2]\n        A3[Access 3]\n        A4[Access 4]\n        A5[Access 5]\n        A6[Access 6]\n    end\n    C1 --- A1\n    C1 --- A2\n    C1 --- A3\n    C2 --- A4\n    C2 --- A5\n    C2 --- A6\n    C1 --- A4\n    C1 --- A5\n    C2 --- A1\n    C2 --- A2"
+      }
+    },
+    {
+      "id": "block_2_vs_3_couches",
+      "type": "alert_tip",
+      "section_context": "5.1.2 - Architecture à deux couches",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Architecture à deux couches vs trois couches",
+        "text_content": "L'architecture à deux couches (Collapsed Core) fusionne les rôles Core et Aggregation dans les mêmes équipements. Elle est économique et adaptée aux PME. L'architecture à trois couches offre une meilleure scalabilité et isolation des fonctions, mais elle est plus coûteuse et complexe à déployer."
+      }
+    },
+    {
+      "id": "block_classification_equipements",
+      "type": "paragraph",
+      "section_context": "5.1.3 - Classification des équipements réseau",
+      "data": {
+        "text_content": "La classification des équipements réseau distingue principalement trois catégories : les switches de couche 2 (commutation basée sur les adresses MAC), les switches de couche 3 (commutation et routage), et les routeurs (routage inter-réseaux). Le choix dépend de la fonction requise, du débit, de la densité de ports et du budget."
+      }
+    },
+    {
+      "id": "block_equipements_types",
+      "type": "topology_placeholder",
+      "section_context": "5.1.3 - Classification des équipements réseau",
+      "data": {
+        "image_description": "Trois catégories d'équipements réseau illustrées par des photos. À gauche : pile de switches fixes empilables (Layer 2 switch) avec de nombreux ports Ethernet. Au centre : chassis modulaires (Layer 3 switch) de différentes tailles avec des slots pour modules. À droite : routeurs de différentes tailles (Router) incluant des modèles fixes et modulaires avec des ports WAN variés.",
+        "suggested_mermaid_fallback": "graph LR\n    subgraph Layer2\n        L2[Layer 2 Switch<br/>Commutation MAC]\n    end\n    subgraph Layer3\n        L3[Layer 3 Switch<br/>Commutation + Routage]\n    end\n    subgraph Router\n        R[Router<br/>Routage inter-réseaux]\n    end\n    L2 --> L3\n    L3 --> R\n    style L2 fill:#3498db,color:#fff\n    style L3 fill:#2ecc71,color:#fff\n    style R fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_choix_switch",
+      "type": "table",
+      "section_context": "5.1.3 - Classification des équipements réseau",
+      "data": {
+        "title": "Critères de sélection d'un switch",
+        "headers": [
+          "Critère",
+          "Description"
+        ],
+        "rows": [
+          [
+            "Type",
+            "Switch fixe / Switch modulaire"
+          ],
+          [
+            "Fonction",
+            "Couche 2 / Couche 3 switch"
+          ],
+          [
+            "Densité de port",
+            "Nombre de ports fournis par le switch"
+          ],
+          [
+            "Débit du port",
+            "100 Mbit/s, 1 Gbit/s, 10 Gbit/s"
+          ],
+          [
+            "Capacité de commutation",
+            "Débit maximal de la matrice de commutation ou du bus de données"
+          ],
+          [
+            "Taux de transfert de paquets",
+            "Capacité réelle de transfert de paquets du switch"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_choix_router",
+      "type": "table",
+      "section_context": "5.1.3 - Classification des équipements réseau",
+      "data": {
+        "title": "Critères de sélection d'un routeur",
+        "headers": [
+          "Critère",
+          "Description"
+        ],
+        "rows": [
+          [
+            "Type",
+            "Fixe / Modulaire / Basé sur un cluster"
+          ],
+          [
+            "Type de port",
+            "Ethernet / Serial / POS / PON"
+          ],
+          [
+            "Densité des ports",
+            "Nombre de ports pris en charge par un seul routeur"
+          ],
+          [
+            "Performance",
+            "Capacité de commutation et performances de transfert"
+          ],
+          [
+            "Autres fonctions",
+            "Firewall, IPS, VPN, gestion du comportement en ligne, voix, PBX et SIP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_securite_l2_intro",
+      "type": "paragraph",
+      "section_context": "5.1.4 - Conception de la sécurité réseau de couche 2",
+      "data": {
+        "text_content": "La sécurité de couche 2 est essentielle car les attaques au niveau de la liaison de données peuvent compromettre l'ensemble du réseau. Des mécanismes de protection spécifiques doivent être déployés pour contrer chaque type d'attaque potentielle."
+      }
+    },
+    {
+      "id": "block_securite_l2_table",
+      "type": "table",
+      "section_context": "5.1.4 - Conception de la sécurité réseau de couche 2",
+      "data": {
+        "title": "Attaques de couche 2 et mécanismes de protection",
+        "headers": [
+          "Type d'attaque",
+          "Mécanisme de protection"
+        ],
+        "rows": [
+          [
+            "Attaques DoS sur les appareils",
+            "Défense du processeur de commutation"
+          ],
+          [
+            "Surcharge de trafic (tempêtes)",
+            "Suppression du trafic et contrôle des tempêtes"
+          ],
+          [
+            "Usurpation d'adresse MAC",
+            "Sécurité de port (Port Security)"
+          ],
+          [
+            "Attaque DHCP (rogue DHCP)",
+            "DHCP snooping"
+          ],
+          [
+            "Attaque ARP (ARP poisoning)",
+            "Limite de débit, solidification, isolation et DAI (Dynamic ARP Inspection)"
+          ],
+          [
+            "Usurpation d'adresse IP",
+            "IPSG (IP Source Guard)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_securite_l2_detail",
+      "type": "alert_tip",
+      "section_context": "5.1.4 - Conception de la sécurité réseau de couche 2",
+      "data": {
+        "icon": "warning",
+        "title": "Mécanismes de défense en profondeur (Defense in Depth)",
+        "text_content": "La sécurité de couche 2 nécessite une approche en profondeur combinant plusieurs mécanismes : Port Security limite les MAC autorisées par port, DHCP Snooping filtre les messages DHCP non autorisés, DAI valide les paquets ARP contre la base DHCP Snooping, et IPSG vérifie l'adresse IP source des paquets. Ces mécanismes doivent être déployés conjointement pour une protection optimale."
+      }
+    },
+    {
+      "id": "block_depannage_intro",
+      "type": "paragraph",
+      "section_context": "5.2 - Dépannage d'un réseau LAN",
+      "data": {
+        "text_content": "Le dépannage d'un réseau LAN suit un processus structuré qui permet d'identifier, d'analyser et de résoudre les pannes de manière méthodique. Ce processus s'applique à tous les types de défauts réseau, qu'ils soient physiques, logiques ou de configuration."
+      }
+    },
+    {
+      "id": "block_processus_depannage",
+      "type": "interactive_canvas",
+      "section_context": "5.2 - Processus de dépannage réseau structuré",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Processus de dépannage réseau structuré",
+        "code_content": "flowchart TD\n    A[Signaler une erreur] --> B[Vérifier l'erreur]\n    B --> C[Recueillir des renseignements]\n    C --> D[Identifier et analyser le défaut]\n    D --> E[Sortie d'une liste de causes]\n    E --> F[Évaluer la complexité du dépannage]\n    F --> G[Vérifier les causes une par une]\n    G --> H{Le défaut est-il rectifié ?}\n    H -- Non --> I[Recover network services]\n    I --> C\n    H -- Oui --> J[Rectifier le défaut]\n    J --> K[Perform ending works]"
+      }
+    },
+    {
+      "id": "block_verification_erreur",
+      "type": "alert_tip",
+      "section_context": "5.2.1 - Vérification de l'erreur",
+      "data": {
+        "icon": "warning",
+        "title": "Importance de la vérification de l'erreur",
+        "text_content": "La description de l'erreur d'un utilisateur peut ne pas être claire et le point de défaillance signalé par un utilisateur peut être erroné. Par conséquent, un ingénieur expérimenté est nécessaire pour vérifier le problème. Quatre éléments clés doivent être documentés : l'entité affectée, le symptôme observé, l'heure de survenue et l'emplacement géographique."
+      }
+    },
+    {
+      "id": "block_elements_clefs",
+      "type": "table",
+      "section_context": "5.2.1 - Vérification de l'erreur",
+      "data": {
+        "title": "Quatre éléments clés de la vérification des défauts",
+        "headers": [
+          "Élément",
+          "Description"
+        ],
+        "rows": [
+          [
+            "Entité",
+            "Quel équipement, utilisateur ou service est affecté ?"
+          ],
+          [
+            "Symptôme",
+            "Quel comportement anormal est observé ?"
+          ],
+          [
+            "Heure",
+            "Quand le problème a-t-il commencé ? Est-il intermittent ?"
+          ],
+          [
+            "Emplacement",
+            "Où se situe le problème ? Quel segment réseau ?"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_identification_defaut",
+      "type": "paragraph",
+      "section_context": "5.2.2 - Identification et analyse de la panne",
+      "data": {
+        "text_content": "L'identification et l'analyse du défaut nécessitent de recueillir des informations provenant de quatre sources principales : les informations sur les erreurs (logs, traps SNMP), les informations sur la maintenance (contrats, historique), l'historique des modifications (changements récents), et l'expérience d'équipe (base de connaissances). Ces éléments permettent d'établir une liste de causes probables."
+      }
+    },
+    {
+      "id": "block_sources_info",
+      "type": "topology_placeholder",
+      "section_context": "5.2.2 - Identification et analyse de la panne",
+      "data": {
+        "image_description": "Diagramme montrant les quatre sources d'information pour l'identification des défauts. À gauche dans un cadre pointillé : quatre rectangles empilés représentant 'Informations sur les erreurs', 'Informations sur la maintenance', 'Historique des modifications', et 'Expérience d'équipe'. À droite : deux rectangles 'Identifier et analyser le défaut' et 'Sortie d'une liste de causes' reliés par des flèches. Les quatre sources alimentent le processus d'analyse.",
+        "suggested_mermaid_fallback": "graph LR\n    subgraph Sources\n        S1[Informations sur les erreurs]\n        S2[Informations sur la maintenance]\n        S3[Historique des modifications]\n        S4[Expérience d'équipe]\n    end\n    A[Identifier et analyser le défaut] --> B[Sortie d'une liste de causes]\n    S1 --> A\n    S2 --> A\n    S3 --> A\n    S4 --> A"
+      }
+    },
+    {
+      "id": "block_methode_top_down",
+      "type": "paragraph",
+      "section_context": "5.2.3 - Méthode Top-Down",
+      "data": {
+        "text_content": "La méthode Top-Down consiste à démarrer le dépannage depuis les couches hautes du modèle OSI (Application, Présentation, Session) et à descendre progressivement vers les couches basses. Cette méthode est particulièrement efficace lorsqu'aucune erreur n'est détectée dans la connectivité de la couche réseau. Elle permet de vérifier rapidement les problèmes applicatifs avant d'investiguer l'infrastructure."
+      }
+    },
+    {
+      "id": "block_top_down_visual",
+      "type": "topology_placeholder",
+      "section_context": "5.2.3 - Méthode Top-Down",
+      "data": {
+        "image_description": "Diagramme montrant la méthode Top-Down. Quatre rectangles empilés représentant les couches : Application layer (haut), Transport layer, Network layer, et Network interface layer contenant Data link layer et Physical layer (bas). Une grande flèche rouge descend du haut vers le bas, indiquant le sens de l'investigation depuis la couche Application vers la couche Physique.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Application Layer] --> B[Transport Layer]\n    B --> C[Network Layer]\n    C --> D[Network Interface Layer]\n    D --> E[Data Link Layer]\n    E --> F[Physical Layer]\n    style A fill:#e74c3c,color:#fff\n    style F fill:#2c3e50,color:#fff"
+      }
+    },
+    {
+      "id": "block_methode_bottom_up",
+      "type": "paragraph",
+      "section_context": "5.2.4 - Méthode Bottom-Up",
+      "data": {
+        "text_content": "La méthode Bottom-Up consiste à démarrer le dépannage depuis les couches basses du modèle OSI (Physique, Liaison de données) et à remonter progressivement vers les couches hautes. Cette méthode est particulièrement efficace lorsqu'une erreur est détectée dans la connectivité de la couche réseau. Elle permet d'isoler rapidement les problèmes physiques et de liaison."
+      }
+    },
+    {
+      "id": "block_bottom_up_visual",
+      "type": "topology_placeholder",
+      "section_context": "5.2.4 - Méthode Bottom-Up",
+      "data": {
+        "image_description": "Diagramme montrant la méthode Bottom-Up. Quatre rectangles empilés représentant les couches : Application layer (haut), Transport layer, Network layer, et Network interface layer contenant Data link layer et Physical layer (bas). Une grande flèche rouge monte du bas vers le haut, indiquant le sens de l'investigation depuis la couche Physique vers la couche Application.",
+        "suggested_mermaid_fallback": "graph BT\n    A[Application Layer]\n    B[Transport Layer]\n    C[Network Layer]\n    D[Network Interface Layer]\n    E[Data Link Layer]\n    F[Physical Layer]\n    F --> E\n    E --> D\n    D --> C\n    C --> B\n    B --> A\n    style F fill:#e74c3c,color:#fff\n    style A fill:#2c3e50,color:#fff"
+      }
+    },
+    {
+      "id": "block_methodes_comparaison",
+      "type": "table",
+      "section_context": "5.2 - Dépannage d'un réseau LAN",
+      "data": {
+        "title": "Comparaison des méthodes de dépannage",
+        "headers": [
+          "Méthode",
+          "Sens d'investigation",
+          "Quand l'utiliser"
+        ],
+        "rows": [
+          [
+            "Top-Down",
+            "Couches hautes vers couches basses",
+            "Aucune erreur détectée en couche réseau, problème probablement applicatif"
+          ],
+          [
+            "Bottom-Up",
+            "Couches basses vers couches hautes",
+            "Erreur détectée en couche réseau, problème probablement physique ou de liaison"
+          ],
+          [
+            "Divide-and-Conquer",
+            "Couche médiane vers extrémités",
+            "Pour isoler rapidement la moitié du problème"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_segmentation_visual",
+      "type": "topology_placeholder",
+      "section_context": "5.1 - Conception d'un réseau LAN",
+      "data": {
+        "image_description": "Diagramme montrant la segmentation hiérarchique d'un cube. Un grand cube gris en haut est divisé en 4 cubes moyens au milieu, puis en 16 petits cubes en bas. Des flèches bleues indiquent la direction de la segmentation descendante. Cela illustre le principe de découpage d'un réseau en sous-réseaux de plus en plus petits.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Réseau Global] --> B[Sous-réseau 1]\n    A --> C[Sous-réseau 2]\n    A --> D[Sous-réseau 3]\n    A --> E[Sous-réseau 4]\n    B --> B1[VLAN 10]\n    B --> B2[VLAN 20]\n    C --> C1[VLAN 30]\n    C --> C2[VLAN 40]\n    style A fill:#95a5a6,color:#fff\n    style B fill:#bdc3c7\n    style C fill:#bdc3c7\n    style D fill:#bdc3c7\n    style E fill:#bdc3c7"
+      }
+    },
+    {
+      "id": "block_selection_criteres",
+      "type": "topology_placeholder",
+      "section_context": "5.1.3 - Points clés de la sélection",
+      "data": {
+        "image_description": "Diagramme montrant les points clés de la sélection des équipements. Une grande flèche bleue verticale pointe vers un engrenage vert étiqueté 'Sélection'. Cela symbolise que les critères techniques et fonctionnels convergent vers la décision finale de sélection des équipements réseau.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Analyse des besoins] --> B[Évaluation des critères]\n    B --> C[Comparaison des solutions]\n    C --> D[Sélection finale]\n    style D fill:#2ecc71,color:#fff"
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelles sont les cinq phases du cycle de vie de la conception d'un réseau ?",
+      "options": [
+        "Plan, Build, Test, Deploy, Monitor",
+        "Plan, Design, Implement, Operate, Improve",
+        "Analyze, Design, Develop, Test, Maintain",
+        "Initiate, Plan, Execute, Close, Review"
+      ],
+      "reponse_correcte": "Plan, Design, Implement, Operate, Improve",
+      "explication": "Selon le document, le cycle de vie de la conception d'un réseau comprend cinq phases : Plan (planifier), Design (concevoir), Implement (implémenter), Operate (exploiter) et Improve (améliorer). Ce cycle est itératif et continu."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Dans une architecture hiérarchique à trois couches, quelle couche est responsable de la connexion des utilisateurs finaux ?",
+      "options": [
+        "Core layer",
+        "Aggregation layer",
+        "Access layer",
+        "Distribution layer"
+      ],
+      "reponse_correcte": "Access layer",
+      "explication": "L'Access layer (couche d'accès) est responsable de la connexion des utilisateurs finaux et des périphériques au réseau. Le Core layer assure la commutation rapide entre les zones, et l'Aggregation layer agrège les liens et applique les politiques de sécurité."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel mécanisme de protection est recommandé pour contrer une attaque DHCP rogue (serveur DHCP non autorisé) ?",
+      "options": [
+        "Port Security",
+        "DHCP Snooping",
+        "Dynamic ARP Inspection",
+        "IP Source Guard"
+      ],
+      "reponse_correcte": "DHCP Snooping",
+      "explication": "DHCP Snooping est le mécanisme spécifique qui protège contre les attaques DHCP rogue. Il filtre les messages DHCP en distinguant les ports de confiance (trusted) des ports non de confiance (untrusted), empêchant ainsi un serveur DHCP non autorisé de distribuer des adresses IP."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans le processus de dépannage structuré, quelle étape suit immédiatement l'identification et l'analyse du défaut ?",
+      "options": [
+        "Vérifier l'erreur",
+        "Sortie d'une liste de causes",
+        "Rectifier le défaut",
+        "Recueillir des renseignements"
+      ],
+      "reponse_correcte": "Sortie d'une liste de causes",
+      "explication": "Selon le diagramme de processus du document, après l'étape 'Identifier et analyser le défaut' vient l'étape 'Sortie d'une liste de causes'. Cette liste est ensuite utilisée pour évaluer la complexité du dépannage et vérifier les causes une par une."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "analysis",
+      "question": "Un technicien constate qu'un utilisateur ne peut pas accéder à Internet, mais peut communiquer avec d'autres postes du même VLAN. Quelle méthode de dépannage est la plus appropriée ?",
+      "options": [
+        "Bottom-Up car le problème est probablement physique",
+        "Top-Down car la connectivité locale fonctionne, le problème est probablement en couche réseau ou supérieure",
+        "Ne pas dépanner, c'est un problème temporaire",
+        "Réinstaller le système d'exploitation"
+      ],
+      "reponse_correcte": "Top-Down car la connectivité locale fonctionne, le problème est probablement en couche réseau ou supérieure",
+      "explication": "Puisque la connectivité locale (même VLAN) fonctionne, le problème n'est pas physique ni de liaison de données. La méthode Top-Down est appropriée car aucune erreur n'est détectée en couche réseau locale. Le problème peut résider au niveau du routage inter-VLAN, de la passerelle par défaut, ou des couches supérieures."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur doit choisir entre un switch Layer 2 et un switch Layer 3 pour le cœur d'un réseau d'entreprise nécessitant du routage inter-VLAN. Quel équipement est le plus adapté et pourquoi ?",
+      "options": [
+        "Switch Layer 2 car il est moins cher",
+        "Switch Layer 3 car il combine commutation et routage au niveau matériel",
+        "Uniquement un routeur car seul le routage est nécessaire",
+        "Un Hub car il diffuse tous les paquets"
+      ],
+      "reponse_correcte": "Switch Layer 3 car il combine commutation et routage au niveau matériel",
+      "explication": "Un switch Layer 3 est le choix optimal pour le cœur d'un réseau nécessitant du routage inter-VLAN car il combine les fonctions de commutation (haut débit, faible latence) et de routage (décision basée sur l'adresse IP) au niveau matériel (ASIC). Cela offre de meilleures performances qu'un routeur traditionnel pour le trafic intra-réseau tout en assurant le routage nécessaire."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Dans une architecture à deux couches (Collapsed Core), quels rôles sont fusionnés dans les mêmes équipements ?",
+      "options": [
+        "Access et Core",
+        "Core et Aggregation",
+        "Aggregation et Access",
+        "Toutes les couches"
+      ],
+      "reponse_correcte": "Core et Aggregation",
+      "explication": "L'architecture à deux couches (Collapsed Core) fusionne les rôles Core et Aggregation dans les mêmes équipements. Cela réduit les coûts et la complexité par rapport à l'architecture à trois couches, tout en offrant une solution adaptée aux petits et moyens réseaux."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel mécanisme de sécurité de couche 2 valide les paquets ARP en les comparant à une base de données de liaisons IP-MAC de confiance ?",
+      "options": [
+        "Port Security",
+        "DHCP Snooping",
+        "Dynamic ARP Inspection (DAI)",
+        "Storm Control"
+      ],
+      "reponse_correcte": "Dynamic ARP Inspection (DAI)",
+      "explication": "Dynamic ARP Inspection (DAI) est le mécanisme qui valide les paquets ARP en les comparant à la base de données DHCP Snooping (liaisons IP-MAC de confiance). Il protège contre les attaques ARP poisoning en interceptant et en validant tous les paquets ARP sur les ports non de confiance."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un ingénieur réseau dépanne une panne où plusieurs switches affichent une utilisation CPU à 100%. Quel type d'attaque de couche 2 est le plus probable et quelle protection appliquer ?",
+      "options": [
+        "Attaque ARP ; appliquer DAI",
+        "Attaque DoS sur les appareils ; activer la défense du processeur de commutation",
+        "Usurpation MAC ; activer Port Security",
+        "Tempête de broadcast ; activer le contrôle des tempêtes"
+      ],
+      "reponse_correcte": "Attaque DoS sur les appareils ; activer la défense du processeur de commutation",
+      "explication": "Une utilisation CPU à 100% sur plusieurs switches est typique d'une attaque DoS sur les appareils réseau. Cette attaque surcharge le processeur de commutation avec un trafic malveillant. La protection recommandée est la défense du processeur de commutation (Control Plane Policing ou CPU protection) qui limite le taux de paquets destinés au CPU du switch."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Lors du dépannage d'un réseau, un technicien vérifie les quatre éléments clés : entité, symptôme, heure et emplacement. L'entité affectée est un serveur Web, le symptôme est un timeout HTTP, l'heure est 14h30 (heure de pointe), et l'emplacement est le data center. Quelle source d'information serait la plus pertinente pour identifier la cause ?",
+      "options": [
+        "L'historique des modifications récentes sur le serveur Web",
+        "Les informations sur la maintenance du climatiseur du data center",
+        "L'expérience d'équipe sur les problèmes de timeout HTTP",
+        "Les logs du serveur Web et les métriques de performance à 14h30"
+      ],
+      "reponse_correcte": "Les logs du serveur Web et les métriques de performance à 14h30",
+      "explication": "Étant donné que le symptôme est un timeout HTTP à l'heure de pointe (14h30), les logs du serveur Web et les métriques de performance (CPU, mémoire, connexions actives) à ce moment précis sont la source d'information la plus pertinente. Cela permettra de déterminer si le problème est une surcharge du serveur, une saturation de la bande passante, ou un autre problème de performance lié à l'heure de pointe."
+    }
+  ]
+}

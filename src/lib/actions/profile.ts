@@ -1,13 +1,11 @@
-"use server";
+'use server';
 
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from '@/lib/supabase/server';
+import { revalidatePath } from 'next/cache';
+import { validateProfileInput } from '@/lib/validators/validators';
 
 export interface ProfileState {
-  errors?: {
-    full_name?: string[];
-    username?: string[];
-    bio?: string[];
-  };
+  errors?: Record<string, string[]>;
   message?: string;
   success?: boolean;
   data?: {
@@ -15,39 +13,9 @@ export interface ProfileState {
   };
 }
 
-function validateProfileInput(
-  full_name: string,
-  username: string,
-  bio: string,
-): ProfileState["errors"] {
-  const errors: ProfileState["errors"] = {};
-
-  if (full_name && full_name.length > 100) {
-    errors.full_name = ["Name must be 100 characters or fewer."];
-  }
-
-  if (username) {
-    if (username.length < 3) {
-      errors.username = ["Username must be at least 3 characters."];
-    } else if (username.length > 30) {
-      errors.username = ["Username must be 30 characters or fewer."];
-    } else if (!/^[a-z0-9_]+$/.test(username)) {
-      errors.username = [
-        "Username can only contain lowercase letters, numbers, and underscores.",
-      ];
-    }
-  }
-
-  if (bio && bio.length > 200) {
-    errors.bio = ["Bio must be 200 characters or fewer."];
-  }
-
-  return errors;
-}
-
 export async function updateProfile(
   _state: ProfileState | undefined,
-  formData: FormData,
+  formData: FormData
 ): Promise<ProfileState> {
   const supabase = await createClient();
   const {
@@ -55,96 +23,131 @@ export async function updateProfile(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { message: "You must be logged in to update your profile." };
+    return { message: 'You must be logged in to update your profile.' };
   }
 
-  const full_name = formData.get("full_name") as string;
-  const username = formData.get("username") as string;
-  const bio = formData.get("bio") as string;
-  const country = formData.get("country") as string;
-  const gender = formData.get("gender") as string;
+  const full_name = formData.get('full_name') as string;
+  const username = formData.get('username') as string;
+  const bio = formData.get('bio') as string;
+  const country = formData.get('country') as string;
+  const gender = formData.get('gender') as string;
 
-  const errors = validateProfileInput(full_name, username, bio);
+  const validationErrors = validateProfileInput({ full_name, username, bio });
 
-  if (errors && Object.keys(errors).length > 0) {
-    return { errors };
+  if (validationErrors && Object.keys(validationErrors).length > 0) {
+    return { errors: validationErrors as Record<string, string[]> };
   }
 
-  const { error } = await supabase.from("profiles").upsert({
-    id: user.id,
-    full_name: full_name || null,
-    username: username || null,
-    bio: bio || null,
-    country: country || null,
-    gender: gender || null,
-    updated_at: new Date().toISOString(),
-  });
+  const { data: existingRow } = await supabase
+    .from('users')
+    .select('id')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!existingRow) {
+    const { error: insertError } = await supabase
+      .from('users')
+      .insert({
+        id: user.id,
+        email: user.email,
+        full_name: full_name || null,
+        username: username || null,
+        bio: bio || null,
+        country: country || null,
+        gender: gender || null,
+        updated_at: new Date().toISOString(),
+      });
+
+    if (insertError) {
+      if (insertError.code === '23505' && insertError.message.includes('username')) {
+        return { errors: { username: ['This username is already taken.'] } };
+      }
+      return { message: insertError.message };
+    }
+  } else {
+    const { error: updateError } = await supabase
+      .from('users')
+      .update({
+        full_name: full_name || null,
+        username: username || null,
+        bio: bio || null,
+        country: country || null,
+        gender: gender || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', user.id);
+
+    if (updateError) {
+      if (updateError.code === '23505' && updateError.message.includes('username')) {
+        return { errors: { username: ['This username is already taken.'] } };
+      }
+      return { message: updateError.message };
+    }
+  }
+
+  revalidatePath('/profile');
+  revalidatePath('/dashboard');
+
+  return { success: true, message: 'Profile updated successfully.' };
+}
+
+export async function updateAvatarUrl(
+  avatarUrl: string | null
+): Promise<ProfileState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { message: 'You must be logged in.' };
+  }
+
+  const { error } = await supabase
+    .from('users')
+    .update({
+      avatar_url: avatarUrl,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', user.id);
 
   if (error) {
-    if (error.code === "23505" && error.message.includes("username")) {
-      return {
-        errors: { username: ["This username is already taken."] },
-      };
-    }
     return { message: error.message };
   }
 
-  return { success: true, message: "Profile updated successfully." };
+  revalidatePath('/profile');
+  revalidatePath('/dashboard');
+
+  return {
+    success: true,
+    data: { avatarUrl: avatarUrl ?? undefined },
+  };
 }
 
-export async function uploadAvatar(
-  _state: ProfileState | undefined,
-  formData: FormData,
-): Promise<ProfileState> {
+export async function deleteAvatarAction(): Promise<ProfileState> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { message: "You must be logged in." };
+    return { message: 'You must be logged in.' };
   }
 
-  const file = formData.get("avatar") as File | null;
-
-  if (!file) {
-    return { message: "No file selected." };
-  }
-
-  if (file.size > 2 * 1024 * 1024) {
-    return { message: "File must be smaller than 2MB." };
-  }
-
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    return { message: "Only JPEG, PNG, and WebP images are allowed." };
-  }
-
-  const ext = file.name.split(".").pop() ?? "jpg";
-  const path = `${user.id}/avatar.${ext}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from("avatars")
-    .upload(path, file, { upsert: true });
-
-  if (uploadError) {
-    return { message: uploadError.message };
-  }
-
-  const {
-    data: { publicUrl },
-  } = supabase.storage.from("avatars").getPublicUrl(path);
-
-  const url = `${publicUrl}?t=${Date.now()}`;
-
-  const { error: profileError } = await supabase.from("profiles").upsert({
-    id: user.id,
-    avatar_url: url,
-    updated_at: new Date().toISOString(),
-  });
+  const { error: profileError } = await supabase
+    .from('users')
+    .update({
+      avatar_url: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', user.id);
 
   if (profileError) {
     return { message: profileError.message };
   }
 
-  return { success: true, message: "Avatar updated.", data: { avatarUrl: url } };
+  revalidatePath('/profile');
+  revalidatePath('/dashboard');
+
+  return { success: true, message: 'Avatar deleted.' };
 }

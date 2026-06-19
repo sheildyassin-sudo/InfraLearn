@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Navbar } from "@/components/layout/navbar";
+import { createClient } from '@/lib/supabase/server';
+import { SidebarWrapper } from '@/components/layout/sidebar-wrapper';
+import { Navbar } from '@/components/layout/navbar';
 
 export default async function DashboardLayout({
   children,
@@ -12,28 +12,42 @@ export default async function DashboardLayout({
     data: { user },
   } = await supabase.auth.getUser();
 
-  let fullName: string | null = null;
+  let displayName: string | null = null;
   let avatarUrl: string | null = null;
+  let courses: { id: string; title: string; description: string }[] = [];
 
   if (user) {
     const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, avatar_url")
-      .eq("id", user.id)
+      .from('users')
+      .select('full_name, username, avatar_url')
+      .eq('id', user.id)
       .maybeSingle();
 
-    fullName = profile?.full_name ?? null;
+    const fullName = profile?.full_name ?? null;
     avatarUrl = profile?.avatar_url ?? null;
-  }
+    const userName = profile?.username ?? null;
+    displayName = fullName ?? userName ?? user.email?.split('@')[0] ?? null;
 
-  const displayName = fullName ?? user?.email?.split("@")[0] ?? null;
+    const { data: publishedCourses } = await supabase
+      .from('courses')
+      .select('id, title, description')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false })
+      .limit(10);
+
+    courses = publishedCourses || [];
+  }
 
   return (
     <div className="flex h-screen">
-      <Sidebar userName={displayName} userAvatar={avatarUrl} />
+      <SidebarWrapper userName={displayName} userAvatar={avatarUrl} />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <Navbar userName={displayName} userAvatar={avatarUrl} />
-        <main className="flex-1 overflow-y-auto bg-zinc-50 p-4 dark:bg-zinc-950 lg:p-6">
+        <Navbar userName={displayName} userAvatar={avatarUrl} courses={courses} />
+        <main
+          className="flex-1 overflow-y-auto bg-surface p-4 lg:p-6"
+          role="main"
+          aria-label="Main content"
+        >
           {children}
         </main>
       </div>

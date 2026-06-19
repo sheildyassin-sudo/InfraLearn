@@ -1,0 +1,774 @@
+{
+  "metadata": {
+    "source_file_context": "Partie1_Chapitre_3(1).pdf - OFPPT CCNA Formation",
+    "chapitre": "Chapitre 3",
+    "titre_chapitre": "Adressage IP",
+    "total_content_blocks": 25,
+    "estimated_read_time_min": 20
+  },
+  "key_concepts_badges": [
+    "Systèmes Numériques",
+    "Adressage IPv4",
+    "Adressage IPv6",
+    "Classes IP A/B/C/D/E",
+    "Adresses Privées RFC1918",
+    "Segmentation Sous-réseaux",
+    "VLSM",
+    "Notation CIDR"
+  ],
+  "learning_objectives": [
+    "Maîtriser les conversions entre systèmes binaire, décimal et hexadécimal appliquées aux réseaux",
+    "Comprendre la structure de l'en-tête IPv4 et les classes d'adressage (A, B, C, D, E)",
+    "Identifier les plages d'adresses privées RFC1918 et les adresses spéciales réservées",
+    "Calculer les adresses réseau, broadcast et les plages d'hôtes disponibles",
+    "Distinguer la syntaxe IPv6, sa structure en préfixe et identificateur d'interface",
+    "Appliquer les techniques de segmentation de réseau et le VLSM pour optimiser l'adressage"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_numerique_1",
+      "type": "paragraph",
+      "section_context": "3.1 - Systèmes numériques",
+      "data": {
+        "text_content": "Les systèmes binaire et hexadécimal sont des systèmes de numérotation communs utilisés dans les réseaux informatiques. Le binaire est le système de numérotation de base utilisé pour l'adressage IP. Chaque octet (8 bits) peut représenter une valeur décimale de 0 à 255."
+      }
+    },
+    {
+      "id": "block_numerique_table",
+      "type": "table",
+      "section_context": "3.1 - Systèmes numériques",
+      "data": {
+        "title": "Correspondance Décimal - Binaire - Hexadécimal",
+        "headers": [
+          "Décimal",
+          "Binaire (8 bits)",
+          "Hexadécimal"
+        ],
+        "rows": [
+          [
+            "0",
+            "00000000",
+            "00"
+          ],
+          [
+            "1",
+            "00000001",
+            "01"
+          ],
+          [
+            "2",
+            "00000010",
+            "02"
+          ],
+          [
+            "3",
+            "00000011",
+            "03"
+          ],
+          [
+            "4",
+            "00000100",
+            "04"
+          ],
+          [
+            "5",
+            "00000101",
+            "05"
+          ],
+          [
+            "6",
+            "00000110",
+            "06"
+          ],
+          [
+            "7",
+            "00000111",
+            "07"
+          ],
+          [
+            "8",
+            "00001000",
+            "08"
+          ],
+          [
+            "9",
+            "00001001",
+            "09"
+          ],
+          [
+            "10",
+            "00001010",
+            "0A"
+          ],
+          [
+            "11",
+            "00001011",
+            "0B"
+          ],
+          [
+            "12",
+            "00001100",
+            "0C"
+          ],
+          [
+            "13",
+            "00001101",
+            "0D"
+          ],
+          [
+            "14",
+            "00001110",
+            "0E"
+          ],
+          [
+            "15",
+            "00001111",
+            "0F"
+          ],
+          [
+            "255",
+            "11111111",
+            "FF"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_numerique_poids",
+      "type": "table",
+      "section_context": "3.1 - Systèmes numériques",
+      "data": {
+        "title": "Poids des bits dans un octet",
+        "headers": [
+          "Bit Order",
+          "2^7",
+          "2^6",
+          "2^5",
+          "2^4",
+          "2^3",
+          "2^2",
+          "2^1",
+          "2^0"
+        ],
+        "rows": [
+          [
+            "Puissance",
+            "128",
+            "64",
+            "32",
+            "16",
+            "8",
+            "4",
+            "2",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_numerique_conversion",
+      "type": "alert_tip",
+      "section_context": "3.1 - Systèmes numériques",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Conversion binaire vers décimal - Exemple 192.168.1.1",
+        "text_content": "Pour convertir 11000000.10101000.00000001.00000001 en décimal : Octet 1 : 128+64 = 192 | Octet 2 : 128+32+8 = 168 | Octet 3 : 1 | Octet 4 : 1. Résultat : 192.168.1.1"
+      }
+    },
+    {
+      "id": "block_ipv4_intro",
+      "type": "paragraph",
+      "section_context": "3.2 - Adressage IPv4",
+      "data": {
+        "text_content": "L'adresse IP identifie les réseaux et les hôtes. Une adresse IPv4 est composée de 32 bits divisés en deux parties : la partie réseau (Network) et la partie hôte (Host). L'adresse est généralement représentée en notation décimale pointée avec quatre octets séparés par des points."
+      }
+    },
+    {
+      "id": "block_ipv4_header",
+      "type": "topology_placeholder",
+      "section_context": "3.2 - Adressage IPv4",
+      "data": {
+        "image_description": "Diagramme détaillé de l'en-tête IPv4 (20-60 bytes). L'en-tête fixe de 20 bytes contient les champs suivants sur 32 bits : Version (4 bits), Header Length (4 bits), DS Field (8 bits), Total Length (16 bits). Deuxième ligne : Identification (16 bits), Flags (3 bits), Fragment Offset (13 bits). Troisième ligne : Time to Live (8 bits), Protocol (8 bits), Header Checksum (16 bits). Quatrième ligne : Source IP Address (32 bits). Cinquième ligne : Destination IP Address (32 bits). Sixième ligne optionnelle : IP Options (0-40 bytes).",
+        "suggested_mermaid_fallback": "graph TD\n    A[En-tête IPv4<br/>20-60 Bytes] --> B[Version 4b]\n    A --> C[Header Length 4b]\n    A --> D[DS Field 8b]\n    A --> E[Total Length 16b]\n    A --> F[Identification 16b]\n    A --> G[Flags 3b]\n    A --> H[Fragment Offset 13b]\n    A --> I[TTL 8b]\n    A --> J[Protocol 8b]\n    A --> K[Header Checksum 16b]\n    A --> L[Source IP 32b]\n    A --> M[Dest IP 32b]\n    A --> N[IP Options 0-40b]"
+      }
+    },
+    {
+      "id": "block_classes_ip",
+      "type": "table",
+      "section_context": "3.2.1 - Classes d'adresses IP",
+      "data": {
+        "title": "Classes d'adresses IPv4",
+        "headers": [
+          "Classe",
+          "Plage décimale",
+          "Bits de poids fort",
+          "Partie réseau",
+          "Partie hôte",
+          "Usage"
+        ],
+        "rows": [
+          [
+            "Classe A",
+            "1.0.0.0 ~ 126.255.255.255",
+            "0",
+            "8 bits",
+            "24 bits",
+            "Grands réseaux"
+          ],
+          [
+            "Classe B",
+            "128.0.0.0 ~ 191.255.255.255",
+            "10",
+            "16 bits",
+            "16 bits",
+            "Réseaux moyens"
+          ],
+          [
+            "Classe C",
+            "192.0.0.0 ~ 223.255.255.255",
+            "110",
+            "24 bits",
+            "8 bits",
+            "Petits réseaux"
+          ],
+          [
+            "Classe D",
+            "224.0.0.0 ~ 239.255.255.255",
+            "1110",
+            "Multicast",
+            "-",
+            "Multicast"
+          ],
+          [
+            "Classe E",
+            "240.0.0.0 ~ 255.255.255.255",
+            "1111",
+            "Expérimental",
+            "-",
+            "Réservé"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_adresses_reservees",
+      "type": "paragraph",
+      "section_context": "3.2.2 - Adresses hôtes réservées",
+      "data": {
+        "text_content": "Les valeurs d'adresse supérieure et inférieure de la plupart des adresses hôtes sont réservées. L'adresse réseau (tous les bits hôte à 0) identifie le réseau lui-même. L'adresse de broadcast (tous les bits hôte à 1) est destinée à tous les hôtes du réseau."
+      }
+    },
+    {
+      "id": "block_adresse_reseau",
+      "type": "table",
+      "section_context": "3.2.2 - Adresses hôtes réservées",
+      "data": {
+        "title": "Exemple d'adresses réservées - Réseau 192.168.1.0/24",
+        "headers": [
+          "Type d'adresse",
+          "Décimal",
+          "Binaire (partie hôte)"
+        ],
+        "rows": [
+          [
+            "Adresse réseau",
+            "192.168.1.0",
+            "00000000 (tous les bits à 0)"
+          ],
+          [
+            "Premier hôte",
+            "192.168.1.1",
+            "00000001"
+          ],
+          [
+            "Dernier hôte",
+            "192.168.1.254",
+            "11111110"
+          ],
+          [
+            "Adresse broadcast",
+            "192.168.1.255",
+            "11111111 (tous les bits à 1)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_plages_privees",
+      "type": "table",
+      "section_context": "3.2.3 - Plages d'adresses privées",
+      "data": {
+        "title": "Plages d'adresses privées RFC1918",
+        "headers": [
+          "Classe",
+          "Plage d'adresses privées",
+          "Masque par défaut"
+        ],
+        "rows": [
+          [
+            "Classe A",
+            "10.0.0.0 ~ 10.255.255.255",
+            "255.0.0.0 (/8)"
+          ],
+          [
+            "Classe B",
+            "172.16.0.0 ~ 172.31.255.255",
+            "255.255.0.0 (/16)"
+          ],
+          [
+            "Classe C",
+            "192.168.0.0 ~ 192.168.255.255",
+            "255.255.255.0 (/24)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_adresses_speciales",
+      "type": "table",
+      "section_context": "3.2.3 - Plages d'adresses privées",
+      "data": {
+        "title": "Adresses spéciales réservées",
+        "headers": [
+          "Type",
+          "Adresse/Plage",
+          "Fonction"
+        ],
+        "rows": [
+          [
+            "Diagnostic (Loopback)",
+            "127.0.0.0 ~ 127.255.255.255",
+            "Tests locaux, interface loopback"
+          ],
+          [
+            "Any Network",
+            "0.0.0.0",
+            "Route par défaut, aucun réseau spécifique"
+          ],
+          [
+            "Network Broadcast",
+            "255.255.255.255",
+            "Broadcast limité au réseau local"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_ipv6_intro",
+      "type": "paragraph",
+      "section_context": "3.2.4 - Adressage IPv6",
+      "data": {
+        "text_content": "IPv6 a été mis en œuvre pour résoudre les problèmes d'épuisement de l'espace d'adressage IPv4. Une adresse IPv6 utilise 128 bits contre 32 bits pour IPv4, offrant un espace d'adressage de 340 282 366 920 938 463 463 374 607 431 768 211 456 adresses possibles."
+      }
+    },
+    {
+      "id": "block_ipv4_vs_ipv6",
+      "type": "table",
+      "section_context": "3.2.4 - Adressage IPv6",
+      "data": {
+        "title": "Comparaison IPv4 vs IPv6",
+        "headers": [
+          "Caractéristique",
+          "IPv4",
+          "IPv6"
+        ],
+        "rows": [
+          [
+            "Version",
+            "4",
+            "6"
+          ],
+          [
+            "Taille d'adresse",
+            "32 bits",
+            "128 bits"
+          ],
+          [
+            "Nombre total d'adresses",
+            "4 294 967 296",
+            "~3.4 x 10^38"
+          ],
+          [
+            "Format d'affichage",
+            "Décimal pointé (x.x.x.x)",
+            "Hexadécimal groupé (x:x:x:x:x:x:x:x)"
+          ],
+          [
+            "En-tête",
+            "20-60 bytes (variable)",
+            "40 bytes (fixe)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_ipv6_header",
+      "type": "topology_placeholder",
+      "section_context": "3.2.4 - Adressage IPv6",
+      "data": {
+        "image_description": "Comparaison des en-têtes IPv6 et IPv4. En-tête IPv6 (40 bytes fixes) : Version (4 bits), Traffic Class (8 bits), Flow Label (20 bits), Payload Length (16 bits), Next Header (8 bits), Hop Limit (8 bits), Source Address (128 bits), Destination Address (128 bits). En-tête IPv4 (20-60 bytes) : Version, Header Length, DS Field, Total Length, Identification, Flags, Fragment Offset, Time to Live, Protocol, Header Checksum, Source IP Address, Destination IP Address, IP Options.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph IPv6_Header\n        V6[Version 4b]\n        TC[Traffic Class 8b]\n        FL[Flow Label 20b]\n        PL[Payload Length 16b]\n        NH[Next Header 8b]\n        HL[Hop Limit 8b]\n        SA6[Source Address 128b]\n        DA6[Destination Address 128b]\n    end\n    subgraph IPv4_Header\n        V4[Version 4b]\n        HL4[Header Length 4b]\n        DS[DS Field 8b]\n        TL[Total Length 16b]\n        ID[Identification 16b]\n        F[Flags 3b]\n        FO[Fragment Offset 13b]\n        TTL[Time to Live 8b]\n        P[Protocol 8b]\n        HC[Header Checksum 16b]\n        SA4[Source IP 32b]\n        DA4[Dest IP 32b]\n        OPT[IP Options 0-40b]\n    end"
+      }
+    },
+    {
+      "id": "block_ipv6_syntaxe",
+      "type": "paragraph",
+      "section_context": "3.2.4 - Adressage IPv6",
+      "data": {
+        "text_content": "L'adresse IPv6 se compose d'un préfixe et d'un identificateur d'interface. Les adresses sont généralement affichées en format hexadécimal groupé en 8 groupes de 4 hexadécimaux séparés par des deux-points. Une adresse IPv6 complète fait 128 bits, soit 32 caractères hexadécimaux."
+      }
+    },
+    {
+      "id": "block_ipv6_structure",
+      "type": "topology_placeholder",
+      "section_context": "3.2.4 - Adressage IPv6",
+      "data": {
+        "image_description": "Diagramme montrant la structure d'une adresse IPv6 de 128 bits. Exemple : 2001:0DB8:0000:0000:0000:0000:0346:8D58. L'adresse est divisée en deux parties : IPv6 Prefix (partie réseau) et Interface ID (partie hôte/interface). En haut, un zoom montre que 2001 en binaire correspond à 0010 0000 0000 0001.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Adresse IPv6<br/>128 bits] --> B[IPv6 Prefix<br/>Partie réseau]\n    A --> C[Interface ID<br/>Partie hôte]\n    D[Exemple : 2001:0DB8:0000:0000:0000:0000:0346:8D58] --> E[2001:0DB8:: = Prefix]\n    D --> F[0346:8D58 = Interface ID]"
+      }
+    },
+    {
+      "id": "block_ipv6_condense",
+      "type": "alert_tip",
+      "section_context": "3.2.4 - Adressage IPv6",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Règles de condensation des adresses IPv6",
+        "text_content": "Les adresses IPv6 peuvent être condensées en supprimant les zéros à gauche dans chaque groupe. L'opérateur :: condense une chaîne de valeurs nulles consécutives. Exemple : 2001:0DB8:0000:0000:0000:0000:0346:8D58 devient 2001:DB8:0:0:0:346:8D58, puis 2001:DB8::346:8D58. L'opérateur :: ne peut être utilisé qu'une seule fois par adresse."
+      }
+    },
+    {
+      "id": "block_ipv6_plages",
+      "type": "table",
+      "section_context": "3.2.5 - Attribution des plages IPv6",
+      "data": {
+        "title": "Plages d'adresses IPv6 attribuées",
+        "headers": [
+          "Plage d'adresses",
+          "Description"
+        ],
+        "rows": [
+          [
+            "2000::/3",
+            "Current Global Unicast Range"
+          ],
+          [
+            "2001:0DB8::/32",
+            "Reserved for Documentation (RFC 3849)"
+          ],
+          [
+            "FE80::/10",
+            "Link Local Unicast Address Range"
+          ],
+          [
+            "FF00::/8",
+            "Multicast Address Range"
+          ],
+          [
+            "::/128",
+            "Unspecified Address"
+          ],
+          [
+            "::1/128",
+            "Loopback Address"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_segmentation_intro",
+      "type": "paragraph",
+      "section_context": "3.3 - Segmentation d'un réseau IPv4/IPv6 en sous-réseau",
+      "data": {
+        "text_content": "La segmentation d'un réseau en sous-réseaux (subnetting) permet de diviser un réseau de grande taille en plusieurs réseaux plus petits et plus gérables. Cette technique optimise l'utilisation des adresses IP, améliore la sécurité et réduit la congestion du trafic broadcast."
+      }
+    },
+    {
+      "id": "block_segmentation_principe",
+      "type": "alert_tip",
+      "section_context": "3.3 - Segmentation d'un réseau IPv4/IPv6 en sous-réseau",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Principe du subnetting",
+        "text_content": "Le subnetting consiste à emprunter des bits à la partie hôte de l'adresse IP pour créer une sous-partie réseau (subnet). Chaque bit emprunté double le nombre de sous-réseaux disponibles tout en réduisant de moitié le nombre d'hôtes par sous-réseau. Par exemple, emprunter 2 bits sur un réseau /24 crée 4 sous-réseaux (/26) avec 62 hôtes chacun."
+      }
+    },
+    {
+      "id": "block_vlsm",
+      "type": "paragraph",
+      "section_context": "3.4 - VLSM",
+      "data": {
+        "text_content": "Le VLSM (Variable Length Subnet Mask) permet d'utiliser des masques de sous-réseau de longueur variable au sein d'un même réseau principal. Cette technique offre une flexibilité maximale dans l'allocation des adresses en adaptant la taille de chaque sous-réseau aux besoins réels, évitant ainsi le gaspillage d'adresses IP."
+      }
+    },
+    {
+      "id": "block_vlsm_example",
+      "type": "table",
+      "section_context": "3.4 - VLSM",
+      "data": {
+        "title": "Exemple de déploiement VLSM à partir de 192.168.1.0/24",
+        "headers": [
+          "Sous-réseau",
+          "Masque CIDR",
+          "Plage d'adresses",
+          "Hôtes utilisables",
+          "Usage"
+        ],
+        "rows": [
+          [
+            "LAN Administratif",
+            "/26 (255.255.255.192)",
+            "192.168.1.0 - 192.168.1.63",
+            "62",
+            "Grand département"
+          ],
+          [
+            "LAN Technique",
+            "/27 (255.255.255.224)",
+            "192.168.1.64 - 192.168.1.95",
+            "30",
+            "Département moyen"
+          ],
+          [
+            "LAN Invités",
+            "/28 (255.255.255.240)",
+            "192.168.1.96 - 192.168.1.111",
+            "14",
+            "Petit réseau"
+          ],
+          [
+            "WAN Link",
+            "/30 (255.255.255.252)",
+            "192.168.1.112 - 192.168.1.115",
+            "2",
+            "Liaison point-à-point"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_vlsm_tip",
+      "type": "alert_tip",
+      "section_context": "3.4 - VLSM",
+      "data": {
+        "icon": "warning",
+        "title": "Règle d'allocation VLSM",
+        "text_content": "En VLSM, il est recommandé d'allouer les sous-réseaux du plus grand au plus petit pour minimiser la fragmentation de l'espace d'adressage. Commencez toujours par le sous-réseau ayant le plus grand nombre d'hôtes requis, puis découpez les plages restantes pour les sous-réseaux plus petits."
+      }
+    },
+    {
+      "id": "block_cidr",
+      "type": "paragraph",
+      "section_context": "3.4 - VLSM",
+      "data": {
+        "text_content": "La notation CIDR (Classless Inter-Domain Routing) remplace le système de classes traditionnel (A, B, C) par une notation plus flexible. Elle utilise le format IP/prefix_length où prefix_length indique le nombre de bits de la partie réseau. Par exemple, 192.168.1.0/24 indique que les 24 premiers bits constituent la partie réseau."
+      }
+    },
+    {
+      "id": "block_cidr_table",
+      "type": "table",
+      "section_context": "3.4 - VLSM",
+      "data": {
+        "title": "Correspondance CIDR - Masque - Nombre d'hôtes",
+        "headers": [
+          "CIDR",
+          "Masque décimal",
+          "Hôtes utilisables",
+          "Usage typique"
+        ],
+        "rows": [
+          [
+            "/24",
+            "255.255.255.0",
+            "254",
+            "Petit LAN"
+          ],
+          [
+            "/25",
+            "255.255.255.128",
+            "126",
+            "LAN segmenté"
+          ],
+          [
+            "/26",
+            "255.255.255.192",
+            "62",
+            "Département moyen"
+          ],
+          [
+            "/27",
+            "255.255.255.224",
+            "30",
+            "Petit département"
+          ],
+          [
+            "/28",
+            "255.255.255.240",
+            "14",
+            "Salle de réunion, DMZ"
+          ],
+          [
+            "/29",
+            "255.255.255.248",
+            "6",
+            "Petit groupe de serveurs"
+          ],
+          [
+            "/30",
+            "255.255.255.252",
+            "2",
+            "Liaison WAN point-à-point"
+          ],
+          [
+            "/31",
+            "255.255.255.254",
+            "0*",
+            "Liaisons point-à-point (RFC 3021)"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle est la taille d'une adresse IPv4 en bits ?",
+      "options": [
+        "16 bits",
+        "32 bits",
+        "64 bits",
+        "128 bits"
+      ],
+      "reponse_correcte": "32 bits",
+      "explication": "Une adresse IPv4 utilise 32 bits, ce qui permet un total de 4 294 967 296 adresses possibles. Elle est généralement représentée en notation décimale pointée avec quatre octets."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle plage d'adresses correspond à la classe A d'adressage IPv4 ?",
+      "options": [
+        "192.0.0.0 ~ 223.255.255.255",
+        "128.0.0.0 ~ 191.255.255.255",
+        "1.0.0.0 ~ 126.255.255.255",
+        "224.0.0.0 ~ 239.255.255.255"
+      ],
+      "reponse_correcte": "1.0.0.0 ~ 126.255.255.255",
+      "explication": "La classe A utilise les adresses de 1.0.0.0 à 126.255.255.255. Le bit de poids fort est 0, la partie réseau fait 8 bits et la partie hôte fait 24 bits, permettant de grands réseaux avec jusqu'à 16 777 214 hôtes par réseau."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la plage d'adresses privées de classe C selon la RFC 1918 ?",
+      "options": [
+        "10.0.0.0 ~ 10.255.255.255",
+        "172.16.0.0 ~ 172.31.255.255",
+        "192.168.0.0 ~ 192.168.255.255",
+        "169.254.0.0 ~ 169.254.255.255"
+      ],
+      "reponse_correcte": "192.168.0.0 ~ 192.168.255.255",
+      "explication": "Selon le document, la plage d'adresses privées de classe C est 192.168.0.0 ~ 192.168.255.255. C'est la plage la plus couramment utilisée pour les réseaux domestiques et les petits bureaux."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Dans le réseau 192.168.1.0/24, quelle est l'adresse de broadcast ?",
+      "options": [
+        "192.168.1.0",
+        "192.168.1.1",
+        "192.168.1.254",
+        "192.168.1.255"
+      ],
+      "reponse_correcte": "192.168.1.255",
+      "explication": "L'adresse de broadcast d'un réseau a tous les bits de la partie hôte positionnés à 1. Pour 192.168.1.0/24, la partie hôte fait 8 bits (le dernier octet). 255 en binaire = 11111111, donc l'adresse broadcast est 192.168.1.255."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la taille de l'en-tête IPv6 fixe en bytes ?",
+      "options": [
+        "20 bytes",
+        "40 bytes",
+        "60 bytes",
+        "128 bytes"
+      ],
+      "reponse_correcte": "40 bytes",
+      "explication": "Contrairement à IPv4 dont l'en-tête est variable (20-60 bytes), l'en-tête IPv6 a une taille fixe de 40 bytes. Les options sont gérées via des en-têtes d'extension séparés, simplifiant le traitement par les routeurs."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Un administrateur dispose du réseau 192.168.10.0/24 et doit créer 4 sous-réseaux de taille égale. Quel masque de sous-réseau doit-il utiliser ?",
+      "options": [
+        "255.255.255.0 (/24)",
+        "255.255.255.128 (/25)",
+        "255.255.255.192 (/26)",
+        "255.255.255.224 (/27)"
+      ],
+      "reponse_correcte": "255.255.255.192 (/26)",
+      "explication": "Pour créer 4 sous-réseaux, il faut emprunter 2 bits à la partie hôte (2^2 = 4). Sur un réseau /24, emprunter 2 bits donne /26. Le masque est 255.255.255.192 (192 = 11000000 en binaire). Chaque sous-réseau aura 62 hôtes utilisables (2^6 - 2)."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Quelle est la forme condensée correcte de l'adresse IPv6 2001:0DB8:0000:0000:0000:0000:0346:8D58 ?",
+      "options": [
+        "2001:DB8::346:8D58",
+        "2001:DB8:0:0:0:0:346:8D58",
+        "2001:DB8:0:0:0:346:8D58",
+        "2001:0DB8::0346:8D58"
+      ],
+      "reponse_correcte": "2001:DB8::346:8D58",
+      "explication": "La condensation IPv6 applique deux règles : suppression des zéros de tête (0DB8 → DB8, 0346 → 346) et remplacement d'une séquence de groupes nuls par :: (une seule fois). Ainsi 2001:0DB8:0000:0000:0000:0000:0346:8D58 devient 2001:DB8::346:8D58."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un technicien doit configurer une liaison WAN point-à-point entre deux routeurs. Quel masque CIDR est le plus approprié pour minimiser le gaspillage d'adresses ?",
+      "options": [
+        "/24",
+        "/30",
+        "/28",
+        "/26"
+      ],
+      "reponse_correcte": "/30",
+      "explication": "Une liaison point-à-point nécessite exactement 2 adresses IP (une pour chaque extrémité). Le masque /30 (255.255.255.252) fournit exactement 2 hôtes utilisables (2^2 - 2 = 2), ce qui correspond parfaitement aux besoins sans gaspiller d'adresses. C'est le masque standard pour les liens WAN point-à-point."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle plage d'adresses IPv6 est réservée pour les adresses link-local ?",
+      "options": [
+        "2000::/3",
+        "FE80::/10",
+        "FF00::/8",
+        "2001:0DB8::/32"
+      ],
+      "reponse_correcte": "FE80::/10",
+      "explication": "Selon le document, la plage FE80::/10 est réservée pour les adresses Link Local Unicast. Ces adresses sont auto-configurées sur chaque interface et utilisées pour la communication locale sur le même lien physique, sans routage."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un ingénieur réseau utilise le VLSM à partir du réseau 10.0.0.0/8. Il a besoin d'un sous-réseau de 1000 hôtes, un autre de 500 hôtes, et trois sous-réseaux de 50 hôtes chacun. Quelle est la meilleure approche ?",
+      "options": [
+        "Utiliser /22 pour tous les sous-réseaux",
+        "Allouer /22 pour 1000 hôtes, /23 pour 500 hôtes, et /26 pour 50 hôtes",
+        "Allouer /24 pour tous les sous-réseaux",
+        "Utiliser /20 pour tous les sous-réseaux"
+      ],
+      "reponse_correcte": "Allouer /22 pour 1000 hôtes, /23 pour 500 hôtes, et /26 pour 50 hôtes",
+      "explication": "Le VLSM (Variable Length Subnet Mask) permet d'adapter la taille de chaque sous-réseau aux besoins : /22 offre 1022 hôtes (2^10 - 2) pour 1000 hôtes, /23 offre 510 hôtes (2^9 - 2) pour 500 hôtes, et /26 offre 62 hôtes (2^6 - 2) pour 50 hôtes. Cette approche optimise l'utilisation de l'espace d'adressage 10.0.0.0/8."
+    }
+  ]
+}

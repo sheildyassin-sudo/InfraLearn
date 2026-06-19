@@ -1,0 +1,444 @@
+{
+  "metadata": {
+    "source_file_context": "Partie4_Chapitre1_Renforcer_Securite_Reseau.pdf",
+    "chapitre": "Chapitre 1",
+    "titre_chapitre": "Renforcer la Sécurité du Réseau",
+    "total_content_blocks": 24,
+    "estimated_read_time_min": 18
+  },
+  "key_concepts_badges": [
+    "ACL",
+    "Filtrage de paquets",
+    "Pare-feu",
+    "Proxy",
+    "Stateful Inspection",
+    "BCP",
+    "Politiques de sécurité",
+    "Réponse aux incidents"
+  ],
+  "learning_objectives": [
+    "Comprendre les principes fondamentaux de la sécurité des réseaux informatiques d'entreprise",
+    "Analyser les types de listes de contrôle d'accès (ACL) et leur application sur les routeurs",
+    "Distinguer les différentes architectures de pare-feu : filtrage de paquets, proxy et inspection stateful",
+    "Élaborer une politique de sécurité réseau en cohérence avec le Business Continuity Planning (BCP)",
+    "Mettre en œuvre un processus de réponse aux incidents de sécurité réseau"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_intro_title",
+      "type": "paragraph",
+      "section_context": "1.0 - Introduction au Chapitre",
+      "data": {
+        "text_content": "Ce chapitre aborde les mécanismes essentiels pour renforcer la sécurité d'un réseau d'entreprise. Il s'articule autour de trois axes principaux : les principes fondamentaux de sécurité du réseau, les listes de contrôle d'accès (ACL) pour le filtrage des paquets, et les architectures de pare-feu incluant le proxy et l'inspection stateful. L'objectif est de fournir aux administrateurs réseau les fondements théoriques et pratiques pour protéger efficacement les infrastructures de communication."
+      }
+    },
+    {
+      "id": "block_mindmap_detective",
+      "type": "interactive_canvas",
+      "section_context": "1.1 - Principes de Sécurité du Réseau",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Pensez comme un Détective - Vigilance Cybersécurité",
+        "code_content": "flowchart TD\n    A[Pensez comme un détective] --> B[Réfléchissez avant d'agir]\n    A --> C[Pratiques]\n    A --> D[Recherche de la vérité]\n    A --> E[Soyez sceptique]\n    A --> F[Soyez observateur]\n    E --> G[Prêt à apprendre]\n    F --> H[Attention aux détails]"
+      }
+    },
+    {
+      "id": "block_alert_vigilance",
+      "type": "alert_tip",
+      "section_context": "1.1 - Principes de Sécurité du Réseau",
+      "data": {
+        "icon": "warning",
+        "title": "Vigilance en Ligne",
+        "text_content": "Rester vigilant en ligne est un moyen efficace de se défendre contre les escroqueries liées à la cybersécurité. La culture de la sécurité doit être ancrée dans chaque interaction numérique de l'entreprise."
+      }
+    },
+    {
+      "id": "block_policy_timeline",
+      "type": "interactive_canvas",
+      "section_context": "1.1 - Principes de Sécurité du Réseau",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Processus d'Élaboration des Politiques de Sécurité",
+        "code_content": "flowchart LR\n    A[1. Élaboration de politiques] --> B[2. Planifier la mise en œuvre]\n    B --> C[3. Préparation et manipulation]\n    C --> D[4. Formation et éducation]\n    D --> E[5. Approbation de la planification]"
+      }
+    },
+    {
+      "id": "block_bcp_paragraph",
+      "type": "paragraph",
+      "section_context": "1.1 - Principes de Sécurité du Réseau",
+      "data": {
+        "text_content": "Toutes les menaces ne peuvent pas être évitées, mais le BCP (Business Continuity Planning) fournit des conseils de processus pour gérer les urgences et répondre aux incidents de menace dès que possible afin de minimiser les impacts sur l'entreprise. Le BCP constitue un cadre stratégique essentiel pour assurer la résilience opérationnelle face aux cyberattaques."
+      }
+    },
+    {
+      "id": "block_incident_flow",
+      "type": "interactive_canvas",
+      "section_context": "1.1 - Principes de Sécurité du Réseau",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Cycle de Réponse aux Incidents de Sécurité",
+        "code_content": "flowchart LR\n    A[Détecter] --> B[Répondre]\n    B --> C[Atténuer]\n    C --> D[Rapport]\n    D --> E[Guérir]\n    E --> F[Remédier]\n    F --> G[Leçons apprises]\n    G --> A"
+      }
+    },
+    {
+      "id": "block_acl_intro",
+      "type": "paragraph",
+      "section_context": "2.1 - Introduction aux Listes de Contrôle d'Accès",
+      "data": {
+        "text_content": "Les listes de contrôle d'accès (ACL) constituent un mécanisme fondamental de filtrage des paquets sur les routeurs et les commutateurs. Les paquets sont filtrés en fonction des adresses et des règles prédéfinies. Les règles permettent de permettre (permit) ou de refuser (deny) les flux de trafic en fonction de critères spécifiques. Les ACL sont appliquées aux interfaces des routeurs pour contrôler le trafic entrant et sortant."
+      }
+    },
+    {
+      "id": "block_acl_topology",
+      "type": "topology_placeholder",
+      "section_context": "2.1 - Topologie ACL",
+      "data": {
+        "image_description": "Topologie réseau illustrant le filtrage ACL sur un routeur. Deux sous-réseaux locaux sont connectés : 192.168.1.0/24 avec deux postes de travail (.1 et .2) et 192.168.2.0/24 avec deux postes de travail (.1 et .2). Un commutateur relie ces deux sous-réseaux au routeur. Le routeur possède deux interfaces : G0/0/0 connectée à Internet et G0/0/1 connectée au Server A. Des flèches colorées indiquent le trafic autorisé (rouge) et bloqué (bleu avec croix) sur les interfaces du routeur, démontrant l'application des règles ACL pour contrôler l'accès entre les réseaux internes, Internet et le serveur.",
+        "suggested_mermaid_fallback": "flowchart LR\n    subgraph LAN1[192.168.1.0/24]\n        PC1[PC .1]\n        PC2[PC .2]\n    end\n    subgraph LAN2[192.168.2.0/24]\n        PC3[PC .1]\n        PC4[PC .2]\n    end\n    SW[Commutateur]\n    R[Routeur]\n    INT[Internet]\n    SRV[Server A]\n    LAN1 --> SW\n    LAN2 --> SW\n    SW --> R\n    R -->|G0/0/0| INT\n    R -->|G0/0/1| SRV"
+      }
+    },
+    {
+      "id": "block_acl_advanced",
+      "type": "paragraph",
+      "section_context": "2.2 - Filtrage Avancé des Paquets",
+      "data": {
+        "text_content": "Les paquets peuvent être filtrés pour manipuler le comportement et les paramètres de transmission. Les paramètres et le comportement de transmission peuvent être modifiés en fonction des règles ACL. Lorsqu'un paquet correspond à une règle (Match), des actions spécifiques peuvent être appliquées, comme le chiffrement des données (Encrypted Data). Si aucune correspondance n'est trouvée (No Match), le paquet suit le traitement par défaut."
+      }
+    },
+    {
+      "id": "block_acl_types_table",
+      "type": "table",
+      "section_context": "2.3 - Types d'ACL",
+      "data": {
+        "title": "Classification des Types d'ACL sur Routeurs",
+        "headers": [
+          "Type d'ACL",
+          "Plage de Valeurs",
+          "Paramètres de Filtrage"
+        ],
+        "rows": [
+          [
+            "Basic (ACL de base)",
+            "2000-2999",
+            "Adresse IP source uniquement"
+          ],
+          [
+            "Advanced (ACL avancée)",
+            "3000-3999",
+            "IP source & destination, Protocole, Ports source & destination"
+          ],
+          [
+            "Layer 2 ACL (ACL couche 2)",
+            "4000-4999",
+            "Adresse MAC"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_acl_types_explain",
+      "type": "paragraph",
+      "section_context": "2.3 - Types d'ACL",
+      "data": {
+        "text_content": "Trois formes d'ACL peuvent être appliquées aux routeurs. Les paramètres de filtrage des paquets varient pour chaque type. Les ACL de base (2000-2999) filtrent uniquement sur l'adresse IP source. Les ACL avancées (3000-3999) offrent un contrôle granulaire sur les adresses IP source et destination, le protocole utilisé, ainsi que les ports source et destination. Les ACL de couche 2 (4000-4999) opèrent au niveau de l'adresse MAC, permettant un filtrage indépendant de la couche réseau."
+      }
+    },
+    {
+      "id": "block_acl_rules_mgmt",
+      "type": "paragraph",
+      "section_context": "2.4 - Gestion des Règles ACL",
+      "data": {
+        "text_content": "Les règles sont utilisées pour gérer le processus de décision de chaque paquet traversant l'interface. L'ordre des règles dans une ACL est critique : les règles sont évaluées séquentiellement de haut en bas, et la première correspondance détermine l'action appliquée (permit ou deny). Une règle implicite deny any any est toujours présente à la fin de chaque ACL, bloquant tout trafic non explicitement autorisé."
+      }
+    },
+    {
+      "id": "block_firewall_intro",
+      "type": "paragraph",
+      "section_context": "3.1 - Introduction aux Pare-feu",
+      "data": {
+        "text_content": "Le pare-feu (firewall) constitue la barrière de sécurité principale entre un réseau interne sécurisé et des réseaux externes non fiables comme Internet. Il existe plusieurs architectures de pare-feu, chacune offrant des niveaux de sécurité et de performance différents. Les trois types principaux étudiés sont le pare-feu filtrant les paquets, le pare-feu proxy et le pare-feu d'inspection stateful."
+      }
+    },
+    {
+      "id": "block_firewall_packet_filter",
+      "type": "paragraph",
+      "section_context": "3.2 - Pare-feu Filtrant les Paquets",
+      "data": {
+        "text_content": "Le pare-feu filtrant les paquets opère au niveau des couches 3 et 4 du modèle OSI. Il examine chaque paquet individuellement en fonction de règles prédéfinies basées sur les adresses IP source et destination, les numéros de port et le protocole. Cette approche est rapide mais ne prend pas en compte l'état des connexions, ce qui peut la rendre vulnérable à certaines attaques."
+      }
+    },
+    {
+      "id": "block_firewall_proxy",
+      "type": "paragraph",
+      "section_context": "3.3 - Pare-feu Proxy",
+      "data": {
+        "text_content": "Le pare-feu proxy (ou pare-feu applicatif) agit comme un intermédiaire entre le client et le serveur. Il termine la connexion du côté client et établit une nouvelle connexion vers le serveur destination. Cette architecture offre une inspection approfondie au niveau applicatif mais présente deux inconvénients majeurs : un traitement lent dû à l'analyse approfondie des contenus et des mises à niveau difficiles pour supporter de nouveaux protocoles ou applications."
+      }
+    },
+    {
+      "id": "block_proxy_sequence",
+      "type": "interactive_canvas",
+      "section_context": "3.3 - Pare-feu Proxy",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Flux de Communication Proxy Firewall",
+        "code_content": "sequenceDiagram\n    participant PC as Internet PC\n    participant PF as Proxy Firewall\n    participant SRV as Intranet Server\n    PC->>PF: Envoie une demande de connexion\n    PF->>PF: Effectue un contrôle de sécurité\n    alt Vérification échoue\n        PF--xPC: Connexion bloquée\n    else Vérification réussie\n        PF->>PC: Configure une connexion avec le client\n        PF->>SRV: Configure la connexion au serveur\n        PC->>PF: Envoie le paquet A\n        PF->>SRV: Envoie le paquet A' au serveur\n        SRV->>PF: Envoie le paquet de réponse B\n        PF->>PC: Envoie le paquet de réponse B' au PC\n    end"
+      }
+    },
+    {
+      "id": "block_proxy_alert",
+      "type": "alert_tip",
+      "section_context": "3.3 - Pare-feu Proxy",
+      "data": {
+        "icon": "warning",
+        "title": "Limites du Pare-feu Proxy",
+        "text_content": "1. Traitement lent dû à l'analyse approfondie de chaque paquet au niveau applicatif. 2. Mises à niveau difficiles car chaque nouveau protocole ou application nécessite une mise à jour spécifique du proxy."
+      }
+    },
+    {
+      "id": "block_firewall_stateful",
+      "type": "paragraph",
+      "section_context": "3.4 - Pare-feu d'Inspection Stateful",
+      "data": {
+        "text_content": "Le pare-feu d'inspection stateful (stateful inspection firewall) combine les avantages du filtrage de paquets et du proxy. Il maintient une table d'état des connexions actives et vérifie que chaque paquet appartient à une session établie légitime. Le pare-feu enregistre les informations de session, vérifie la stratégie de sécurité et ignore les paquets dont l'état est incorrect. Cette approche offre deux avantages majeurs : un traitement rapide des paquets suivants dans une session établie et une haute sécurité grâce au suivi de l'état des connexions."
+      }
+    },
+    {
+      "id": "block_stateful_diagram",
+      "type": "interactive_canvas",
+      "section_context": "3.4 - Pare-feu d'Inspection Stateful",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Mécanisme d'Inspection Stateful",
+        "code_content": "flowchart LR\n    A[Host 10.0.0.1] --> B[Pare-feu Stateful]\n    B --> C[Server 20.0.0.1]\n    subgraph Paquet1[Paquet Sortant]\n        D[10.0.0.1]\n        E[20.0.0.1]\n        F[SYN seq=1135]\n    end\n    subgraph Paquet2[Paquet Entrant]\n        G[20.0.0.1]\n        H[10.0.0.1]\n        I[ACK seq=2288]\n    end\n    B --> J{Vérification état}\n    J -->|État correct| K[Transmettre]\n    J -->|État incorrect| L[Ignorer]"
+      }
+    },
+    {
+      "id": "block_stateful_advantages",
+      "type": "alert_tip",
+      "section_context": "3.4 - Pare-feu d'Inspection Stateful",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Avantages du Stateful Inspection",
+        "text_content": "1. Traitement rapide des paquets suivants dans une session établie grâce à la table d'état. 2. Haute sécurité car seuls les paquets appartenant à des sessions légitimes sont autorisés."
+      }
+    },
+    {
+      "id": "block_cli_acl_basic",
+      "type": "cli_terminal",
+      "section_context": "2.5 - Configuration Pratique ACL",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Configuration d'une ACL de Base",
+        "commands": [
+          "Router(config)# access-list 2000 permit 192.168.1.0 0.0.0.255",
+          "Router(config)# access-list 2000 deny 192.168.2.0 0.0.0.255",
+          "Router(config)# interface GigabitEthernet0/0/0",
+          "Router(config-if)# traffic-filter inbound acl 2000"
+        ]
+      }
+    },
+    {
+      "id": "block_cli_acl_advanced",
+      "type": "cli_terminal",
+      "section_context": "2.5 - Configuration Pratique ACL",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Configuration d'une ACL Avancée",
+        "commands": [
+          "Router(config)# acl number 3000",
+          "Router(config-acl-adv-3000)# rule permit tcp source 192.168.1.0 0.0.0.255 destination 192.168.2.0 0.0.0.255 destination-port eq 80",
+          "Router(config-acl-adv-3000)# rule deny ip source any destination any",
+          "Router(config)# interface GigabitEthernet0/0/1",
+          "Router(config-if)# traffic-filter outbound acl 3000"
+        ]
+      }
+    },
+    {
+      "id": "block_summary_table",
+      "type": "table",
+      "section_context": "3.5 - Comparaison des Architectures de Pare-feu",
+      "data": {
+        "title": "Comparatif des Types de Pare-feu",
+        "headers": [
+          "Type de Pare-feu",
+          "Couche OSI",
+          "Avantages",
+          "Inconvénients"
+        ],
+        "rows": [
+          [
+            "Filtrage de paquets",
+            "Couches 3-4",
+            "Rapidité, faible latence",
+            "Pas de suivi d'état, vulnérable aux attaques"
+          ],
+          [
+            "Proxy",
+            "Couche 7 (Applicatif)",
+            "Inspection approfondie, anonymisation",
+            "Lenteur, mises à jour difficiles"
+          ],
+          [
+            "Stateful Inspection",
+            "Couches 3-4 + État",
+            "Rapidité + sécurité, suivi de session",
+            "Complexité de configuration"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_final_best_practices",
+      "type": "alert_tip",
+      "section_context": "4.0 - Synthèse et Bonnes Pratiques",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Bonnes Pratiques de Sécurité Réseau",
+        "text_content": "En production, appliquez toujours le principe du moindre privilège : n'autorisez que le trafic strictement nécessaire. Positionnez les ACL aussi près que possible de la source du trafic indésirable. Combinez les ACL avec des pare-feu stateful pour une défense en profondeur. Documentez chaque règle ACL avec un commentaire explicatif. Testez toujours vos règles ACL dans un environnement de laboratoire avant déploiement en production."
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle est la plage de numéros attribuée aux ACL de base (Basic ACL) sur les routeurs ?",
+      "options": [
+        "1000-1999",
+        "2000-2999",
+        "3000-3999",
+        "4000-4999"
+      ],
+      "reponse_correcte": "2000-2999",
+      "explication": "Les ACL de base (Basic ACL) utilisent la plage de numéros 2000-2999. Cette plage est réservée au filtrage basé uniquement sur l'adresse IP source. Les ACL avancées utilisent 3000-3999 et les ACL de couche 2 utilisent 4000-4999."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quels paramètres de filtrage sont pris en charge par une ACL avancée (Advanced ACL) ?",
+      "options": [
+        "Adresse IP source uniquement",
+        "Adresse MAC uniquement",
+        "IP source & destination, Protocole, Ports source & destination",
+        "Numéro de séquence TCP uniquement"
+      ],
+      "reponse_correcte": "IP source & destination, Protocole, Ports source & destination",
+      "explication": "Les ACL avancées (3000-3999) offrent un contrôle granulaire en filtrant sur l'adresse IP source, l'adresse IP destination, le protocole utilisé (TCP, UDP, ICMP), ainsi que les ports source et destination. Cela permet une sécurisation fine des flux applicatifs."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans le cycle de réponse aux incidents de sécurité, quelle étape suit immédiatement l'atténuation (Atténuer) ?",
+      "options": [
+        "Détecter",
+        "Répondre",
+        "Rapport",
+        "Guérir"
+      ],
+      "reponse_correcte": "Rapport",
+      "explication": "Le cycle de réponse aux incidents suit l'ordre suivant : Détecter → Répondre → Atténuer → Rapport → Guérir → Remédier → Leçons apprises. Après l'atténuation, l'étape consiste à documenter l'incident via le rapport pour analyse post-incident."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la principale limitation d'un pare-feu proxy (Proxy Firewall) ?",
+      "options": [
+        "Il ne filtre pas les adresses IP",
+        "Il ne supporte pas le protocole TCP",
+        "Traitement lent et mises à niveau difficiles",
+        "Il ne peut pas inspecter les paquets chiffrés"
+      ],
+      "reponse_correcte": "Traitement lent et mises à niveau difficiles",
+      "explication": "Le pare-feu proxy présente deux inconvénients majeurs : un traitement lent dû à l'analyse approfondie au niveau applicatif de chaque paquet, et des mises à niveau difficiles car chaque nouveau protocole ou application nécessite une mise à jour spécifique du proxy."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Un administrateur souhaite bloquer tout le trafic HTTP (port 80) provenant du sous-réseau 192.168.10.0/24 vers le serveur web 10.0.0.5. Quel type d'ACL et quelle plage de numéros doit-il utiliser ?",
+      "options": [
+        "ACL de base, plage 2000-2999",
+        "ACL avancée, plage 3000-3999",
+        "ACL de couche 2, plage 4000-4999",
+        "ACL de base, plage 1000-1999"
+      ],
+      "reponse_correcte": "ACL avancée, plage 3000-3999",
+      "explication": "Pour filtrer sur l'adresse IP source (192.168.10.0/24), l'adresse IP destination (10.0.0.5), le protocole (TCP) et le port destination (80), une ACL avancée est nécessaire. Seule la plage 3000-3999 permet de spécifier tous ces critères simultanément."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans une architecture pare-feu stateful, pourquoi un paquet avec un état incorrect est-il ignoré même si ses adresses IP et ports correspondent à une règle de sécurité autorisée ?",
+      "options": [
+        "Parce que le pare-feu stateful ne vérifie jamais les adresses IP",
+        "Parce que le pare-feu maintient une table d'état des connexions et vérifie la légitimité de la session",
+        "Parce que le pare-feu stateful fonctionne uniquement en mode deny all",
+        "Parce que les paquets incorrects sont automatiquement redirigés vers un proxy"
+      ],
+      "reponse_correcte": "Parce que le pare-feu maintient une table d'état des connexions et vérifie la légitimité de la session",
+      "explication": "Le pare-feu stateful maintient une table d'état (state table) qui enregistre les informations de session. Il vérifie que chaque paquet appartient à une session TCP/UDP établie légitime. Un paquet avec un état incorrect (par exemple un ACK sans SYN préalable) est rejeté car il ne correspond à aucune session valide enregistrée, indépendamment des règles statiques."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel est le rôle du BCP (Business Continuity Planning) dans la sécurité du réseau ?",
+      "options": [
+        "Bloquer tous les paquets entrants non autorisés",
+        "Fournir un cadre de processus pour gérer les urgences et minimiser l'impact des incidents",
+        "Chiffrer automatiquement toutes les communications réseau",
+        "Remplacer les pare-feu traditionnels par des solutions cloud"
+      ],
+      "reponse_correcte": "Fournir un cadre de processus pour gérer les urgences et minimiser l'impact des incidents",
+      "explication": "Le BCP (Business Continuity Planning) fournit des conseils de processus pour gérer les urgences et répondre aux incidents de menace dès que possible afin de minimiser les impacts sur l'entreprise. Il ne remplace pas les mesures techniques de sécurité mais complète la stratégie globale de résilience."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans une topologie où un routeur possède l'interface G0/0/0 connectée à Internet et G0/0/1 connectée à un serveur interne, où faut-il idéalement appliquer une ACL pour bloquer le trafic malveillant provenant d'Internet ?",
+      "options": [
+        "Sur l'interface G0/0/1 en sortie (outbound)",
+        "Sur l'interface G0/0/0 en entrée (inbound)",
+        "Sur l'interface G0/0/0 en sortie (outbound)",
+        "Sur les deux interfaces en entrée et sortie simultanément"
+      ],
+      "reponse_correcte": "Sur l'interface G0/0/0 en entrée (inbound)",
+      "explication": "La meilleure pratique consiste à appliquer l'ACL aussi près que possible de la source du trafic indésirable. En appliquant l'ACL en entrée (inbound) sur l'interface G0/0/0 connectée à Internet, le trafic malveillant est bloqué avant même d'entrer dans le routeur, évitant ainsi une consommation inutile de ressources de traitement."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Un administrateur configure une ACL avec les règles suivantes : (1) permit tcp any any eq 22, (2) deny ip any any. Quel sera le comportement pour un paquet SSH (port 22) provenant de 192.168.1.10 et destiné à 10.0.0.1 ?",
+      "options": [
+        "Le paquet sera bloqué car l'adresse source n'est pas explicitement autorisée",
+        "Le paquet sera autorisé car il correspond à la première règle permit tcp any any eq 22",
+        "Le paquet sera bloqué car la règle deny ip any any est prioritaire",
+        "Le paquet sera autorisé mais journalisé uniquement"
+      ],
+      "reponse_correcte": "Le paquet sera autorisé car il correspond à la première règle permit tcp any any eq 22",
+      "explication": "Les ACL sont évaluées séquentiellement de haut en bas. La première règle 'permit tcp any any eq 22' autorise tout trafic TCP vers le port 22 (SSH) quelle que soit l'adresse source ou destination. Le paquet SSH correspond à cette règle et est donc autorisé immédiatement, sans atteindre la règle deny suivante."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Comparez les trois architectures de pare-feu : lequel offre le meilleur compromis entre performance et sécurité pour un réseau d'entreprise à fort trafic ?",
+      "options": [
+        "Le pare-feu filtrant les paquets, car il est le plus rapide",
+        "Le pare-feu proxy, car il inspecte au niveau applicatif",
+        "Le pare-feu stateful, car il combine rapidité de traitement et suivi de session",
+        "Aucun, il faut utiliser uniquement des ACL sur les routeurs"
+      ],
+      "reponse_correcte": "Le pare-feu stateful, car il combine rapidité de traitement et suivi de session",
+      "explication": "Le pare-feu d'inspection stateful offre le meilleur compromis : il traite rapidement les paquets suivants d'une session établie grâce à sa table d'état (comme le filtrage de paquets), tout en assurant une haute sécurité par le suivi de l'état des connexions (évitant les attaques par spoofing de session). Le proxy est trop lent pour un fort trafic et le filtrage de paquets manque de sécurité."
+    }
+  ]
+}

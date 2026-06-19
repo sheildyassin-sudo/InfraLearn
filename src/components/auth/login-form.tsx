@@ -1,17 +1,19 @@
-"use client";
+'use client';
 
-import { useActionState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { login } from "@/lib/actions/auth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Alert } from "@/components/ui/alert";
-import { Spinner } from "@/components/ui/spinner";
-import Link from "next/link";
+import { useActionState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { login } from '@/lib/actions/auth';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Alert } from '@/components/ui/alert';
+import { Spinner } from '@/components/ui/spinner';
+import Link from 'next/link';
 
-export function LoginForm() {
+function LoginFormInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [state, action, pending] = useActionState(login, undefined);
+  const redirectUrl = searchParams.get('redirect');
 
   useEffect(() => {
     if (state?.redirectTo) {
@@ -20,9 +22,11 @@ export function LoginForm() {
   }, [state, router]);
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-4" aria-label="Login form">
       {state?.message && !state.errors && !state.success && (
-        <Alert variant="error">{state.message}</Alert>
+        <Alert variant="error" role="alert">
+          {state.message}
+        </Alert>
       )}
       <Input
         id="email"
@@ -45,17 +49,32 @@ export function LoginForm() {
         error={state?.errors?.password?.[0]}
       />
       <Button type="submit" disabled={pending} className="w-full" size="lg">
-        {pending ? <Spinner className="mx-auto h-4 w-4" /> : "Log in"}
+        {pending ? (
+          <>
+            <Spinner className="h-4 w-4" aria-label="Logging in" />
+            <span>Logging in...</span>
+          </>
+        ) : (
+          'Log in'
+        )}
       </Button>
-      <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
-        Don&apos;t have an account?{" "}
+      <p className="text-center text-sm text-muted">
+        Don&apos;t have an account?{' '}
         <Link
           href="/signup"
-          className="font-medium text-zinc-900 hover:underline dark:text-zinc-100"
+          className="font-medium text-foreground hover:underline"
         >
           Sign up
         </Link>
       </p>
     </form>
+  );
+}
+
+export function LoginForm() {
+  return (
+    <Suspense fallback={<div className="h-40" />}>
+      <LoginFormInner />
+    </Suspense>
   );
 }

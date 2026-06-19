@@ -13,7 +13,7 @@ export default async function ProfilePage() {
   }
 
   const { data: profile } = await supabase
-    .from("profiles")
+    .from("users")
     .select("full_name, username, bio, country, gender, avatar_url")
     .eq("id", user.id)
     .maybeSingle();

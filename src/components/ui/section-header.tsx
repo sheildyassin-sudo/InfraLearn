@@ -1,7 +1,7 @@
-import { cn } from "@/lib/utils/cn";
-import type { ReactNode } from "react";
+import { cn } from '@/lib/utils/cn';
+import type { ReactNode } from 'react';
 
-interface SectionHeaderProps {
+export interface SectionHeaderProps {
   title: string;
   description?: string;
   action?: ReactNode;
@@ -15,7 +15,7 @@ export function SectionHeader({
   className,
 }: SectionHeaderProps) {
   return (
-    <div className={cn("flex items-start justify-between gap-4", className)}>
+    <div className={cn('flex items-start justify-between gap-4', className)}>
       <div>
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         {description && (

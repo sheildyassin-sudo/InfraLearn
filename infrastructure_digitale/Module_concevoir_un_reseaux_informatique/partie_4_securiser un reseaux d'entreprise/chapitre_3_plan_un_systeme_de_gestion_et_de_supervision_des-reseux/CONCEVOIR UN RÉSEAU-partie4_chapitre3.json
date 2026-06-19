@@ -1,0 +1,634 @@
+{
+  "metadata": {
+    "source_file_context": "Partie4_Chapitre3_Gestion_Supervision_Reseaux.pdf",
+    "chapitre": "Chapitre 3",
+    "titre_chapitre": "Plan un Système de Gestion et de Supervision des Réseaux",
+    "total_content_blocks": 33,
+    "estimated_read_time_min": 22
+  },
+  "key_concepts_badges": [
+    "QoS",
+    "DiffServ",
+    "Dépannage réseau",
+    "SNMP",
+    "NMS",
+    "MIB",
+    "Syslog",
+    "Nagios"
+  ],
+  "learning_objectives": [
+    "Comprendre les principes fondamentaux de la qualité de service (QoS) et les exigences de différents types de trafic",
+    "Maîtriser les techniques de classification des paquets et les champs de priorité dans les trames VLAN, MPLS et IP",
+    "Appliquer une méthodologie structurée de dépannage réseau couvrant les couches OSI 1 à 4",
+    "Configurer et utiliser les commandes de diagnostic Ping, Traceroute et SSH",
+    "Comprendre l'architecture SNMP, ses composants (NMS, Agent, MIB) et ses opérations Get/Set",
+    "Identifier les cinq groupes fonctionnels d'administration réseau selon le modèle OSI"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_intro",
+      "type": "paragraph",
+      "section_context": "3.0 - Introduction au Chapitre",
+      "data": {
+        "text_content": "Ce chapitre traite de la planification d'un système de gestion et de supervision des réseaux d'entreprise. Il s'articule autour de quatre axes majeurs : les principes de Qualité de Service (QoS), les méthodologies de dépannage réseau, le protocole SNMP pour l'administration des équipements, et les solutions d'administration centralisée. L'objectif est de fournir aux administrateurs réseau les compétences nécessaires pour garantir la disponibilité, la performance et la sécurité des infrastructures de communication."
+      }
+    },
+    {
+      "id": "block_qos_congestion_topology",
+      "type": "topology_placeholder",
+      "section_context": "1.1 - Problème de Congestion Réseau",
+      "data": {
+        "image_description": "Topologie WAN illustrant un point de congestion (Blocked point) entre une succursale d'entreprise (Enterprise branch) et le siège social (Enterprise headquarters). La succursale dispose d'un LAN à 10 Mbps avec des postes de travail, téléphones IP et serveurs. Le flux de données à 10 Mbit/s arrive sur l'interface E1 du routeur de branche, mais le lien WAN est limité à 2 Mbps. Le même goulot d'étranglement se produit à l'arrivée sur le routeur E1 du siège. Les flèches rouges indiquent le trafic saturé et le point de blocage critique au niveau de l'interface E1 du routeur de branche.",
+        "suggested_mermaid_fallback": "flowchart LR\n    subgraph BRANCH[Enterprise Branch - LAN 10Mbps]\n        PC1[Poste de travail]\n        IP1[Téléphone IP]\n        SRV1[Serveur]\n    end\n    subgraph HQ[Enterprise HQ - LAN 10Mbps]\n        PC2[Poste de travail]\n        IP2[Téléphone IP]\n        SRV2[Serveur]\n    end\n    R1[Routeur E1]\n    R2[Routeur E1]\n    WAN[Link WAN 2Mbps]\n    BRANCH --> R1\n    R1 -->|Blocked point| WAN\n    WAN --> R2\n    R2 --> HQ"
+      }
+    },
+    {
+      "id": "block_qos_traditional",
+      "type": "paragraph",
+      "section_context": "1.1 - Traitement Traditionnel des Paquets",
+      "data": {
+        "text_content": "Les périphériques réseau traditionnels traitent les paquets en fonction de la séquence d'arrivée (FIFO - First In First Out). Le paquet qui arrive en premier est transmis de préférence. Lorsque la congestion du réseau se produit, la qualité de communication de certains services clés ne peut pas être garantie. Cela se manifeste par le retard de la voix (VoIP), le gel des images vidéo, et l'échec du traitement des services critiques. Cette dégradation affecte directement l'expérience utilisateur et la productivité de l'entreprise."
+      }
+    },
+    {
+      "id": "block_qos_requirements_table",
+      "type": "table",
+      "section_context": "1.2 - Exigences de Qualité du Réseau",
+      "data": {
+        "title": "Exigences QoS par Type de Trafic",
+        "headers": [
+          "Type de trafic",
+          "Bande passante",
+          "Retard",
+          "Gigue",
+          "Taux de perte de paquets"
+        ],
+        "rows": [
+          [
+            "Voix (Voice)",
+            "Bas",
+            "Haut",
+            "Haut",
+            "Bas"
+          ],
+          [
+            "Vidéo (Video)",
+            "Haut",
+            "Haut",
+            "Haut",
+            "Bas"
+          ],
+          [
+            "FTP",
+            "Moyen, Haut",
+            "Bas",
+            "Bas",
+            "Haut"
+          ],
+          [
+            "Email, HTTP",
+            "Bas",
+            "Bas",
+            "Bas",
+            "Moyen, Haut"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_qos_requirements_explain",
+      "type": "paragraph",
+      "section_context": "1.2 - Exigences de Qualité du Réseau",
+      "data": {
+        "text_content": "Les exigences de réseau des différents services doivent être satisfaites pour assurer la qualité de la communication. Améliorer la qualité de communication, c'est améliorer la bande passante et réduire le retard, la gigue (jitter) et le taux de perte de paquets. La voix sur IP (VoIP) est particulièrement sensible au retard et à la gigue, tandis que la vidéo nécessite une bande passante élevée. Les services de transfert de fichiers (FTP) tolèrent un retard élevé mais sont sensibles aux pertes de paquets."
+      }
+    },
+    {
+      "id": "block_qos_classification",
+      "type": "paragraph",
+      "section_context": "1.3 - Classification des Paquets",
+      "data": {
+        "text_content": "La classification du trafic est la base du déploiement de DiffServ (Differentiated Services). Elle consiste à identifier et à catégoriser les paquets en fonction de leurs caractéristiques pour appliquer des traitements différenciés. Les paquets entrants sont analysés et répartis dans différentes classes de service selon des règles prédéfinies (Rule 1, Rule 2, Rule 3), permettant ainsi une gestion prioritaire du trafic critique."
+      }
+    },
+    {
+      "id": "block_qos_fields_table",
+      "type": "table",
+      "section_context": "1.3 - Champs de Classification des Paquets",
+      "data": {
+        "title": "Champs de Priorité QoS par Technologie",
+        "headers": [
+          "Technologie",
+          "Champ de priorité",
+          "Localisation"
+        ],
+        "rows": [
+          [
+            "802.1Q (VLAN)",
+            "PRI (Priority)",
+            "En-tête de trame VLAN après les adresses source/destination"
+          ],
+          [
+            "MPLS",
+            "EXP (Experimental)",
+            "Champ d'étiquette dans les paquets MPLS"
+          ],
+          [
+            "IPv4",
+            "ToS (IPP/DSCP)",
+            "En-tête du paquet IP, champ Type of Service"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_qos_classification_explain",
+      "type": "paragraph",
+      "section_context": "1.3 - Classification des Paquets",
+      "data": {
+        "text_content": "La technologie de classification des paquets peut transmettre différents types de paquets en fonction des types de liens et des champs de priorité QoS dans les paquets. Dans les trames VLAN 802.1Q, le champ PRI (3 bits) permet de définir 8 niveaux de priorité. Dans MPLS, le champ EXP (3 bits) assure une classification cohérente sur l'ensemble du réseau. Dans IPv4, le champ ToS (Type of Service) utilisé avec IPP (IP Precedence) ou DSCP (Differentiated Services Code Point) permet une granularité fine de la classification."
+      }
+    },
+    {
+      "id": "block_troubleshoot_intro",
+      "type": "paragraph",
+      "section_context": "2.0 - Introduction au Dépannage Réseau",
+      "data": {
+        "text_content": "Les tâches de dépannage occupent une grande partie du temps des administrateurs réseau et du personnel d'assistance. L'utilisation de techniques de dépannage efficaces permet de diminuer le temps de dépannage global dans un environnement de production. Une méthodologie structurée est essentielle pour résoudre rapidement les problèmes réseau."
+      }
+    },
+    {
+      "id": "block_troubleshoot_flowchart",
+      "type": "interactive_canvas",
+      "section_context": "2.1 - Méthodologie de Dépannage",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Processus de Dépannage Réseau",
+        "code_content": "flowchart TD\n    A[Définir le Problème] --> B[Recueillir Des Informations]\n    B <--> C[Analyser Les Informations]\n    C --> D[Éliminer Les Causes Potentielles]\n    D --> E[Proposer Une Hypothèse]\n    E --> F[Hypothèse de Test]\n    F -->|Échec| B\n    F -->|Succès| G[Résoudre un Problème et Documenter la Solution]\n    D -->|Nouvelle hypothèse| E\n    C -->|Révision| B"
+      }
+    },
+    {
+      "id": "block_troubleshoot_methods",
+      "type": "interactive_canvas",
+      "section_context": "2.2 - Sélection des Méthodes de Dépannage",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Arbre de Décision des Méthodes de Dépannage",
+        "code_content": "flowchart TD\n    A[Déterminez l'étendue du problème] -->|Limitée| B[Méthode descendante]\n    A -->|Complexe| C[Méthode ascendante]\n    D[Analysez les symptômes] --> C\n    E[Utilisez les expériences précédentes] -->|Nouveau problème| C\n    E -->|Rencontré avant| F[Méthode diviser et conquérir]"
+      }
+    },
+    {
+      "id": "block_connectivity_methods",
+      "type": "paragraph",
+      "section_context": "2.3 - Méthodes de Dépannage de la Connectivité",
+      "data": {
+        "text_content": "Les commandes courantes pour dépanner la connectivité sont Ping, Traceroute et SSH. Ping utilise le protocole ICMP pour vérifier la connectivité entre deux appareils. Lorsque vous envoyez un ping, il envoie un paquet de la source à la destination. La destination envoie ensuite une réponse ping, permettant ainsi de vérifier la connectivité de bout en bout. Traceroute est utilisé lorsque plusieurs routeurs se trouvent entre la source et la destination pour identifier le point de défaillance. SSH est normalement utilisé pour gérer les périphériques d'infrastructure réseau comme les routeurs et les commutateurs, permettant d'accéder à une ligne de commande sur l'appareil de façon sécurisée."
+      }
+    },
+    {
+      "id": "block_cli_ping",
+      "type": "cli_terminal",
+      "section_context": "2.3 - Commandes de Dépannage",
+      "data": {
+        "system": "cisco-ios",
+        "title": "Vérification de Connectivité avec Ping et Traceroute",
+        "commands": [
+          "Router# ping 192.168.1.1",
+          "Router# traceroute 10.0.0.1",
+          "Router# ssh -l admin 192.168.1.254"
+        ]
+      }
+    },
+    {
+      "id": "block_baseline",
+      "type": "interactive_canvas",
+      "section_context": "2.4 - Ligne de Base du Réseau",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Éléments de la Ligne de Base du Réseau",
+        "code_content": "flowchart TD\n    A[La ligne de base du réseau]\n    A --> B[Quelles sont les performances du réseau dans un jour normal ou moyen ?]\n    A --> C[Le réseau peut-il respecter les stratégies identifiées ?]\n    A --> D[Quelle partie du réseau est la plus utilisée ?]\n    A --> E[Quelle partie du réseau est la moins utilisée ?]\n    A --> F[Quels seuils d'alerte doivent être définis pour les périphériques devant être surveillés ?]\n    A --> G[Où se produit la majorité des erreurs ?]"
+      }
+    },
+    {
+      "id": "block_troubleshoot_steps",
+      "type": "interactive_canvas",
+      "section_context": "2.5 - Étapes de Dépannage Structuré",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Flux de Résolution de Problèmes",
+        "code_content": "flowchart TD\n    A[Étape 1 : Collecte de symptômes] --> B[Étape 2 : Isolation du problème]\n    B --> C[Étape 3 : Implémentation d'une action corrective]\n    C --> D{Le problème a-t-il été résolu ?}\n    D -->|Oui| E[Documentez la solution et enregistrez les modifications]\n    D -->|Non| F[Annulez l'action corrective et recommencez]\n    F --> A"
+      }
+    },
+    {
+      "id": "block_syslog",
+      "type": "paragraph",
+      "section_context": "2.6 - Journalisation Syslog",
+      "data": {
+        "text_content": "Le protocole Syslog est un protocole simple utilisé par un périphérique IP faisant office de client Syslog, afin d'envoyer des messages textuels de journal vers un autre périphérique IP, à savoir le serveur Syslog. L'implémentation d'une méthode de journalisation est une partie importante de la sécurité du réseau et du dépannage. Les messages Syslog sont classés par niveaux de sévérité (0-7), permettant une filtrage efficace des événements critiques."
+      }
+    },
+    {
+      "id": "block_layer1_troubleshoot",
+      "type": "table",
+      "section_context": "2.7 - Dépannage Couche Physique (OSI 1)",
+      "data": {
+        "title": "Symptômes et Causes - Couche Physique",
+        "headers": [
+          "Symptômes",
+          "Causes"
+        ],
+        "rows": [
+          [
+            "Performance inférieure à la ligne de base",
+            "Problèmes d'alimentation"
+          ],
+          [
+            "Perte de connectivité",
+            "Défaillances matérielles"
+          ],
+          [
+            "Goulots d'étranglement sur le réseau",
+            "Câbles défectueux"
+          ],
+          [
+            "Utilisation élevée de l'UC",
+            "Atténuation"
+          ],
+          [
+            "Messages d'erreur de la console",
+            "Bruit, Erreurs de configuration d'interface, Dépassement des limites de conception, Surcharge du processeur"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_layer2_troubleshoot",
+      "type": "table",
+      "section_context": "2.8 - Dépannage Couche Liaison de Données (OSI 2)",
+      "data": {
+        "title": "Symptômes et Causes - Couche Liaison de Données",
+        "headers": [
+          "Symptômes",
+          "Causes"
+        ],
+        "rows": [
+          [
+            "Aucun fonctionnement ou connectivité au niveau réseau ou au-dessus",
+            "Erreurs d'encapsulation"
+          ],
+          [
+            "Performance réseau inférieure à la ligne de base",
+            "Erreurs de mappage d'adresses"
+          ],
+          [
+            "Nombre excessif de diffusions",
+            "Erreurs de trames"
+          ],
+          [
+            "Messages de console",
+            "Défaillance ou boucles STP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_layer3_troubleshoot",
+      "type": "table",
+      "section_context": "2.9 - Dépannage Couche Réseau (OSI 3)",
+      "data": {
+        "title": "Symptômes et Causes - Couche Réseau",
+        "headers": [
+          "Symptômes",
+          "Causes"
+        ],
+        "rows": [
+          [
+            "Panne réseau",
+            "Problèmes généraux de réseau"
+          ],
+          [
+            "Performances non optimales",
+            "Problèmes de connectivité"
+          ],
+          [
+            "",
+            "Problèmes de voisinage"
+          ],
+          [
+            "",
+            "Base de données topologique"
+          ],
+          [
+            "",
+            "Table de routage"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_layer4_troubleshoot",
+      "type": "table",
+      "section_context": "2.10 - Dépannage Couche Transport (OSI 4)",
+      "data": {
+        "title": "Symptômes et Causes - Couche Transport",
+        "headers": [
+          "Symptômes",
+          "Causes"
+        ],
+        "rows": [
+          [
+            "Problèmes de connectivité",
+            "Configuration des listes de contrôle d'accès (ACL)"
+          ],
+          [
+            "Problèmes d'accès",
+            "Configurations NAT"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_snmp_intro",
+      "type": "paragraph",
+      "section_context": "3.1 - Introduction au Protocole SNMP",
+      "data": {
+        "text_content": "Le protocole SNMP (Simple Network Management Protocol) est le standard de facto pour l'administration des équipements réseau. Un système SNMP se compose de quatre composants clés : le système de gestion de réseau (NMS), l'agent SNMP, l'objet géré et la base d'informations de gestion (MIB). Le NMS gère les éléments de réseau sur un réseau en interrogeant les agents SNMP déployés sur chaque périphérique."
+      }
+    },
+    {
+      "id": "block_snmp_architecture",
+      "type": "interactive_canvas",
+      "section_context": "3.1 - Architecture SNMP",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Architecture du Système SNMP",
+        "code_content": "flowchart TD\n    NMS[NMS - Network Management System]\n    subgraph Device[Périphérique Géré]\n        AGENT[SNMP Agent]\n        MIB[MIB - Management Information Base]\n        OBJ[Managed Object]\n    end\n    NMS <-->|Requêtes/Réponses| AGENT\n    AGENT <-->|Lecture/Écriture| MIB\n    MIB <-->|Données| OBJ"
+      }
+    },
+    {
+      "id": "block_snmp_get",
+      "type": "paragraph",
+      "section_context": "3.2 - Opérations SNMP Get",
+      "data": {
+        "text_content": "Le NMS peut envoyer des demandes Get à un agent SNMP pour obtenir des informations sur l'état du périphérique. L'agent SNMP exécute l'instruction correspondante dans la MIB et envoie le résultat au NMS. Les opérations d'obtention SNMP incluent Get, GetNext et GetBulk. SNMPv1 ne prend pas en charge l'opération GetBulk. Get permet d'obtenir une ou plusieurs variables spécifiques. GetNext permet d'obtenir les variables suivantes dans la séquence MIB. GetBulk est équivalent à plusieurs opérations GetNext combinées pour une collecte efficace de données."
+      }
+    },
+    {
+      "id": "block_snmp_get_sequence",
+      "type": "interactive_canvas",
+      "section_context": "3.2 - Opérations SNMP Get",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Séquence des Opérations SNMP Get",
+        "code_content": "sequenceDiagram\n    participant NMS as NMS<br/>UDP Port 161\n    participant AGENT as SNMP Agent<br/>UDP Port 161\n    NMS->>AGENT: GetRequest\n    AGENT-->>NMS: Response\n    NMS->>AGENT: GetNextRequest\n    AGENT-->>NMS: Response\n    NMS->>AGENT: GetBulkRequest\n    AGENT-->>NMS: Response"
+      }
+    },
+    {
+      "id": "block_snmp_set",
+      "type": "paragraph",
+      "section_context": "3.3 - Opérations SNMP Set",
+      "data": {
+        "text_content": "Le NMS peut envoyer des demandes de Set à un agent SNMP pour effectuer des configurations sur le périphérique géré. Après avoir reçu une demande Set, l'agent SNMP exécute l'instruction correspondante dans la MIB et envoie le résultat au NMS. À l'aide de l'opération SNMP Set, le NMS peut configurer un ou plusieurs paramètres pour un agent, comme modifier le nom du système, activer/désactiver une interface, ou changer des seuils d'alerte."
+      }
+    },
+    {
+      "id": "block_snmp_set_sequence",
+      "type": "interactive_canvas",
+      "section_context": "3.3 - Opérations SNMP Set",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Séquence des Opérations SNMP Set",
+        "code_content": "sequenceDiagram\n    participant NMS as NMS<br/>UDP Port 161\n    participant AGENT as SNMP Agent<br/>UDP Port 161\n    NMS->>AGENT: SetRequest\n    AGENT-->>NMS: Response\n    NMS->>AGENT: SetRequest\n    AGENT-->>NMS: Response"
+      }
+    },
+    {
+      "id": "block_mgmt_objectives",
+      "type": "paragraph",
+      "section_context": "4.1 - Objectifs de l'Administration des Réseaux",
+      "data": {
+        "text_content": "Les objectifs (finalités) de l'administration des réseaux pour un administrateur sont multiples : supervision du fonctionnement des réseaux, optimisation de l'utilisation des ressources, détection et prévision des erreurs, signalisation des pannes, calculs de facturations à l'utilisation des ressources, et support technique pour les utilisateurs. Ces objectifs garantissent la disponibilité continue et la performance optimale des services réseau."
+      }
+    },
+    {
+      "id": "block_osi_groups",
+      "type": "table",
+      "section_context": "4.2 - Groupes Fonctionnels OSI",
+      "data": {
+        "title": "Cinq Groupes Fonctionnels d'Administration selon l'OSI",
+        "headers": [
+          "Groupe fonctionnel",
+          "Description"
+        ],
+        "rows": [
+          [
+            "Gestion de configuration",
+            "Suivi et modification de la configuration des équipements réseau"
+          ],
+          [
+            "Gestion de performance",
+            "Surveillance des indicateurs de performance et optimisation"
+          ],
+          [
+            "Gestion de panne (anomalies)",
+            "Détection, diagnostic et correction des défaillances"
+          ],
+          [
+            "Gestion de comptabilité",
+            "Facturation et suivi de l'utilisation des ressources"
+          ],
+          [
+            "Gestion de sécurité",
+            "Contrôle d'accès, authentification et audit de sécurité"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_design_planning",
+      "type": "interactive_canvas",
+      "section_context": "4.3 - Planification de la Conception Réseau",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Phases de Conception et Planification Réseau",
+        "code_content": "flowchart TD\n    A[Analyse des besoins] --> B[Planification de la topologie]\n    B --> C[Connexion physique]\n    C --> D[Connectivité IP]\n    D --> E[Isolation de service et garantie de service clé]\n    E --> F[Contrôle de la bande passante et du trafic]\n    F --> G[Réseau sécurisé exploitable et gérable]\n    \n    subgraph LAN[Conception LAN]\n        L1[Sélection du modèle]\n        L2[Planification des adresses IP]\n        L3[Planification MPLS/VPN]\n        L4[Planification du PBR]\n        L5[Déploiement de la sécurité réseau]\n    end\n    \n    subgraph WAN[Conception WAN]\n        W1[Planification des cartes]\n        W2[Planification de route]\n        W3[Planification QoS]\n        W4[Planification de la stratégie de routage]\n        W5[Planification des NMS]\n    end"
+      }
+    },
+    {
+      "id": "block_nagios_architecture",
+      "type": "topology_placeholder",
+      "section_context": "4.4 - Solution de Supervision Nagios",
+      "data": {
+        "image_description": "Architecture de supervision Nagios illustrant trois colonnes : Objects, Nagios et Status. La colonne Objects contient un Database server (vérifications actives TCP/IP), un Network hardware routers/switches (vérifications passives SNMP), et un Application server (vérifications actives TCP/IP). La colonne centrale Nagios contient le Nagios daemon, les Plugins, les Performance data, le module N2RRD, et la RRD Database. Les données de performance sont stockées dans la RRD Database puis visualisées via des outils de graphiques (rrd2graph). La colonne Status montre les canaux de notification : Browser (interface web), SMS (mobile), et Email. Des modules complémentaires sont présentés : Check_MK, Cacti, NagVis, Thruk, PNP4Nagios, et ntop.",
+        "suggested_mermaid_fallback": "flowchart LR\n    subgraph Objects[Objects à superviser]\n        DB[Database server]\n        NW[Network hardware]\n        APP[Application server]\n    end\n    subgraph Nagios[Plateforme Nagios]\n        DAEMON[Nagios daemon]\n        PLUGINS[Plugins]\n        PERF[Performance data]\n        N2RRD[N2RRD]\n        RRD[RRD Database]\n        GRAPH[Graph display tools]\n    end\n    subgraph Status[Canaux de notification]\n        BROWSER[Browser]\n        SMS[SMS]\n        EMAIL[Email]\n    end\n    DB -->|active checks TCP/IP| PLUGINS\n    NW -->|passive checks SNMP| PLUGINS\n    APP -->|active checks TCP/IP| PLUGINS\n    PLUGINS --> DAEMON\n    DAEMON --> PERF\n    PERF --> N2RRD\n    N2RRD --> RRD\n    RRD --> GRAPH\n    DAEMON --> BROWSER\n    DAEMON --> SMS\n    DAEMON --> EMAIL"
+      }
+    },
+    {
+      "id": "block_nagios_desc",
+      "type": "paragraph",
+      "section_context": "4.4 - Solution de Supervision Nagios",
+      "data": {
+        "text_content": "Nagios surveille le réseau pour les problèmes causés par des liaisons de données ou des connexions réseau surchargées, ainsi que des routeurs. L'écosystème Nagios comprend plusieurs outils complémentaires : Check_MK pour le moteur de supervision, Cacti pour la mesure de performances, NagVis pour la visualisation sur cartes, Thruk pour l'interface web, PNP4Nagios pour les graphiques de performance, et ntop pour la capture et visualisation des flux réseau."
+      }
+    },
+    {
+      "id": "block_design_methods",
+      "type": "paragraph",
+      "section_context": "4.5 - Méthodes de Conception du Réseau",
+      "data": {
+        "text_content": "La conception du réseau s'appuie sur plusieurs méthodes et approches complémentaires : la méthode de conception modulaire qui décompose le réseau en blocs fonctionnels indépendants, la méthode de conception hiérarchique qui structure le réseau en couches (accès, distribution, cœur), l'approche de conception de haut en bas (top-down) qui part des besoins métier vers l'infrastructure, et l'approche de conception de bas en haut (bottom-up) qui assemble les composants existants."
+      }
+    },
+    {
+      "id": "block_best_practices",
+      "type": "alert_tip",
+      "section_context": "4.6 - Bonnes Pratiques de Supervision",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Bonnes Pratiques de Gestion et Supervision",
+        "text_content": "Établissez une ligne de base du réseau avant tout dépannage pour disposer de références de performance. Utilisez Syslog centralisé pour corréler les événements entre les équipements. Déployez SNMPv3 pour sécuriser les communications de management. Configurez des seuils d'alerte adaptés à chaque type de périphérique. Documentez systématiquement les procédures de dépannage et les solutions appliquées."
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel champ dans l'en-tête du paquet IPv4 est utilisé pour la classification QoS avec IPP ou DSCP ?",
+      "options": [
+        "TTL",
+        "ToS (Type of Service)",
+        "Checksum",
+        "Fragment Offset"
+      ],
+      "reponse_correcte": "ToS (Type of Service)",
+      "explication": "Le champ ToS (Type of Service) dans l'en-tête du paquet IP est utilisé pour la classification QoS. Il peut être interprété comme IPP (IP Precedence, 3 bits) ou DSCP (Differentiated Services Code Point, 6 bits) pour définir la priorité du trafic."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel champ de priorité QoS est présent dans l'en-tête de trame VLAN 802.1Q ?",
+      "options": [
+        "EXP",
+        "PRI (Priority)",
+        "DSCP",
+        "COS"
+      ],
+      "reponse_correcte": "PRI (Priority)",
+      "explication": "Dans les trames VLAN 802.1Q, le champ PRI (Priority) de 3 bits permet de définir 8 niveaux de priorité (0-7) pour la classification QoS. Le champ EXP est utilisé dans MPLS et DSCP dans IPv4."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Parmi les types de trafic suivants, lequel est le plus sensible au retard (latence) et à la gigue ?",
+      "options": [
+        "FTP",
+        "Email",
+        "Voix (Voice)",
+        "HTTP"
+      ],
+      "reponse_correcte": "Voix (Voice)",
+      "explication": "La voix sur IP (VoIP) est le type de trafic le plus sensible au retard et à la gigue. Un retard supérieur à 150 ms dégrade la qualité de la conversation. La gigue provoque une distorsion temporelle du signal audio. Les services FTP et Email tolèrent des retards élevés."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Un administrateur constate une panne réseau et des performances non optimales. Selon le modèle OSI, à quelle couche doit-il prioritairement investiguer ?",
+      "options": [
+        "Couche 1 - Physique",
+        "Couche 2 - Liaison de données",
+        "Couche 3 - Réseau",
+        "Couche 4 - Transport"
+      ],
+      "reponse_correcte": "Couche 3 - Réseau",
+      "explication": "Les symptômes 'panne réseau' et 'performances non optimales' sont directement associés à la couche 3 (Réseau) selon le modèle de dépannage du PDF. Les causes potentielles incluent les problèmes de connectivité, de voisinage, la base de données topologique et la table de routage."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "application",
+      "question": "Quelle commande doit utiliser un administrateur pour identifier le point de défaillance exact lorsque plusieurs routeurs se trouvent entre la source et la destination ?",
+      "options": [
+        "Ping",
+        "Traceroute",
+        "SSH",
+        "Telnet"
+      ],
+      "reponse_correcte": "Traceroute",
+      "explication": "Traceroute est la commande appropriée pour identifier le point de défaillance exact lorsque plusieurs routeurs se trouvent entre la source et la destination. Elle affiche chaque saut (hop) avec le temps de réponse, permettant de localiser précisément où le trafic est interrompu ou ralenti."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans l'architecture SNMP, quel composant exécute l'instruction correspondante dans la MIB après réception d'une demande Set du NMS ?",
+      "options": [
+        "Le NMS lui-même",
+        "L'agent SNMP",
+        "Le Managed Object",
+        "Le serveur Syslog"
+      ],
+      "reponse_correcte": "L'agent SNMP",
+      "explication": "Dans l'architecture SNMP, l'agent SNMP est le composant qui reçoit les demandes Set du NMS, exécute l'instruction correspondante dans la MIB (Management Information Base), modifie l'état du Managed Object si nécessaire, et renvoie le résultat au NMS. Le NMS initie la requête mais ne modifie pas directement la MIB."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur doit résoudre un problème de connectivité intermittent sur un réseau complexe avec plusieurs VLANs et routeurs. Quelle méthode de dépannage est la plus appropriée ?",
+      "options": [
+        "Méthode descendante",
+        "Méthode ascendante",
+        "Méthode diviser et conquérir",
+        "Méthode aléatoire"
+      ],
+      "reponse_correcte": "Méthode ascendante",
+      "explication": "Pour un problème complexe impliquant plusieurs VLANs et routeurs, la méthode ascendante (bottom-up) est la plus appropriée. Selon l'arbre de décision du PDF, lorsque l'étendue du problème est complexe, la méthode ascendante permet de vérifier systématiquement depuis la couche physique jusqu'à la couche applicative, en remontant progressivement la pile OSI."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle opération SNMP, non supportée par SNMPv1, permet d'obtenir efficacement un grand volume de variables de l'agent en une seule requête ?",
+      "options": [
+        "Get",
+        "GetNext",
+        "GetBulk",
+        "Set"
+      ],
+      "reponse_correcte": "GetBulk",
+      "explication": "L'opération GetBulk est équivalente à plusieurs opérations GetNext combinées et permet d'obtenir efficacement un grand volume de variables en une seule requête. Cette opération n'est pas supportée par SNMPv1 mais a été introduite dans SNMPv2c et SNMPv3 pour optimiser la collecte de données."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans un dépannage couche transport (OSI 4), un administrateur identifie des problèmes d'accès à un serveur web. Quelles sont les deux causes les plus probables selon le modèle du PDF ?",
+      "options": [
+        "Câbles défectueux et défaillance STP",
+        "Configuration des ACL et configurations NAT",
+        "Problèmes d'alimentation et surcharge du processeur",
+        "Erreurs de mappage d'adresses et boucles STP"
+      ],
+      "reponse_correcte": "Configuration des ACL et configurations NAT",
+      "explication": "Selon le modèle de dépannage du PDF, les causes de la couche Transport (OSI 4) sont : la configuration des listes de contrôle d'accès (ACL) qui peuvent bloquer le trafic applicatif, et les configurations NAT qui peuvent corrompre les adresses IP/port dans les en-têtes de transport. Les autres options concernent les couches 1 et 2."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Un administrateur doit superviser un parc de 500 routeurs et commutateurs avec collecte de métriques de performance et notification par SMS en cas d'alerte. Quelle solution intégrée du écosystème Nagios est la plus adaptée ?",
+      "options": [
+        "Cacti uniquement",
+        "Nagios Core avec NagVis, PNP4Nagios et Check_MK",
+        "Syslog uniquement",
+        "SNMPv1 avec GetBulk"
+      ],
+      "reponse_correcte": "Nagios Core avec NagVis, PNP4Nagios et Check_MK",
+      "explication": "L'écosystème Nagios offre une solution intégrée : Nagios Core pour le moteur de supervision, Check_MK pour la collecte de données sur 500 équipements, NagVis pour la visualisation sur cartes, et PNP4Nagios pour les graphiques de performance. Les notifications SMS sont gérées par le Nagios daemon. Cette stack complète répond à tous les besoins exprimés."
+    }
+  ]
+}

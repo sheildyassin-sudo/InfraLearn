@@ -1,10 +1,14 @@
 "use client";
 
-import { useActionState, useRef, useEffect, useState, useTransition } from "react";
+import { useActionState, useRef, useEffect, useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import {
   updateProfile,
-  uploadAvatar,
+  updateAvatarUrl,
+  deleteAvatarAction,
 } from "@/lib/actions/profile";
+import { createClient } from "@/lib/supabase/client";
+import { AVATAR_BUCKET, AVATAR_CONFIG } from "@/lib/storage";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
@@ -13,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { AvatarUpload } from "@/components/ui/avatar";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Save } from "lucide-react";
+import { Save, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 const countries = [
@@ -268,22 +272,49 @@ export function ProfileForm({
   createdAt,
   lastSignIn,
 }: ProfileFormProps) {
+  const router = useRouter();
   const [profileState, profileAction, profilePending] = useActionState(
     updateProfile,
     undefined,
   );
-  const [avatarState, avatarAction, avatarPending] = useActionState(
-    uploadAvatar,
-    undefined,
-  );
   const avatarInputRef = useRef<HTMLInputElement>(null);
-  const [, startAvatarTransition] = useTransition();
+  const [isAvatarUploading, setIsAvatarUploading] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [currentAvatarUrl, setCurrentAvatarUrl] = useState<string | null>(avatarUrl);
 
   const [fullName, setFullName] = useState(initialFullName);
   const [username, setUsername] = useState(initialUsername);
   const [bio, setBio] = useState(initialBio);
   const [country, setCountry] = useState(initialCountry);
   const [gender, setGender] = useState(initialGender);
+
+  const isDirty = useMemo(
+    () =>
+      fullName !== initialFullName ||
+      username !== initialUsername ||
+      bio !== initialBio ||
+      country !== initialCountry ||
+      gender !== initialGender,
+    [
+      fullName, username, bio, country, gender,
+      initialFullName, initialUsername, initialBio, initialCountry, initialGender,
+    ],
+  );
+
+  const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+
+  useEffect(() => {
+    if (profileState?.success) {
+      setShowSaveSuccess(true);
+      const timer = setTimeout(() => setShowSaveSuccess(false), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [profileState?.success]);
+
+  const errorMessage =
+    profileState?.message && !profileState?.success && !profilePending
+      ? profileState.message
+      : null;
 
   const lastSubmittedRef = useRef<{
     full_name: string;
@@ -303,26 +334,89 @@ export function ProfileForm({
     }
   }, [profileState?.success]);
 
-  const currentAvatarUrl = avatarState?.data?.avatarUrl ?? avatarUrl;
-
-  useEffect(() => {
-    if (avatarState?.success && avatarInputRef.current) {
-      avatarInputRef.current.value = "";
-    }
-  }, [avatarState?.success]);
-
   const handleAvatarClick = () => {
-    avatarInputRef.current?.click();
+    if (!isAvatarUploading) {
+      avatarInputRef.current?.click();
+    }
   };
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const fd = new FormData();
-    fd.append("avatar", file);
-    startAvatarTransition(() => {
-      avatarAction(fd);
-    });
+
+    setAvatarError(null);
+
+    if (file.size > AVATAR_CONFIG.maxSizeBytes) {
+      setAvatarError(`File must be smaller than ${AVATAR_CONFIG.maxSizeDisplay}`);
+      return;
+    }
+
+    if (!(AVATAR_CONFIG.allowedTypes as readonly string[]).includes(file.type)) {
+      setAvatarError('Only JPEG, PNG, and WebP images are allowed.');
+      return;
+    }
+
+    setIsAvatarUploading(true);
+
+    try {
+      const path = AVATAR_CONFIG.path(userId);
+      const supabase = createClient();
+
+      const { error: uploadError } = await supabase.storage
+        .from(AVATAR_BUCKET)
+        .upload(path, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+
+      const url = `${publicUrl}?t=${Date.now()}`;
+
+      const result = await updateAvatarUrl(url);
+      if (!result.success) throw new Error(result.message);
+
+      setCurrentAvatarUrl(url);
+      router.refresh();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Upload failed';
+      setAvatarError(message);
+    } finally {
+      setIsAvatarUploading(false);
+      if (avatarInputRef.current) {
+        avatarInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleDeleteAvatar = async () => {
+    setAvatarError(null);
+    setIsAvatarUploading(true);
+
+    try {
+      const path = AVATAR_CONFIG.path(userId);
+      const supabase = createClient();
+
+      const { error: deleteError } = await supabase.storage
+        .from(AVATAR_BUCKET)
+        .remove([path]);
+
+      if (deleteError && !deleteError.message.includes('not found')) {
+        throw deleteError;
+      }
+
+      const result = await deleteAvatarAction();
+      if (!result.success) throw new Error(result.message);
+
+      setCurrentAvatarUrl(null);
+      router.refresh();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Delete failed';
+      setAvatarError(message);
+    } finally {
+      setIsAvatarUploading(false);
+    }
   };
 
   const handleProfileSubmit = (formData: FormData) => {
@@ -351,9 +445,9 @@ export function ProfileForm({
           <CardDescription>Click to upload a new photo</CardDescription>
         </CardHeader>
         <CardContent>
-          {avatarState?.message && !avatarState.success && (
+          {avatarError && (
             <Alert variant="error" className="mb-4">
-              {avatarState.message}
+              {avatarError}
             </Alert>
           )}
           <div className="flex items-center gap-5">
@@ -361,7 +455,7 @@ export function ProfileForm({
               <AvatarUpload
                 src={currentAvatarUrl}
                 name={fullName || email}
-                uploading={avatarPending}
+                uploading={isAvatarUploading}
               />
             </div>
             <div className="space-y-1">
@@ -371,11 +465,28 @@ export function ProfileForm({
               <p className="text-xs text-muted">
                 JPG, PNG, or WebP. Max 2MB.
               </p>
+              {currentAvatarUrl && (
+                <button
+                  type="button"
+                  onClick={handleDeleteAvatar}
+                  disabled={isAvatarUploading}
+                  className="flex items-center gap-1 text-xs text-error hover:text-error/80 transition-colors disabled:opacity-50"
+                >
+                  {isAvatarUploading ? (
+                    <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                  ) : (
+                    <Trash2 className="h-3 w-3" />
+                  )}
+                  {isAvatarUploading ? 'Removing...' : 'Remove'}
+                </button>
+              )}
             </div>
             <input
               ref={avatarInputRef}
               type="file"
-              name="avatar"
               accept="image/jpeg,image/png,image/webp"
               onChange={handleAvatarChange}
               className="hidden"
@@ -392,16 +503,6 @@ export function ProfileForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {profileState?.message && !profileState.success && !profileState.errors && (
-            <Alert variant="error" className="mb-4">
-              {profileState.message}
-            </Alert>
-          )}
-          {profileState?.success && (
-            <Alert variant="success" className="mb-4">
-              {profileState.message}
-            </Alert>
-          )}
         <form action={handleProfileSubmit} className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <Input
@@ -459,14 +560,33 @@ export function ProfileForm({
             />
           </div>
 
-          <div className="flex justify-end">
-            <Button
-              type="submit"
-              loading={profilePending}
-              icon={<Save className="h-4 w-4" />}
-            >
-              Save changes
-            </Button>
+          <div className="flex flex-col gap-3">
+            {errorMessage && (
+              <Alert variant="error">{errorMessage}</Alert>
+            )}
+            {showSaveSuccess && (
+              <Alert variant="success">Profile updated successfully.</Alert>
+            )}
+            <div className="flex items-center justify-end gap-3">
+              {isDirty && !profilePending && (
+                <span className="text-xs text-muted">Unsaved changes</span>
+              )}
+              <Button
+                type="submit"
+                disabled={!isDirty || profilePending}
+                loading={profilePending}
+                icon={!profilePending && showSaveSuccess ? undefined : <Save className="h-4 w-4" />}
+                variant={showSaveSuccess ? 'secondary' : 'primary'}
+              >
+                {profilePending
+                  ? 'Saving...'
+                  : showSaveSuccess
+                    ? 'Saved!'
+                    : isDirty
+                      ? 'Save changes'
+                      : 'No changes'}
+              </Button>
+            </div>
           </div>
         </form>
         </CardContent>

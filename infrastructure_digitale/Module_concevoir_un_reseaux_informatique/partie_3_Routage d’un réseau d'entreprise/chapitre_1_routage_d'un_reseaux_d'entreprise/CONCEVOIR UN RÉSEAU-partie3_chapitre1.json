@@ -1,0 +1,417 @@
+{
+  "metadata": {
+    "source_file_context": "Partie3_Chapitre1_Fonctionnement_Protocoles_Routage.pdf - OFPPT CCNA Formation Partie 3",
+    "chapitre": "Chapitre 1",
+    "titre_chapitre": "Routage d'un Réseau d'Entreprise",
+    "partie": "Partie 3 - Mettre en œuvre le routage d'un réseau d'entreprise",
+    "total_content_blocks": 20,
+    "estimated_read_time_min": 15
+  },
+  "key_concepts_badges": [
+    "Composants WLAN",
+    "Autonomous AP",
+    "Lightweight AP",
+    "WLAN Controller",
+    "Fonctionnement LAN",
+    "Découverte de chemin",
+    "Encapsulation TCP/IP",
+    "Transmission trames"
+  ],
+  "learning_objectives": [
+    "Identifier les composants d'un réseau sans fil (WLAN) : solutions autonomes vs légères",
+    "Comprendre l'architecture des points d'accès et des contrôleurs WLAN",
+    "Maîtriser les 6 phases du fonctionnement d'un réseau LAN : découverte, ARP, encapsulation TCP, IP, Ethernet, transmission",
+    "Analyser le processus de transfert de données local et distant à travers un réseau"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_composants_wlan_intro",
+      "type": "paragraph",
+      "section_context": "1.1 - Composants de WLAN",
+      "data": {
+        "text_content": "Un réseau sans fil (WLAN - Wireless Local Area Network) se compose de plusieurs éléments essentiels. Les architectures se déclinent en deux grandes catégories : les solutions autonomes (Autonomous Solutions) où chaque point d'accès gère ses propres fonctions, et les solutions légères (Lightweight Solutions) où les points d'accès sont centralisés par un contrôleur WLAN."
+      }
+    },
+    {
+      "id": "block_composants_wlan_table",
+      "type": "table",
+      "section_context": "1.1 - Composants de WLAN",
+      "data": {
+        "title": "Composants des solutions WLAN Autonomes vs Légères",
+        "headers": [
+          "Fonction",
+          "Autonomous Solutions",
+          "Lightweight Solutions"
+        ],
+        "rows": [
+          [
+            "Point d'accès",
+            "Autonomous access points (AP autonomes)",
+            "Lightweight access points (AP légères)"
+          ],
+          [
+            "Contrôle",
+            "Wireless Domain Services (WDS)",
+            "WLAN Controller"
+          ],
+          [
+            "Gestion",
+            "WLAN Solution Engine (WLSE)",
+            "WLAN Control System (WCS)"
+          ],
+          [
+            "Infrastructure",
+            "PoE switches, routers",
+            "PoE switches, routers"
+          ],
+          [
+            "Services réseau",
+            "DHCP, DNS, AAA",
+            "DHCP, DNS, AAA"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_composants_wlan_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.1 - Composants de WLAN",
+      "data": {
+        "image_description": "Tableau comparatif montrant les composants WLAN. Colonne de gauche (Autonomous Solutions) : Autonomous access points, Wireless Domain Services (WDS), WLAN Solution Engine (WLSE), PoE switches/routers, DHCP/DNS/AAA. Colonne centrale : Wireless Clients, Access Points, Control, WLAN Management, Network Infrastructure, Network Services. Colonne de droite (Lightweight Solutions) : Lightweight access points, WLAN Controller, WLAN Control System (WCS), PoE switches/routers, DHCP/DNS/AAA. Chaque composant est illustré par une icône.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Autonomous\n        A1[Autonomous AP]\n        A2[WDS]\n        A3[WLSE]\n        A4[PoE Switches/Routers]\n        A5[DHCP/DNS/AAA]\n    end\n    subgraph Central\n        C1[Wireless Clients]\n        C2[Access Points]\n        C3[Control]\n        C4[WLAN Management]\n        C5[Network Infrastructure]\n        C6[Network Services]\n    end\n    subgraph Lightweight\n        L1[Lightweight AP]\n        L2[WLAN Controller]\n        L3[WCS]\n        L4[PoE Switches/Routers]\n        L5[DHCP/DNS/AAA]\n    end"
+      }
+    },
+    {
+      "id": "block_wlan_architecture",
+      "type": "topology_placeholder",
+      "section_context": "1.1 - Composants de WLAN",
+      "data": {
+        "image_description": "Deux schémas d'architecture WLAN. En haut : Wireless Access Point Network - un point d'accès central connecte trois wireless clients (ondes radios) et trois stations filaires (câbles). En bas : Wireless Bridge Network - deux wireless bridges sont interconnectés par des ondes radios, chacun connecté à trois stations filaires. Cela montre les deux modes de déploiement WLAN.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Access_Point_Network\n        AP1[Access Point] -->|Wi-Fi| WC1[Wireless Client]\n        AP1 -->|Wi-Fi| WC2[Wireless Client]\n        AP1 -->|Wi-Fi| WC3[Wireless Client]\n        AP1 -->|Câble| PC1[PC filaire]\n        AP1 -->|Câble| PC2[PC filaire]\n        AP1 -->|Câble| PC3[PC filaire]\n    end\n    subgraph Bridge_Network\n        WB1[Wireless Bridge] <-->|Ondes radio| WB2[Wireless Bridge]\n        WB1 -->|Câble| BPC1[PC]\n        WB1 -->|Câble| BPC2[PC]\n        WB1 -->|Câble| BPC3[PC]\n        WB2 -->|Câble| BPC4[PC]\n        WB2 -->|Câble| BPC5[PC]\n        WB2 -->|Câble| BPC6[PC]\n    end"
+      }
+    },
+    {
+      "id": "block_fonctionnement_lan_intro",
+      "type": "paragraph",
+      "section_context": "1.2 - Fonctionnement d'un réseau LAN",
+      "data": {
+        "text_content": "Le transfert de données dans un réseau LAN peut être local ou distant, mais le processus général de transfert est le même. Il se décompose en six phases distinctes : découverte de chemin, résolution ARP, encapsulation TCP, encapsulation IP, encapsulation Ethernet, et transmission des trames."
+      }
+    },
+    {
+      "id": "block_scenario",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Fonctionnement d'un réseau LAN",
+      "data": {
+        "image_description": "Schéma de scénario réseau. À gauche : Host A (10.1.1.1/24) et Host B (10.1.1.2/24) sur le même LAN connectés au routeur RTA. Au centre : Internet (nuage). À droite : Server A (172.16.10.1/24) et Server B (172.16.10.2/24) sur un autre LAN connectés au routeur RTB. Les routeurs RTA et RTB sont interconnectés via Internet. Cela illustre la communication entre deux réseaux distants.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph LAN_A\n        HA[Host A<br/>10.1.1.1/24]\n        HB[Host B<br/>10.1.1.2/24]\n    end\n    RTA[RTA] -->|G0/0/0| LAN_A\n    RTA -->|Internet| RTB[RTB]\n    RTB -->|LAN_B| LAN_B\n    subgraph LAN_B\n        SA[Server A<br/>172.16.10.1/24]\n        SB[Server B<br/>172.16.10.2/24]\n    end\n    style RTA fill:#3498db,color:#fff\n    style RTB fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_phase1_decouverte",
+      "type": "paragraph",
+      "section_context": "1.2.1 - Phase 1 : Découverte de chemin",
+      "data": {
+        "text_content": "La phase 1 consiste à déterminer le chemin que les données doivent emprunter. L'hôte source consulte sa table de routage pour déterminer si la destination est sur le même réseau local ou sur un réseau distant. Si la destination est distante, l'hôte utilise sa passerelle par défaut (default gateway) pour acheminer le trafic."
+      }
+    },
+    {
+      "id": "block_phase1_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2.1 - Phase 1 : Découverte de chemin",
+      "data": {
+        "image_description": "Schéma montrant la phase de découverte de chemin. Host A (10.1.1.1/24) consulte sa table de routage affichée : Network/Mask 0.0.0.0/0 avec Gateway 10.1.1.254 et Interface 10.1.1.1, et Network/Mask 10.1.1.0/24 avec Gateway '-' et Interface 10.1.1.1. La route par défaut (0.0.0.0/0) pointe vers la passerelle 10.1.1.254 (interface G0/0/0 du routeur RTA). Host A détermine que Server A (172.16.10.1/24) est sur un réseau distant et doit passer par la passerelle par défaut.",
+        "suggested_mermaid_fallback": "graph TD\n    HA[Host A<br/>10.1.1.1/24] -->|Consulte| RT[Table de routage]\n    RT -->|0.0.0.0/0 → 10.1.1.254| GW[Gateway<br/>10.1.1.254]\n    RT -->|10.1.1.0/24 → Local| HA\n    GW -->|G0/0/0| RTA[RTA]\n    RTA -->|Internet| RTB[RTB]\n    RTB -->|172.16.10.0/24| SA[Server A<br/>172.16.10.1/24]\n    style RT fill:#f39c12,color:#fff"
+      }
+    },
+    {
+      "id": "block_phase2_arp",
+      "type": "paragraph",
+      "section_context": "1.2.2 - Phase 2 : ARP",
+      "data": {
+        "text_content": "La phase 2 utilise le protocole ARP pour résoudre l'adresse IP de la passerelle par défaut en adresse MAC. Host A consulte son cache ARP. Si l'adresse MAC de la passerelle (10.1.1.254) n'est pas dans le cache, il envoie une requête ARP broadcast. Le routeur RTA répond avec son adresse MAC (00-01-02-03-04-08). Host A peut alors construire la trame Ethernet."
+      }
+    },
+    {
+      "id": "block_phase2_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2.2 - Phase 2 : ARP",
+      "data": {
+        "image_description": "Schéma montrant la phase ARP. Host A (10.1.1.1/24, MAC 00-01-02-03-04-05) consulte son cache ARP affiché : 10.1.1.254 → 00-01-02-03-04-08 (Dynamic), 10.1.1.2 → 00-01-02-03-04-06 (Dynamic). Host B (10.1.1.2/24, MAC 00-01-02-03-04-06) est sur le même LAN. Le routeur RTA (10.1.1.254/24, MAC 00-01-02-03-04-08) est connecté via G0/0/0. Le cache ARP contient les correspondances IP-MAC nécessaires pour la communication.",
+        "suggested_mermaid_fallback": "graph TD\n    HA[Host A<br/>10.1.1.1<br/>00-01-02-03-04-05] -->|Cache ARP| CACHE[10.1.1.254 → 00-01-02-03-04-08]\n    HA -->|Cache ARP| CACHE2[10.1.1.2 → 00-01-02-03-04-06]\n    HB[Host B<br/>10.1.1.2<br/>00-01-02-03-04-06] -->|LAN| HA\n    RTA[RTA<br/>10.1.1.254<br/>00-01-02-03-04-08] -->|G0/0/0| HA\n    style CACHE fill:#2ecc71,color:#fff"
+      }
+    },
+    {
+      "id": "block_phase3_tcp",
+      "type": "paragraph",
+      "section_context": "1.2.3 - Phase 3 : Encapsulation TCP",
+      "data": {
+        "text_content": "La phase 3 consiste à encapsuler les données applicatives dans un segment TCP. L'en-tête TCP contient : Source Port, Destination Port, Sequence Number, Acknowledgement Number, Header Length, Flags (NS, CWR, ECE, URG, ACK, PSH, RST, SYN, FIN), Window, Checksum, Urgent Pointer, Options et Padding. Ce segment est transmis à la couche réseau."
+      }
+    },
+    {
+      "id": "block_phase3_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2.3 - Phase 3 : Encapsulation TCP",
+      "data": {
+        "image_description": "Schéma montrant l'encapsulation TCP. Host A encapsule les données dans un segment TCP. L'en-tête TCP est détaillé avec les champs : Source Port, Destination Port, Sequence Number, Acknowledgement Number, Header Length, Resv, Flags (NS CWR ECE URG ACK PSH RST SYN FIN), Window, Checksum, Urgent Pointer, Options, Padding. À droite, le modèle OSI montre que le segment TCP appartient à la couche Transport (en rouge).",
+        "suggested_mermaid_fallback": "graph TD\n    HA[Host A] -->|Encapsulation| TCP[TCP Header]\n    TCP --> DATA[Data]\n    subgraph TCP_Header\n        SP[Source Port]\n        DP[Destination Port]\n        SN[Sequence Number]\n        AN[Ack Number]\n        HL[Header Length]\n        FL[Flags]\n        WIN[Window]\n        CS[Checksum]\n        UP[Urgent Pointer]\n    end\n    style TCP fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_phase4_ip",
+      "type": "paragraph",
+      "section_context": "1.2.4 - Phase 4 : Encapsulation IP",
+      "data": {
+        "text_content": "La phase 4 encapsule le segment TCP dans un paquet IP (datagramme). L'en-tête IPv4 contient : Version, Header Length, DS Field, Total Length, Identification, Flags, Fragment Offset, Time to Live, Protocol, Header Checksum, Source IP Address, Destination IP Address, et IP Options. Le paquet IP est transmis à la couche liaison de données."
+      }
+    },
+    {
+      "id": "block_phase4_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2.4 - Phase 4 : Encapsulation IP",
+      "data": {
+        "image_description": "Schéma montrant l'encapsulation IP. Le paquet IP contient : IP Header + TCP Header + Data. L'en-tête IP est détaillé avec : Version, Header Length, DS Field, Total Length, Identification, Flags, Fragment Offset, Time to Live, Protocol, Header Checksum, Source IP Address, Destination IP Address, IP Options. À droite, le modèle OSI montre que le paquet IP appartient à la couche Network (en rouge).",
+        "suggested_mermaid_fallback": "graph TD\n    HA[Host A] -->|Encapsulation| IP[IP Header]\n    IP --> TCP[TCP Header]\n    TCP --> DATA[Data]\n    subgraph IP_Header\n        VER[Version]\n        HL[Header Length]\n        DS[DS Field]\n        TL[Total Length]\n        ID[Identification]\n        FL[Flags]\n        FO[Fragment Offset]\n        TTL[Time to Live]\n        PROT[Protocol]\n        HC[Header Checksum]\n        SIP[Source IP]\n        DIP[Dest IP]\n    end\n    style IP fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_phase5_ethernet",
+      "type": "paragraph",
+      "section_context": "1.2.5 - Phase 5 : Encapsulation Ethernet",
+      "data": {
+        "text_content": "La phase 5 encapsule le paquet IP dans une trame Ethernet. La trame contient : Ethernet Header (D.MAC, S.MAC, Type) + IP Header + TCP Header + Data + FCS (Frame Check Sequence). Deux formats sont possibles : Ethernet II (champ Type) ou IEEE 802.3 (champ Length + LLC + SNAP). La trame est transmise à la couche physique."
+      }
+    },
+    {
+      "id": "block_phase5_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2.5 - Phase 5 : Encapsulation Ethernet",
+      "data": {
+        "image_description": "Schéma montrant l'encapsulation Ethernet. La trame complète contient : Ethernet Header + IP Header + TCP Header + Data + FCS. L'en-tête Ethernet est détaillé avec deux formats : Ethernet II (D.MAC, S.MAC, Type) et IEEE 802.3 (D.MAC, S.MAC, Length, LLC, SNAP). À droite, le modèle OSI montre que la trame appartient à la couche Data Link (en rouge).",
+        "suggested_mermaid_fallback": "graph TD\n    HA[Host A] -->|Encapsulation| ETH[Ethernet Header]\n    ETH --> IP[IP Header]\n    IP --> TCP[TCP Header]\n    TCP --> DATA[Data]\n    DATA --> FCS[FCS]\n    subgraph Ethernet_II\n        DMAC[D.MAC]\n        SMAC[S.MAC]\n        TYPE[Type]\n    end\n    subgraph IEEE_8023\n        DMAC2[D.MAC]\n        SMAC2[S.MAC]\n        LEN[Length]\n        LLC[LLC]\n        SNAP[SNAP]\n    end\n    style ETH fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_phase6_transmission",
+      "type": "paragraph",
+      "section_context": "1.2.6 - Phase 6 : Transmission des trames",
+      "data": {
+        "text_content": "La phase 6 consiste en la transmission physique des bits sur le support. La trame Ethernet est convertie en signaux électriques, optiques ou radio. Le préambule (56 bits) et le SFD (Start Frame Delimiter, 8 bits) sont ajoutés pour la synchronisation. Les bits sont transmis séquentiellement sur le médium physique."
+      }
+    },
+    {
+      "id": "block_phase6_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2.6 - Phase 6 : Transmission des trames",
+      "data": {
+        "image_description": "Schéma montrant la transmission physique. Host A envoie une trame qui est convertie en signaux. La structure de la trame physique est montrée : Preamble (56 bits, valeur 01010101...), SFD (8 bits, valeur 11010101), D.MAC (48 bits). Cela illustre la conversion de la trame logique en signaux physiques sur le médium.",
+        "suggested_mermaid_fallback": "graph TD\n    HA[Host A] -->|Conversion| SIG[Signaux physiques]\n    SIG --> PREAM[Preamble<br/>56 bits<br/>01010101...]\n    PREAM --> SFD[SFD<br/>8 bits<br/>11010101]\n    SFD --> DMAC[D.MAC<br/>48 bits]\n    style HA fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_encapsulation_recap",
+      "type": "table",
+      "section_context": "1.2 - Fonctionnement d'un réseau LAN",
+      "data": {
+        "title": "Récapitulatif des 6 phases du transfert de données",
+        "headers": [
+          "Phase",
+          "Nom",
+          "Couche OSI",
+          "Action principale"
+        ],
+        "rows": [
+          [
+            "1",
+            "Découverte de chemin",
+            "Réseau (3)",
+            "Consultation de la table de routage et détermination de la passerelle"
+          ],
+          [
+            "2",
+            "ARP",
+            "Liaison (2)",
+            "Résolution de l'adresse IP de la passerelle en adresse MAC"
+          ],
+          [
+            "3",
+            "Encapsulation TCP",
+            "Transport (4)",
+            "Ajout de l'en-tête TCP (ports, séquence, ACK)"
+          ],
+          [
+            "4",
+            "Encapsulation IP",
+            "Réseau (3)",
+            "Ajout de l'en-tête IP (adresses source/destination, TTL)"
+          ],
+          [
+            "5",
+            "Encapsulation Ethernet",
+            "Liaison (2)",
+            "Ajout de l'en-tête Ethernet (MAC source/destination, Type)"
+          ],
+          [
+            "6",
+            "Transmission des trames",
+            "Physique (1)",
+            "Conversion en signaux physiques avec préambule et SFD"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_encapsulation_global",
+      "type": "interactive_canvas",
+      "section_context": "1.2 - Fonctionnement d'un réseau LAN",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Processus complet d'encapsulation des données",
+        "code_content": "graph TD\n    A[Données applicatives] --> B[Segment TCP<br/>+ Header TCP]\n    B --> C[Paquet IP<br/>+ Header IP]\n    C --> D[Trame Ethernet<br/>+ Header Ethernet + FCS]\n    D --> E[Bits physiques<br/>+ Preamble + SFD]\n    style A fill:#3498db,color:#fff\n    style B fill:#e74c3c,color:#fff\n    style C fill:#f39c12,color:#fff\n    style D fill:#2ecc71,color:#fff\n    style E fill:#95a5a6,color:#fff"
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle est la différence fondamentale entre une solution WLAN autonome et une solution légère ?",
+      "options": [
+        "Les solutions autonomes utilisent des ondes radio, les légères utilisent des câbles",
+        "Les solutions autonomes gèrent les fonctions localement sur chaque AP, les légères centralisent la gestion via un contrôleur WLAN",
+        "Les solutions légères sont plus anciennes que les autonomes",
+        "Les solutions autonomes ne supportent pas le Wi-Fi"
+      ],
+      "reponse_correcte": "Les solutions autonomes gèrent les fonctions localement sur chaque AP, les légères centralisent la gestion via un contrôleur WLAN",
+      "explication": "Dans une solution autonome, chaque point d'accès gère ses propres fonctions (WDS, WLSE). Dans une solution légère, les points d'accès sont simplifiés et dépendent d'un contrôleur WLAN central pour la gestion, le contrôle et la configuration."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel composant remplace le Wireless Domain Services (WDS) dans une solution WLAN légère ?",
+      "options": [
+        "WLSE",
+        "WLAN Controller",
+        "PoE Switch",
+        "DHCP Server"
+      ],
+      "reponse_correcte": "WLAN Controller",
+      "explication": "Dans une solution légère, le WLAN Controller remplace les fonctions de contrôle précédemment assurées par WDS (Wireless Domain Services) dans les solutions autonomes. Le contrôleur centralise la gestion de tous les points d'accès légers."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans la phase 1 de découverte de chemin, comment Host A détermine-t-il que Server A (172.16.10.1) est sur un réseau distant ?",
+      "options": [
+        "Il envoie un ping vers Server A",
+        "Il compare l'adresse IP de destination avec son masque de sous-réseau et consulte sa table de routage",
+        "Il demande au routeur RTA",
+        "Il utilise le protocole ARP"
+      ],
+      "reponse_correcte": "Il compare l'adresse IP de destination avec son masque de sous-réseau et consulte sa table de routage",
+      "explication": "Host A (10.1.1.1/24) compare l'adresse de destination (172.16.10.1) avec son propre réseau (10.1.1.0/24). Comme les adresses réseau diffèrent, Host A consulte sa table de routage et utilise la route par défaut (0.0.0.0/0) pointant vers la passerelle 10.1.1.254."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel est le rôle du préambule (Preamble) et du SFD (Start Frame Delimiter) dans la phase 6 de transmission ?",
+      "options": [
+        "Ils contiennent les adresses MAC source et destination",
+        "Ils servent à la synchronisation entre l'émetteur et le récepteur",
+        "Ils contiennent les données applicatives",
+        "Ils vérifient l'intégrité de la trame"
+      ],
+      "reponse_correcte": "Ils servent à la synchronisation entre l'émetteur et le récepteur",
+      "explication": "Le préambule (56 bits de 01010101...) et le SFD (8 bits, valeur 11010101) sont ajoutés au début de la trame physique pour permettre la synchronisation de l'horloge entre l'émetteur et le récepteur avant la transmission des données effectives."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans l'encapsulation complète, quel est l'ordre correct des en-têtes ajoutés aux données ?",
+      "options": [
+        "Ethernet → IP → TCP → Data",
+        "TCP → IP → Ethernet → Data",
+        "Data → TCP → IP → Ethernet",
+        "IP → TCP → Ethernet → Data"
+      ],
+      "reponse_correcte": "Data → TCP → IP → Ethernet",
+      "explication": "L'ordre d'encapsulation est : données applicatives → en-tête TCP (couche 4) → en-tête IP (couche 3) → en-tête Ethernet (couche 2). La trame finale est : Ethernet Header + IP Header + TCP Header + Data + FCS."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Host A (10.1.1.1/24) veut communiquer avec Host B (10.1.1.2/24) sur le même LAN. Quelle est la différence dans le processus par rapport à une communication avec Server A (172.16.10.1/24) ?",
+      "options": [
+        "Aucune différence, le processus est identique",
+        "Pour Host B, Host A n'utilise pas la passerelle par défaut et résout directement l'adresse MAC de Host B via ARP",
+        "Pour Host B, Host A saute les phases d'encapsulation TCP et IP",
+        "Pour Host B, Host A utilise le broadcast directement sans ARP"
+      ],
+      "reponse_correcte": "Pour Host B, Host A n'utilise pas la passerelle par défaut et résout directement l'adresse MAC de Host B via ARP",
+      "explication": "Lorsque la destination est sur le même réseau local (Host B : 10.1.1.2/24), Host A consulte sa table de routage, voit que 10.1.1.0/24 est directement connecté, et envoie une requête ARP directement pour l'adresse IP de Host B (pas pour la passerelle). La trame Ethernet aura comme destination MAC l'adresse MAC de Host B, pas celle du routeur."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Un technicien observe que Host A ne peut pas communiquer avec Server A. La table de routage de Host A montre : 0.0.0.0/0 → 10.1.1.254 et 10.1.1.0/24 → direct. Le cache ARP de Host A ne contient pas l'entrée 10.1.1.254. Quelle est la première étape à vérifier ?",
+      "options": [
+        "Vérifier si le câble réseau est branché",
+        "Vérifier si Host A peut résoudre l'adresse MAC de la passerelle 10.1.1.254 via ARP",
+        "Vérifier la configuration DNS",
+        "Vérifier le pare-feu sur Server A"
+      ],
+      "reponse_correcte": "Vérifier si Host A peut résoudre l'adresse MAC de la passerelle 10.1.1.254 via ARP",
+      "explication": "Puisque Server A est sur un réseau distant (172.16.10.0/24), Host A doit utiliser la passerelle par défaut (10.1.1.254). Sans l'adresse MAC de la passerelle dans le cache ARP, Host A ne peut pas construire la trame Ethernet. La première étape est donc de vérifier la résolution ARP de la passerelle."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans l'en-tête IP, quel champ est décrémenté à chaque saut (routeur traversé) et sert à éviter les boucles de routage infinies ?",
+      "options": [
+        "Header Checksum",
+        "Time to Live (TTL)",
+        "Fragment Offset",
+        "Protocol"
+      ],
+      "reponse_correcte": "Time to Live (TTL)",
+      "explication": "Le champ Time to Live (TTL) de l'en-tête IP est décrémenté de 1 à chaque routeur traversé. Lorsque le TTL atteint 0, le paquet est supprimé et un message ICMP 'Time Exceeded' est envoyé à l'émetteur. Cela empêche les paquets de circuler indéfiniment en cas de boucle de routage."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la taille du champ D.MAC (Destination MAC) dans une trame Ethernet ?",
+      "options": [
+        "32 bits (4 octets)",
+        "48 bits (6 octets)",
+        "64 bits (8 octets)",
+        "128 bits (16 octets)"
+      ],
+      "reponse_correcte": "48 bits (6 octets)",
+      "explication": "Le champ D.MAC (Destination MAC Address) dans une trame Ethernet fait 48 bits (6 octets). C'est la taille standard d'une adresse MAC Ethernet, comme indiqué dans le schéma de la phase 6 : D.MAC(48bits)."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un ingénieur réseau analyse une trame capturée. Il observe la séquence : Preamble (56 bits) → SFD (8 bits) → D.MAC (48 bits) → S.MAC (48 bits) → Type (16 bits). Quelle est la prochaine information attendue dans cette trame Ethernet II ?",
+      "options": [
+        "Le champ Length (16 bits)",
+        "Le paquet IP encapsulé",
+        "Le champ FCS (32 bits)",
+        "Le champ LLC (24 bits)"
+      ],
+      "reponse_correcte": "Le paquet IP encapsulé",
+      "explication": "Dans une trame Ethernet II, après l'en-tête Ethernet (D.MAC, S.MAC, Type), vient le payload qui contient le paquet de la couche supérieure. Dans ce cas, le paquet IP encapsulé (couche 3) suit immédiatement le champ Type. Le champ Length, LLC et SNAP sont spécifiques au format IEEE 802.3, pas Ethernet II."
+    }
+  ]
+}

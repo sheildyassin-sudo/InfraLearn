@@ -1,0 +1,513 @@
+{
+  "metadata": {
+    "source_file_context": "Chapitre_4_Securiser_les_Commutateurs.pdf - OFPPT CCNA Formation Partie 2",
+    "chapitre": "Chapitre 4",
+    "titre_chapitre": "Sécuriser les Commutateurs",
+    "partie": "Partie 2 - Notions de base sur la commutation",
+    "total_content_blocks": 25,
+    "estimated_read_time_min": 16
+  },
+  "key_concepts_badges": [
+    "Telnet",
+    "SSH",
+    "Port Security",
+    "MAC Address Flooding",
+    "Authentification clé partagée",
+    "WEP",
+    "WPA/WPA2",
+    "WPA-PSK",
+    "WPA-Enterprise",
+    "PPSK",
+    "RADIUS",
+    "802.1X"
+  ],
+  "learning_objectives": [
+    "Comprendre l'architecture Telnet et ses limites de sécurité",
+    "Maîtriser le protocole SSH et son mécanisme d'authentification sécurisée",
+    "Configurer et comprendre la sécurité des ports (Port Security) sur les commutateurs",
+    "Distinguer les protocoles de sécurité sans fil : WEP, WPA, WPA2, PSK, Enterprise",
+    "Comprendre l'authentification 802.1X et le rôle du serveur RADIUS"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_telnet_intro",
+      "type": "paragraph",
+      "section_context": "4.1 - Protocoles Telnet et SSH",
+      "data": {
+        "text_content": "Telnet représente un programme d'émulation de terminal bidirectionnel basé sur du texte pour une utilisation sur des réseaux locaux et distants. Il permet à un utilisateur de se connecter à distance à un équipement réseau (commutateur, routeur) et d'interagir avec son interface en ligne de commande."
+      }
+    },
+    {
+      "id": "block_telnet_architecture",
+      "type": "topology_placeholder",
+      "section_context": "4.1 - Protocoles Telnet et SSH",
+      "data": {
+        "image_description": "Schéma montrant l'architecture Telnet. Un Telnet Client (ordinateur) est connecté via Internet à un Telnet Server (routeur). Le client est dans un environnement de configuration local, et le serveur est dans un environnement de configuration distant. Les flèches montrent la connexion bidirectionnelle à travers Internet.",
+        "suggested_mermaid_fallback": "graph LR\n    CLIENT[Telnet Client<br/>Local Config] -->|Internet| SERVER[Telnet Server<br/>Remote Config]\n    SERVER -->|Internet| CLIENT\n    style CLIENT fill:#3498db,color:#fff\n    style SERVER fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_telnet_architecture_detail",
+      "type": "topology_placeholder",
+      "section_context": "4.1 - Protocoles Telnet et SSH",
+      "data": {
+        "image_description": "Schéma détaillé de l'architecture Telnet. Côté serveur : Telnet Server connecté à Pseudo Terminal driver et TCP/IP, qui sont connectés au Kernel, qui est connecté au Login Shell. Côté client : Telnet Client connecté à TCP/IP et Terminal driver, qui sont connectés au Kernel, qui est connecté à User at Terminal. Une TCP Connection relie les deux TCP/IP. Les flèches montrent les flux bidirectionnels entre chaque couche.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Server\n        TS[Telnet Server] <--> PTD[Pseudo Terminal driver]\n        TS <--> TCPS[TCP/IP]\n        PTD <--> KS[Kernel]\n        KS <--> LS[Login Shell]\n    end\n    subgraph Client\n        TC[Telnet Client] <--> TCPC[TCP/IP]\n        TC <--> TD[Terminal driver]\n        TD <--> KC[Kernel]\n        KC <--> UT[User at Terminal]\n    end\n    TCPS <-->|TCP Connection| TCPC"
+      }
+    },
+    {
+      "id": "block_telnet_limites",
+      "type": "alert_tip",
+      "section_context": "4.1 - Protocoles Telnet et SSH",
+      "data": {
+        "icon": "warning",
+        "title": "Limites de sécurité de Telnet",
+        "text_content": "Telnet transmet toutes les données, y compris les identifiants et mots de passe, en clair (non chiffrées) sur le réseau. Cela le rend vulnérable aux attaques d'écoute (sniffing) et d'interception. Pour cette raison, Telnet est déconseillé dans les environnements de production et doit être remplacé par SSH."
+      }
+    },
+    {
+      "id": "block_ssh_intro",
+      "type": "paragraph",
+      "section_context": "4.1 - Protocoles Telnet et SSH",
+      "data": {
+        "text_content": "SSH (Secure Shell) est un protocole de connexion sécurisée qui chiffre toutes les communications entre le client et le serveur. Il utilise une authentification par clé publique/privée et établit une session chiffrée pour protéger les données sensibles."
+      }
+    },
+    {
+      "id": "block_ssh_process",
+      "type": "topology_placeholder",
+      "section_context": "4.1 - Protocoles Telnet et SSH",
+      "data": {
+        "image_description": "Schéma montrant le processus d'authentification SSH. SSH Client (ordinateur portable) avec une clé secrète à gauche. Secure SSH Host Server (serveur avec cadenas) avec une clé publique à droite. Le processus en 6 étapes : 1. Client Initiates SSH Connection. 2. Server responds 'Hello There' and generates random message. 3. Client encrypts message with secret key and sends '$&#81 z3u%[>'. 4. Server decrypts using client's public key. 5. If random messages match, server sends 'Authentication Passed'. 6. Both agree on Session Key and exchange encrypted data using symmetrical algorithm.",
+        "suggested_mermaid_fallback": "sequenceDiagram\n    participant C as SSH Client\n    participant S as SSH Host Server\n    C->>S: 1. Initiates SSH Connection\n    S->>C: 2. Hello There + Random message\n    C->>S: 3. Encrypted message with secret key\n    Note over S: Decrypt with client's public key\n    S->>C: 4. Authentication Passed\n    C<->S: 5. Agree on Session Key\n    C<->S: 6. Encrypted Data (symmetrical)"
+      }
+    },
+    {
+      "id": "block_ssh_vs_telnet",
+      "type": "table",
+      "section_context": "4.1 - Protocoles Telnet et SSH",
+      "data": {
+        "title": "Comparaison Telnet vs SSH",
+        "headers": [
+          "Critère",
+          "Telnet",
+          "SSH"
+        ],
+        "rows": [
+          [
+            "Port",
+            "23",
+            "22"
+          ],
+          [
+            "Chiffrement",
+            "Aucun (texte clair)",
+            "Chiffrement symétrique + asymétrique"
+          ],
+          [
+            "Authentification",
+            "Mot de passe en clair",
+            "Clé publique/privée, mot de passe"
+          ],
+          [
+            "Sécurité",
+            "Faible",
+            "Élevée"
+          ],
+          [
+            "Usage recommandé",
+            "Tests locaux uniquement",
+            "Production, administration distante"
+          ],
+          [
+            "Couche OSI",
+            "Application",
+            "Application"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_port_security_intro",
+      "type": "paragraph",
+      "section_context": "4.2 - Sécurisation des ports d'un commutateur",
+      "data": {
+        "text_content": "La sécurité des ports (Port Security) est une fonctionnalité des commutateurs qui permet de restreindre l'accès à un port en fonction des adresses MAC des périphériques connectés. Elle protège contre les attaques par inondation d'adresses MAC (MAC Address Flooding) et empêche les périphériques non autorisés de se connecter au réseau."
+      }
+    },
+    {
+      "id": "block_port_security_fonctionnement",
+      "type": "topology_placeholder",
+      "section_context": "4.2 - Sécurisation des ports d'un commutateur",
+      "data": {
+        "image_description": "Schéma montrant le fonctionnement de la sécurité des ports. Un switch avec 4 PCs connectés (PC1 MAC: ABCD.EF00.0001 sur port 1, PC2 MAC: ABCD.EF00.0002 sur port 2, PC3 MAC: ABCD.EF00.0003 sur port 5, PC4 MAC: ABCD.EF00.0004 sur port 8). Une table MAC affiche la correspondance : ABCD.EF00.0001 → Port 1, ABCD.EF00.0002 → Port 2, ABCD.EF00.0003 → Port 5, ABCD.EF00.0004 → Port 8. PC1 envoie une trame avec Source = ABCD.EF00.0001 et Destination = ABCD.EF00.0004. Le switch consulte sa table MAC et trouve que la destination est sur le port 8 (Destination Port Found).",
+        "suggested_mermaid_fallback": "graph TD\n    PC1[PC1<br/>ABCD.EF00.0001] -->|Port 1| SW[SWITCH]\n    PC2[PC2<br/>ABCD.EF00.0002] -->|Port 2| SW\n    PC3[PC3<br/>ABCD.EF00.0003] -->|Port 5| SW\n    PC4[PC4<br/>ABCD.EF00.0004] -->|Port 8| SW\n    subgraph MAC_Table\n        M1[ABCD.EF00.0001 → Port 1]\n        M2[ABCD.EF00.0002 → Port 2]\n        M3[ABCD.EF00.0003 → Port 5]\n        M4[ABCD.EF00.0004 → Port 8]\n    end\n    style SW fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_port_security_fonctions",
+      "type": "table",
+      "section_context": "4.2 - Sécurisation des ports d'un commutateur",
+      "data": {
+        "title": "Fonctions de la sécurité des ports (Port Security)",
+        "headers": [
+          "Fonction",
+          "Description"
+        ],
+        "rows": [
+          [
+            "Limiter le nombre d'adresses MAC",
+            "Restreint le nombre de MAC autorisées derrière un port"
+          ],
+          [
+            "Protection contre MAC Address Flooding",
+            "Empêche un attaquant d'inonder la table MAC avec de fausses entrées"
+          ],
+          [
+            "Restreindre l'accès à certaines MAC",
+            "Autorise uniquement des adresses MAC spécifiques sur un port"
+          ],
+          [
+            "Action en cas de violation",
+            "Désactiver le port (shutdown) ou envoyer des alertes (logs/SNMP traps)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_port_security_violation",
+      "type": "topology_placeholder",
+      "section_context": "4.2 - Sécurisation des ports d'un commutateur",
+      "data": {
+        "image_description": "Schéma montrant une violation de sécurité de port. PC1 (MAC: aaaa.aaaa.aaaa) est connecté au port Fa0/3 du switch Sw1 et est autorisé (coche verte). PC2 (MAC: bbbb.bbbb.bbbb) tente de se connecter au même port Fa0/3 et est rejeté (croix rouge). Cela illustre la limitation du nombre d'adresses MAC autorisées sur un port.",
+        "suggested_mermaid_fallback": "graph TD\n    PC1[PC1<br/>MAC: aaaa.aaaa.aaaa] -->|✓ Autorisé| SW[Sw1<br/>Fa0/3]\n    PC2[PC2<br/>MAC: bbbb.bbbb.bbbb] -->|✗ Rejeté| SW\n    style SW fill:#3498db,color:#fff\n    style PC1 fill:#2ecc71,color:#fff\n    style PC2 fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_port_security_modes",
+      "type": "alert_tip",
+      "section_context": "4.2 - Sécurisation des ports d'un commutateur",
+      "data": {
+        "icon": "warning",
+        "title": "Modes de violation de Port Security",
+        "text_content": "Protect : les trames des MAC non autorisées sont simplement rejetées sans notification. Restrict : les trames sont rejetées et un compteur de violation est incrémenté, des alertes sont envoyées. Shutdown (par défaut) : le port est désactivé administrativement (err-disabled) et nécessite une intervention manuelle pour être réactivé."
+      }
+    },
+    {
+      "id": "block_wifi_auth_intro",
+      "type": "paragraph",
+      "section_context": "4.3 - Protocoles de sécurité sans fil",
+      "data": {
+        "text_content": "La sécurité des réseaux sans fil (WLAN) repose sur plusieurs mécanismes d'authentification et de chiffrement. L'authentification par clé partagée (Shared Key Authentication) est le mécanisme de base où le STA (Station) et l'AP (Access Point) partagent la même clé secrète."
+      }
+    },
+    {
+      "id": "block_shared_key_auth",
+      "type": "topology_placeholder",
+      "section_context": "4.3 - Protocoles de sécurité sans fil",
+      "data": {
+        "image_description": "Diagramme de séquence montrant l'authentification par clé partagée. STA (ordinateur portable) à gauche, AP (point d'accès) à droite. Le processus en 4 étapes : 1. Authentication Request (STA → AP). 2. Authentication Response (Challenge) (AP → STA). 3. Authentication Response (Encrypted Challenge) (STA → AP). 4. Authentication Response (Success) (AP → STA). L'AP vérifie si sa clé est la même que celle sur le STA. Si c'est le cas, l'authentification est réussie.",
+        "suggested_mermaid_fallback": "sequenceDiagram\n    participant STA as STA\n    participant AP as AP\n    STA->>AP: 1. Authentication Request\n    AP->>STA: 2. Authentication Response (Challenge)\n    STA->>AP: 3. Authentication Response (Encrypted Challenge)\n    AP->>STA: 4. Authentication Response (Success)"
+      }
+    },
+    {
+      "id": "block_wep",
+      "type": "paragraph",
+      "section_context": "4.3.1 - WEP",
+      "data": {
+        "text_content": "Wired Equivalent Privacy (WEP) est un mécanisme de sécurité défini dans IEEE 802.11 pour empêcher l'interception des données transmises par les utilisateurs autorisés sur un réseau sans fil. WEP utilise l'algorithme Rivest Cipher 4 (RC4) et une clé statique pour chiffrer les données. Toutes les STA associées à la même SSID utilisent la même clé."
+      }
+    },
+    {
+      "id": "block_wep_visual",
+      "type": "topology_placeholder",
+      "section_context": "4.3.1 - WEP",
+      "data": {
+        "image_description": "Deux images côte à côte. À gauche : une interface de configuration réseau sans fil montrant SSID: test, Network authentication: Shared, Data encryption: WEP, Network key: ********, Confirm network key: ********, Key index: 1. À droite : le même diagramme de séquence d'authentification par clé partagée entre STA et AP avec les 4 étapes (Authentication Request, Challenge, Encrypted Challenge, Success). Texte : 'The STA is associated with an SSID using shared key authentication.'",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Config_WEP\n        SSID[SSID: test]\n        AUTH[Auth: Shared]\n        ENC[Encryption: WEP]\n        KEY[Key: ********]\n    end\n    subgraph Auth_Process\n        STA[STA] -->|1. Auth Request| AP[AP]\n        AP -->|2. Challenge| STA\n        STA -->|3. Encrypted Challenge| AP\n        AP -->|4. Success| STA\n    end"
+      }
+    },
+    {
+      "id": "block_wep_limites",
+      "type": "alert_tip",
+      "section_context": "4.3.1 - WEP",
+      "data": {
+        "icon": "warning",
+        "title": "Limites de WEP",
+        "text_content": "WEP est considéré comme obsolète et non sécurisé. Sa clé statique est vulnérable aux attaques par force brute et par analyse de trafic (IV reuse). La clé partagée est identique pour tous les utilisateurs, ce qui signifie qu'un utilisateur compromis met en danger l'ensemble du réseau. WEP ne doit plus être utilisé en production."
+      }
+    },
+    {
+      "id": "block_wpa_wpa2",
+      "type": "paragraph",
+      "section_context": "4.3.2 - WPA/WPA2",
+      "data": {
+        "text_content": "WPA (Wi-Fi Protected Access) et WPA2 sont des protocoles de sécurité sans fil qui remplacent WEP. Ils utilisent le protocole TKIP (Temporal Key Integrity Protocol) ou AES (Advanced Encryption Standard) pour le chiffrement. Deux modes d'authentification existent : Personal (PSK) pour les petits réseaux et Enterprise (802.1X) pour les grands réseaux d'entreprise."
+      }
+    },
+    {
+      "id": "block_wpa_modes",
+      "type": "table",
+      "section_context": "4.3.2 - WPA/WPA2",
+      "data": {
+        "title": "Modes d'authentification WPA/WPA2",
+        "headers": [
+          "Mode",
+          "Description",
+          "Cas d'usage",
+          "Serveur requis"
+        ],
+        "rows": [
+          [
+            "WPA/WPA2-Personal (PSK)",
+            "Utilise une clé pré-partagée identique pour tous les clients",
+            "Petits bureaux, domiciles, réseaux sans fil de taille modeste",
+            "Aucun"
+          ],
+          [
+            "WPA/WPA2-Enterprise (802.1X)",
+            "Utilise un serveur RADIUS et le protocole EAP pour l'authentification",
+            "Grandes entreprises, campus universitaires",
+            "Serveur RADIUS"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_wpa_psk",
+      "type": "paragraph",
+      "section_context": "4.3.2 - WPA/WPA2",
+      "data": {
+        "text_content": "WPA/WPA2-PSK (Pre-Shared Key) exige que la même clé pré-partagée soit configurée sur le client sans fil et le serveur sans fil (AP). Tous les clients connectés à un SSID spécifié utilisent la même clé. La clé pré-partagée n'est utilisée que pour l'authentification, mais pas pour le chiffrement, ce qui limite les risques de sécurité liés au partage de la clé."
+      }
+    },
+    {
+      "id": "block_psk_vs_ppsk",
+      "type": "topology_placeholder",
+      "section_context": "4.3.2 - WPA/WPA2",
+      "data": {
+        "image_description": "Deux schémas comparatifs. En haut (PSK) : un point d'accès avec SSID = huawei émet vers un ordinateur portable et un smartphone. Les deux utilisent la même clé PSK = huawei123. En bas (PPSK) : un point d'accès avec SSID = reseau émet vers trois appareils. Le premier (aaaa-aaaa-aaaa) utilise PSK = reseau123 (coche verte). Le deuxième (bbbb-bbbb-bbbb) utilise PSK = reseau456 (coche verte). Le troisième (cccc-cccc-cccc) utilise PSK = reseau456 mais est rejeté (croix rouge). Cela montre que PPSK fournit différentes clés pour différents clients.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph PSK\n        AP1[AP<br/>SSID = huawei] -->|PSK=huawei123| LAP[Laptop]\n        AP1 -->|PSK=huawei123| MOB1[Smartphone]\n    end\n    subgraph PPSK\n        AP2[AP<br/>SSID = reseau] -->|PSK=reseau123<br/>MAC: aaaa| DEV1[Device 1<br/>✓]\n        AP2 -->|PSK=reseau456<br/>MAC: bbbb| DEV2[Device 2<br/>✓]\n        AP2 -->|PSK=reseau456<br/>MAC: cccc| DEV3[Device 3<br/>✗]\n    end\n    style AP1 fill:#3498db,color:#fff\n    style AP2 fill:#9b59b6,color:#fff"
+      }
+    },
+    {
+      "id": "block_ppsk_detail",
+      "type": "paragraph",
+      "section_context": "4.3.2 - WPA/WPA2",
+      "data": {
+        "text_content": "L'authentification WPA/WPA2-PPSK (Private Pre-Shared Key) hérite des avantages de l'authentification WPA/WPA2-PSK et est facile à déployer. En outre, elle fournit différentes clés pré-partagées pour différents clients, améliorant ainsi la sécurité du réseau. Les utilisateurs du même SSID peuvent avoir des clés différentes, ce qui isole les clients entre eux."
+      }
+    },
+    {
+      "id": "block_enterprise_detail",
+      "type": "paragraph",
+      "section_context": "4.3.2 - WPA/WPA2",
+      "data": {
+        "text_content": "Le mode authentification WPA/WPA2-802.1X (Enterprise) utilise un serveur RADIUS et le protocole d'authentification extensible (EAP) pour l'authentification. Les utilisateurs fournissent les informations requises (nom d'utilisateur et mot de passe) et sont authentifiés par un serveur d'authentification (généralement un serveur RADIUS). Les WLAN d'entreprise à grande échelle utilisent généralement WPA/WPA2-Enterprise."
+      }
+    },
+    {
+      "id": "block_enterprise_architecture",
+      "type": "topology_placeholder",
+      "section_context": "4.3.2 - WPA/WPA2",
+      "data": {
+        "image_description": "Schéma architectural WPA2-Enterprise. Un client sans fil (STA) se connecte à un point d'accès (AP). L'AP communique avec un serveur d'authentification (Serveur RADIUS) via le protocole EAP (Extensible Authentication Protocol). Le serveur RADIUS valide les identifiants de l'utilisateur et autorise ou refuse l'accès au réseau sans fil.",
+        "suggested_mermaid_fallback": "graph TD\n    STA[Client sans fil<br/>STA] -->|Connexion Wi-Fi| AP[Point d'accès<br/>AP]\n    AP -->|EAP over LAN| SW[Switch]\n    SW -->|RADIUS| RADIUS[Serveur RADIUS<br/>Authentification]\n    RADIUS -->|Accept/Reject| SW\n    style RADIUS fill:#e74c3c,color:#fff\n    style AP fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_security_recap",
+      "type": "table",
+      "section_context": "4 - Sécuriser les Commutateurs",
+      "data": {
+        "title": "Récapitulatif des protocoles de sécurité sans fil",
+        "headers": [
+          "Protocole",
+          "Chiffrement",
+          "Authentification",
+          "Niveau de sécurité",
+          "Recommandation"
+        ],
+        "rows": [
+          [
+            "WEP",
+            "RC4",
+            "Clé partagée statique",
+            "Très faible",
+            "Obsolète, ne pas utiliser"
+          ],
+          [
+            "WPA-Personal",
+            "TKIP/RC4",
+            "PSK (clé pré-partagée)",
+            "Moyen",
+            "Acceptable pour petits réseaux"
+          ],
+          [
+            "WPA2-Personal",
+            "AES-CCMP",
+            "PSK (clé pré-partagée)",
+            "Élevé",
+            "Recommandé pour réseaux domestiques"
+          ],
+          [
+            "WPA2-Enterprise",
+            "AES-CCMP",
+            "802.1X + RADIUS + EAP",
+            "Très élevé",
+            "Recommandé pour entreprises"
+          ],
+          [
+            "WPA3",
+            "AES-GCMP-256",
+            "SAE / 802.1X",
+            "Maximum",
+            "Standard actuel recommandé"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel est le principal inconvénient de Telnet en termes de sécurité ?",
+      "options": [
+        "Il est trop lent",
+        "Il transmet toutes les données en clair, y compris les mots de passe",
+        "Il nécessite une clé publique/privée",
+        "Il utilise le port 22"
+      ],
+      "reponse_correcte": "Il transmet toutes les données en clair, y compris les mots de passe",
+      "explication": "Telnet transmet toutes les données, y compris les identifiants et mots de passe, en clair (non chiffrées) sur le réseau. Cela le rend vulnérable aux attaques d'écoute (sniffing) et d'interception."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel port TCP est utilisé par SSH ?",
+      "options": [
+        "Port 21",
+        "Port 22",
+        "Port 23",
+        "Port 25"
+      ],
+      "reponse_correcte": "Port 22",
+      "explication": "SSH (Secure Shell) utilise le port TCP 22. Le port 23 est utilisé par Telnet, le port 21 par FTP (contrôle), et le port 25 par SMTP."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel est le rôle principal de la sécurité des ports (Port Security) sur un commutateur ?",
+      "options": [
+        "Chiffrer le trafic entre les ports",
+        "Limiter le nombre d'adresses MAC autorisées sur un port et protéger contre le MAC Address Flooding",
+        "Configurer les VLANs automatiquement",
+        "Activer le routage inter-VLAN"
+      ],
+      "reponse_correcte": "Limiter le nombre d'adresses MAC autorisées sur un port et protéger contre le MAC Address Flooding",
+      "explication": "La sécurité des ports permet de restreindre l'accès à un port en fonction des adresses MAC des périphériques connectés. Elle protège contre les attaques par inondation d'adresses MAC (MAC Address Flooding) et empêche les périphériques non autorisés de se connecter."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel algorithme de chiffrement utilise WEP ?",
+      "options": [
+        "AES",
+        "RC4",
+        "TKIP",
+        "RSA"
+      ],
+      "reponse_correcte": "RC4",
+      "explication": "WEP (Wired Equivalent Privacy) utilise l'algorithme Rivest Cipher 4 (RC4) et une clé statique pour chiffrer les données. AES est utilisé par WPA2, TKIP par WPA, et RSA est un algorithme asymétrique."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la principale différence entre WPA/WPA2-Personal et WPA/WPA2-Enterprise ?",
+      "options": [
+        "Personal utilise AES et Enterprise utilise RC4",
+        "Personal utilise une clé pré-partagée (PSK) et Enterprise utilise un serveur RADIUS avec 802.1X/EAP",
+        "Personal est plus sécurisé qu'Enterprise",
+        "Enterprise ne nécessite aucun serveur d'authentification"
+      ],
+      "reponse_correcte": "Personal utilise une clé pré-partagée (PSK) et Enterprise utilise un serveur RADIUS avec 802.1X/EAP",
+      "explication": "WPA/WPA2-Personal utilise une clé pré-partagée (PSK) identique pour tous les clients, tandis que WPA/WPA2-Enterprise utilise un serveur RADIUS et le protocole EAP pour authentifier chaque utilisateur individuellement avec un nom d'utilisateur et un mot de passe."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur configure Port Security sur un port avec une limite de 2 adresses MAC. Un attaquant connecte un switch non managé à ce port et y branche 5 PCs. Quelle action le commutateur prendra-t-il si le mode de violation est configuré en 'shutdown' ?",
+      "options": [
+        "Il laissera passer tout le trafic",
+        "Il bloquera uniquement les MAC non autorisées",
+        "Il désactivera le port (err-disabled) et nécessitera une intervention manuelle",
+        "Il enverra un e-mail à l'administrateur"
+      ],
+      "reponse_correcte": "Il désactivera le port (err-disabled) et nécessitera une intervention manuelle",
+      "explication": "En mode 'shutdown' (par défaut), lorsqu'une violation de Port Security est détectée (dépassement du nombre de MAC autorisées), le port est immédiatement désactivé administrativement (état err-disabled). L'administrateur doit réactiver manuellement le port avec la commande 'shutdown' puis 'no shutdown'."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans une entreprise avec 500 employés et plusieurs départements, quel mode d'authentification Wi-Fi est le plus approprié et pourquoi ?",
+      "options": [
+        "WPA2-Personal car il est facile à configurer",
+        "WPA2-Enterprise car il permet une authentification individuelle via RADIUS/EAP",
+        "WEP car il est compatible avec tous les appareils",
+        "WPA-Personal car il utilise TKIP"
+      ],
+      "reponse_correcte": "WPA2-Enterprise car il permet une authentification individuelle via RADIUS/EAP",
+      "explication": "Pour une entreprise de 500 employés, WPA2-Enterprise est le choix optimal car il permet d'authentifier chaque utilisateur individuellement via un serveur RADIUS avec le protocole EAP. Cela offre une traçabilité, la possibilité de révoquer l'accès d'un utilisateur spécifique, et une sécurité supérieure au partage d'une clé unique."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Un technicien remplace Telnet par SSH sur tous les équipements réseau. Quel bénéfice immédiat cette migration apporte-t-elle ?",
+      "options": [
+        "Une augmentation de la vitesse de connexion",
+        "Le chiffrement de toutes les communications, protégeant les identifiants et les commandes administratives",
+        "La suppression du besoin d'authentification",
+        "La réduction de la consommation de bande passante"
+      ],
+      "reponse_correcte": "Le chiffrement de toutes les communications, protégeant les identifiants et les commandes administratives",
+      "explication": "SSH chiffre toutes les communications entre le client et le serveur à l'aide d'algorithmes cryptographiques symétriques et asymétriques. Cela protège les identifiants, les mots de passe et les commandes administratives contre l'interception, contrairement à Telnet qui transmet tout en clair."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel est l'avantage principal de WPA/WPA2-PPSK par rapport à WPA/WPA2-PSK standard ?",
+      "options": [
+        "PPSK est plus rapide",
+        "PPSK fournit différentes clés pré-partagées pour différents clients, améliorant la sécurité",
+        "PPSK ne nécessite pas de mot de passe",
+        "PPSK utilise un chiffrement différent"
+      ],
+      "reponse_correcte": "PPSK fournit différentes clés pré-partagées pour différents clients, améliorant la sécurité",
+      "explication": "WPA/WPA2-PPSK (Private Pre-Shared Key) hérite des avantages de PSK tout en fournissant différentes clés pré-partagées pour différents clients. Cela améliore la sécurité car la compromission d'une clé n'affecte que le client concerné, et les utilisateurs du même SSID peuvent avoir des clés différentes."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un réseau sans fil utilise actuellement WEP avec une clé partagée. Quels sont les deux principaux risques de sécurité et quelle solution recommanderiez-vous ?",
+      "options": [
+        "Risques : clé statique vulnérable et IV reuse ; Solution : migrer vers WPA2-PSK ou WPA2-Enterprise",
+        "Risques : bande passante limitée et latence élevée ; Solution : augmenter la puissance de l'AP",
+        "Risques : incompatibilité avec les nouveaux appareils ; Solution : utiliser WEP-128",
+        "Risques : portée limitée et interférences ; Solution : changer de canal Wi-Fi"
+      ],
+      "reponse_correcte": "Risques : clé statique vulnérable et IV reuse ; Solution : migrer vers WPA2-PSK ou WPA2-Enterprise",
+      "explication": "WEP présente deux failles majeures : (1) la clé statique est vulnérable aux attaques par force brute et par analyse de trafic, et (2) la réutilisation des vecteurs d'initialisation (IV reuse) permet de déchiffrer le trafic. La solution recommandée est de migrer vers WPA2-PSK pour les petits réseaux ou WPA2-Enterprise pour les grandes entreprises, qui utilisent AES et des mécanismes d'authentification robustes."
+    }
+  ]
+}

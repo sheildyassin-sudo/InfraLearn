@@ -1,0 +1,623 @@
+{
+  "metadata": {
+    "source_file_context": "Chapitre_2_Redondance.pdf - OFPPT CCNA Formation Partie 2",
+    "chapitre": "Chapitre 2",
+    "titre_chapitre": "Redondance",
+    "partie": "Partie 2 - Notions de base sur la commutation",
+    "total_content_blocks": 31,
+    "estimated_read_time_min": 18
+  },
+  "key_concepts_badges": [
+    "Redondance Réseau",
+    "Boucles de commutation",
+    "Tempêtes de diffusion",
+    "Instabilité MAC",
+    "STP / Spanning Tree",
+    "BPDU",
+    "Bridge ID",
+    "Root Bridge",
+    "RPC / Root Path Cost",
+    "Rôles de ports STP",
+    "VRRP",
+    "Virtual Router"
+  ],
+  "learning_objectives": [
+    "Comprendre les avantages et inconvénients de la redondance dans les réseaux commutés",
+    "Identifier les problèmes causés par les boucles de commutation : tempêtes de diffusion, instabilité MAC, duplication de trames",
+    "Maîtriser le fonctionnement du protocole STP : élection du root bridge, BPDU, rôles de ports",
+    "Calculer le Root Path Cost et déterminer les rôles des ports (Root, Designated, Alternate)",
+    "Comprendre les limites d'une passerelle unique et les problèmes des multiples passerelles",
+    "Maîtriser le protocole VRRP : états Master/Backup, machine à états, haute disponibilité"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_redondance_intro",
+      "type": "paragraph",
+      "section_context": "2.1 - Avantages et inconvénients de la redondance en réseau",
+      "data": {
+        "text_content": "La redondance dans un réseau de commutation minimise les échecs de connexion en fournissant des chemins alternatifs entre les équipements. Cependant, elle génère des boucles de commutation qui peuvent causer des problèmes majeurs : tempêtes de diffusion, instabilité de la table MAC et duplication des trames."
+      }
+    },
+    {
+      "id": "block_redondance_avantages",
+      "type": "table",
+      "section_context": "2.1 - Avantages et inconvénients de la redondance en réseau",
+      "data": {
+        "title": "Avantages et inconvénients de la redondance",
+        "headers": [
+          "Aspect",
+          "Avantage",
+          "Inconvénient"
+        ],
+        "rows": [
+          [
+            "Disponibilité",
+            "Chemins alternatifs en cas de défaillance",
+            "Complexité accrue de la topologie"
+          ],
+          [
+            "Tolérance aux pannes",
+            "Continuité de service si un lien tombe",
+            "Boucles de commutation possibles"
+          ],
+          [
+            "Bande passante",
+            "Agrégation de liens possible",
+            "Tempêtes de broadcast en cas de boucle"
+          ],
+          [
+            "Gestion",
+            "Maintenance sans interruption",
+            "Configuration plus complexe"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_boucles_visual",
+      "type": "topology_placeholder",
+      "section_context": "2.1 - Avantages et inconvénients de la redondance en réseau",
+      "data": {
+        "image_description": "Schéma montrant une topologie avec boucles de commutation. Switch A et Switch B sont interconnectés par deux liens parallèles (flèches rouges bidirectionnelles). Switch A est connecté à Switch C et Switch D. Switch B est connecté à Switch C, Switch D et Switch E. Switch C et Switch D sont aussi interconnectés. Les flèches rouges montrent les chemins redondants créant des boucles potentielles dans le réseau.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Switch A] --- B[Switch B]\n    A --- C[Switch C]\n    A --- D[Switch D]\n    B --- C\n    B --- D\n    B --- E[Switch E]\n    C --- D\n    style A fill:#3498db,color:#fff\n    style B fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_tempetes_diffusion",
+      "type": "paragraph",
+      "section_context": "2.1.1 - Tempêtes de diffusion",
+      "data": {
+        "text_content": "Les boucles de commutation permettent aux tempêtes de diffusion (broadcast storms) de se produire. Lorsqu'un broadcast est envoyé dans un réseau avec des boucles, il circule indéfiniment entre les switches, se multipliant à chaque passage. Cela sature la bande passante et les ressources CPU des équipements, rendant le réseau inutilisable."
+      }
+    },
+    {
+      "id": "block_tempetes_visual",
+      "type": "topology_placeholder",
+      "section_context": "2.1.1 - Tempêtes de diffusion",
+      "data": {
+        "image_description": "Schéma montrant une tempête de diffusion dans une boucle. Trois switches (Switch A, Switch B, Switch C) interconnectés en triangle. Host A (00-01-02-03-04-AA) envoie un broadcast. Switch B reçoit le broadcast sur G0/0/3 et le propage vers Switch A (G0/0/2) et Switch C. Switch A le propage vers Switch C, et Switch C le propage vers Switch A et Switch B. Les flèches rouges montrent le broadcast tournant en boucle indéfiniment, saturant le réseau.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Switch A] --- B[Switch B]\n    B --- C[Switch C]\n    C --- A\n    B -->|Broadcast| A\n    B -->|Broadcast| C\n    A -->|Broadcast| C\n    C -->|Broadcast| A\n    C -->|Broadcast| B\n    style A fill:#e74c3c,color:#fff\n    style B fill:#e74c3c,color:#fff\n    style C fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_instabilite_mac",
+      "type": "paragraph",
+      "section_context": "2.1.2 - Instabilité du MAC",
+      "data": {
+        "text_content": "La réception de trames précédemment transmises génère de fausses entrées MAC et une instabilité dans la table d'adresses (CAM table). Dans une boucle, une trame peut arriver sur différents ports du même switch, provoquant des mises à jour constantes et contradictoires de la table MAC. Cela entraîne une instabilité du réseau et une dégradation des performances."
+      }
+    },
+    {
+      "id": "block_instabilite_mac_visual",
+      "type": "topology_placeholder",
+      "section_context": "2.1.2 - Instabilité du MAC",
+      "data": {
+        "image_description": "Schéma montrant l'instabilité MAC. Switch A, Switch B et Switch C interconnectés. Host A (00-01-02-03-04-AA) est connecté à Switch B (G0/0/3). Initialement, la table MAC de Switch A associe 00-01-02-03-04-AA à G0/0/3 (ligne barrée en rouge). Puis à cause de la boucle, la même adresse MAC est apprise sur G0/0/2 via Switch B. La table MAC oscille constamment entre les ports, créant l'instabilité. Host B (00-01-02-03-04-BB) est connecté à Switch C.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Switch A] --- B[Switch B]\n    A --- C[Switch C]\n    B --- C\n    B -->|G0/0/3| HA[Host A<br/>00-01-02-03-04-AA]\n    C -->|G0/0/2| HB[Host B<br/>00-01-02-03-04-BB]\n    subgraph Table_MAC\n        T1[00-01-02-03-04-AA → G0/0/3<br/>❌ Barré]\n        T2[00-01-02-03-04-AA → G0/0/2<br/>✓ Nouveau]\n    end\n    style T1 fill:#ffcccc\n    style T2 fill:#ccffcc"
+      }
+    },
+    {
+      "id": "block_elimination_boucles",
+      "type": "alert_tip",
+      "section_context": "2.1 - Avantages et inconvénients de la redondance en réseau",
+      "data": {
+        "icon": "warning",
+        "title": "Élimination des boucles",
+        "text_content": "Les boucles sont éliminées en limitant le flux de trafic sur les chemins redondants. Le protocole STP (Spanning Tree Protocol) crée une architecture d'arbre inversée où certains liens sont bloqués logiquement tout en restant physiquement disponibles pour la reprise sur défaillance."
+      }
+    },
+    {
+      "id": "block_stp_intro",
+      "type": "paragraph",
+      "section_context": "2.2 - Protocole STP",
+      "data": {
+        "text_content": "Le protocole STP (Spanning Tree Protocol, IEEE 802.1D) crée une architecture d'arbre inversée en bloquant les ports redondants. Le pont racine (Root Bridge) représente la base de l'arbre. Tous les autres switches calculent le chemin le plus court vers la racine. Les BPDU (Bridge Protocol Data Units) sont échangées pour maintenir la topologie."
+      }
+    },
+    {
+      "id": "block_stp_bpdu",
+      "type": "topology_placeholder",
+      "section_context": "2.2 - Protocole STP",
+      "data": {
+        "image_description": "Schéma montrant l'échange de BPDU dans STP. Un switch Root au sommet envoie des BPDU vers deux switches enfants. Les BPDU circulent dans les deux sens sur les liens actifs. Un lien entre les deux switches enfants est représenté en pointillés (lien bloqué). En bas : structure du BPDU avec les champs PID, PVI, BPDU Type (Configuration/TCN), Flags, Root ID, RPC, Bridge ID, Port ID, Message Age, Max Age, Hello Time, Forward Delay.",
+        "suggested_mermaid_fallback": "graph TD\n    ROOT[Root Bridge] -->|BPDU| S1[Switch 1]\n    ROOT -->|BPDU| S2[Switch 2]\n    S1 -.->|Bloqué| S2\n    subgraph BPDU_Structure\n        PID[PID]\n        PVI[PVI]\n        BT[BPDU Type]\n        FL[Flags]\n        RID[Root ID]\n        RPC[RPC]\n        BID[Bridge ID]\n        PORT[Port ID]\n        MA[Message Age]\n        MX[Max Age]\n        HT[Hello Time]\n        FD[Fwd Delay]\n    end"
+      }
+    },
+    {
+      "id": "block_bridge_id",
+      "type": "paragraph",
+      "section_context": "2.2.1 - Bridge ID",
+      "data": {
+        "text_content": "Les identificateurs de pont (Bridge ID) sont utilisés pour élire le pont racine. Le Bridge ID est composé de la priorité du pont (2 bytes, valeur par défaut 32768) et de l'adresse MAC du switch (6 bytes). La priorité du pont peut être manipulée pour forcer la sélection d'un switch spécifique comme racine. Le switch avec le Bridge ID le plus faible devient le root bridge."
+      }
+    },
+    {
+      "id": "block_bridge_id_table",
+      "type": "table",
+      "section_context": "2.2.1 - Bridge ID",
+      "data": {
+        "title": "Structure du Bridge ID",
+        "headers": [
+          "Champ",
+          "Taille",
+          "Description"
+        ],
+        "rows": [
+          [
+            "Priorité du pont",
+            "2 bytes (16 bits)",
+            "Valeur par défaut : 32768, configurable par incréments de 4096"
+          ],
+          [
+            "Adresse MAC",
+            "6 bytes (48 bits)",
+            "Adresse MAC unique du switch, utilisée comme départage"
+          ],
+          [
+            "Bridge ID complet",
+            "8 bytes (64 bits)",
+            "Priorité + Adresse MAC, valeur la plus faible = Root Bridge"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_election_root",
+      "type": "topology_placeholder",
+      "section_context": "2.2.1 - Bridge ID",
+      "data": {
+        "image_description": "Schéma montrant l'élection du Root Bridge. Trois switches A, B, C interconnectés en triangle échangent des BPDU. Switch A a le Bridge ID 32768.00-e0-fc-16-ee-43, Switch B a 32768.00-e0-fc-41-42-59, Switch C a 32768.00-e0-fc-41-43-69. Les flèches rouges montrent l'échange de BPDU dans les deux sens sur chaque lien. Le switch avec le Bridge ID le plus faible (A) est élu Root Bridge.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Switch A<br/>32768.00-e0-fc-16-ee-43<br/>👑 Root] --- B[Switch B<br/>32768.00-e0-fc-41-42-59]\n    A --- C[Switch C<br/>32768.00-e0-fc-41-43-69]\n    B --- C\n    A -->|BPDU| B\n    B -->|BPDU| A\n    A -->|BPDU| C\n    C -->|BPDU| A\n    B -->|BPDU| C\n    C -->|BPDU| B\n    style A fill:#2ecc71,color:#fff"
+      }
+    },
+    {
+      "id": "block_cout_liens",
+      "type": "paragraph",
+      "section_context": "2.2.2 - Coût des liens",
+      "data": {
+        "text_content": "Le coût du lien des switches est porté dans le BPDU et utilisé pour déterminer le chemin le plus court vers la racine. Le coût est inversement proportionnel à la bande passante du lien. Plus la bande passante est élevée, plus le coût est faible. Le Root Path Cost (RPC) est la somme des coûts des liens depuis le switch jusqu'au root bridge."
+      }
+    },
+    {
+      "id": "block_cout_table",
+      "type": "table",
+      "section_context": "2.2.2 - Coût des liens",
+      "data": {
+        "title": "Coût STP selon la bande passante",
+        "headers": [
+          "Bande passante",
+          "Coût STP (802.1D-1998)",
+          "Coût STP (802.1t-2001)"
+        ],
+        "rows": [
+          [
+            "10 Mbps",
+            "100",
+            "2 000 000"
+          ],
+          [
+            "100 Mbps",
+            "19",
+            "200 000"
+          ],
+          [
+            "1 Gbps",
+            "4",
+            "20 000"
+          ],
+          [
+            "10 Gbps",
+            "2",
+            "2 000"
+          ],
+          [
+            "100 Gbps",
+            "-",
+            "200"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_rpc_visual",
+      "type": "topology_placeholder",
+      "section_context": "2.2.2 - Coût des liens",
+      "data": {
+        "image_description": "Schéma montrant le calcul du Root Path Cost. Root Bridge au sommet avec RPC 0. Deux liens descendants avec coût 20000 chacun vers deux switches intermédiaires (RPC 20000). Un lien horizontal entre les deux switches intermédiaires avec RPC 20000. Deux liens descendants avec coût 20000 vers trois switches feuilles (RPC 20000). Le lien horizontal (pointillé) sera bloqué car il crée une boucle.",
+        "suggested_mermaid_fallback": "graph TD\n    ROOT[Root<br/>RPC: 0] -->|20000| S1[Switch 1<br/>RPC: 20000]\n    ROOT -->|20000| S2[Switch 2<br/>RPC: 20000]\n    S1 -.->|20000<br/>Bloqué| S2\n    S1 -->|20000| L1[Leaf 1<br/>RPC: 20000]\n    S2 -->|20000| L2[Leaf 2<br/>RPC: 20000]\n    S2 -->|20000| L3[Leaf 3<br/>RPC: 20000]\n    style ROOT fill:#2ecc71,color:#fff"
+      }
+    },
+    {
+      "id": "block_roles_ports",
+      "type": "paragraph",
+      "section_context": "2.2.3 - Rôles des ports",
+      "data": {
+        "text_content": "Spanning Tree définit trois rôles de ports : Root Port (RP) - le port avec le meilleur chemin vers le root bridge, Designated Port (DP) - le port qui transmet le trafic vers un segment réseau, et Alternate Port (AP) - un port bloqué qui fournit un chemin redondant. Le coût de la trajectoire des racines permet de déterminer les rôles portuaires."
+      }
+    },
+    {
+      "id": "block_roles_ports_table",
+      "type": "table",
+      "section_context": "2.2.3 - Rôles des ports",
+      "data": {
+        "title": "Rôles des ports STP",
+        "headers": [
+          "Rôle",
+          "Description",
+          "État"
+        ],
+        "rows": [
+          [
+            "Root Port (RP)",
+            "Meilleur chemin vers le Root Bridge, un seul par switch non-root",
+            "Forwarding"
+          ],
+          [
+            "Designated Port (DP)",
+            "Port qui transmet le trafic vers un segment, un par segment",
+            "Forwarding"
+          ],
+          [
+            "Alternate Port (AP)",
+            "Chemin redondant vers le Root Bridge, bloqué",
+            "Blocking"
+          ],
+          [
+            "Backup Port",
+            "Chemin redondant vers le même segment, bloqué",
+            "Blocking"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_roles_visual",
+      "type": "topology_placeholder",
+      "section_context": "2.2.3 - Rôles des ports",
+      "data": {
+        "image_description": "Schéma montrant les rôles de ports STP. Root Bridge au sommet. Deux liens descendants marqués D (Designated) vers deux switches. Un lien horizontal entre les deux switches marqué A (Alternate/Blocked) en pointillés. Deux liens descendants marqués D vers les switches feuilles. Deux liens descendants marqués R (Root Port) depuis les feuilles vers les switches intermédiaires. Le Root Bridge a tous ses ports en Designated (D).",
+        "suggested_mermaid_fallback": "graph TD\n    ROOT[Root Bridge] -->|D| S1[Switch 1]\n    ROOT -->|D| S2[Switch 2]\n    S1 -.->|A<br/>Bloqué| S2\n    S1 -->|D| L1[Leaf 1]\n    S2 -->|D| L2[Leaf 2]\n    L1 -->|R| S1\n    L2 -->|R| S2\n    style ROOT fill:#2ecc71,color:#fff"
+      }
+    },
+    {
+      "id": "block_processus_election",
+      "type": "paragraph",
+      "section_context": "2.2.4 - Processus d'élection du root",
+      "data": {
+        "text_content": "Tous les commutateurs STP annoncent des BPDU à leurs pairs en se présentant eux-mêmes comme root bridge potentiel. Au démarrage, chaque switch pense être le root. En comparant les Bridge ID reçus, les switches convergent vers un root bridge unique. Le processus utilise les états de port : Blocking, Listening, Learning, Forwarding."
+      }
+    },
+    {
+      "id": "block_etats_ports",
+      "type": "table",
+      "section_context": "2.2.4 - Processus d'élection du root",
+      "data": {
+        "title": "États des ports STP",
+        "headers": [
+          "État",
+          "Durée",
+          "Fonction",
+          "Transmet les BPDU ?"
+        ],
+        "rows": [
+          [
+            "Blocking",
+            "20s (Max Age)",
+            "Reçoit les BPDU, ne transmet pas de données",
+            "Oui (réception)"
+          ],
+          [
+            "Listening",
+            "15s (Forward Delay)",
+            "Échange de BPDU, élection STP",
+            "Oui"
+          ],
+          [
+            "Learning",
+            "15s (Forward Delay)",
+            "Apprentissage des adresses MAC",
+            "Oui"
+          ],
+          [
+            "Forwarding",
+            "Permanent",
+            "Transmet les données normalement",
+            "Oui"
+          ],
+          [
+            "Disabled",
+            "Permanent",
+            "Port administrativement désactivé",
+            "Non"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_vrrp_intro",
+      "type": "paragraph",
+      "section_context": "2.3 - Protocole VRRP",
+      "data": {
+        "text_content": "Le protocole VRRP (Virtual Router Redundancy Protocol) fournit une haute disponibilité pour la passerelle par défaut. Lorsqu'un seul routeur est utilisé comme passerelle, sa défaillance isole tous les périphériques qui en dépendent. VRRP crée un routeur virtuel avec une adresse IP et MAC virtuelles partagées entre plusieurs routeurs physiques."
+      }
+    },
+    {
+      "id": "block_passerelle_unique",
+      "type": "topology_placeholder",
+      "section_context": "2.3 - Protocole VRRP",
+      "data": {
+        "image_description": "Schéma montrant la limite d'une seule passerelle. Un routeur unique (192.168.1.254) connecte un LAN à Internet. Si ce routeur tombe en panne, tous les PC du LAN perdent leur connectivité vers Internet. Il n'y a aucun chemin de secours.",
+        "suggested_mermaid_fallback": "graph TD\n    INT[Internet] --> R[Routeur<br/>192.168.1.254<br/>❌ Point unique de défaillance]\n    R --> PC1[PC1]\n    R --> PC2[PC2]\n    R --> PC3[PC3]\n    style R fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_multiples_passerelles",
+      "type": "paragraph",
+      "section_context": "2.3.1 - Problèmes de multiple passerelles",
+      "data": {
+        "text_content": "Plusieurs passerelles peuvent être déployées pour implémenter la sauvegarde. Cependant, de nombreux problèmes peuvent survenir : les adresses IP des passerelles entrent en conflit et les hôtes utilisent fréquemment des sorties incorrectes. Sans un protocole de redondance comme VRRP, la gestion manuelle des passerelles est complexe et source d'erreurs."
+      }
+    },
+    {
+      "id": "block_vrrp_principe",
+      "type": "topology_placeholder",
+      "section_context": "2.3 - Protocole VRRP",
+      "data": {
+        "image_description": "Schéma montrant le principe VRRP. Deux routeurs (RouterA Master avec priority 150 et IP 10.1.1.1, RouterB Backup avec priority 100 et IP 10.1.1.2) sont connectés au même LAN. Ils partagent une adresse IP virtuelle 10.1.1.254 et une adresse MAC virtuelle 0000-5e00-0101. HostA utilise 10.1.1.254 comme gateway. Du point de vue de HostA, il y a un seul routeur virtuel. Si RouterA tombe, RouterB prend le relais automatiquement.",
+        "suggested_mermaid_fallback": "graph TD\n    INT[Internet] --> RA[RouterA<br/>Master<br/>Priority 150<br/>10.1.1.1]\n    INT --> RB[RouterB<br/>Backup<br/>Priority 100<br/>10.1.1.2]\n    RA -->|VRRP Group| LAN[LAN]\n    RB -->|VRRP Group| LAN\n    LAN --> HA[HostA<br/>Gateway: 10.1.1.254]\n    subgraph Virtual_Router\n        VIP[Virtual IP: 10.1.1.254]\n        VMAC[Virtual MAC: 0000-5e00-0101]\n    end\n    style RA fill:#2ecc71,color:#fff\n    style RB fill:#95a5a6,color:#fff"
+      }
+    },
+    {
+      "id": "block_vrrp_etats",
+      "type": "paragraph",
+      "section_context": "2.3.2 - État de machine VRRP",
+      "data": {
+        "text_content": "VRRP définit trois états pour chaque routeur membre du groupe : Initialize (initialisation), Master (maître actif qui traite le trafic) et Backup (secours qui surveille le maître). La transition entre les états dépend de la priorité configurée et de la réception des annonces VRRP."
+      }
+    },
+    {
+      "id": "block_vrrp_machine_etats",
+      "type": "interactive_canvas",
+      "section_context": "2.3.2 - État de machine VRRP",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Machine à états VRRP",
+        "code_content": "stateDiagram-v2\n    [*] --> Initialize\n    Initialize --> Master : Startup & priority=255\n    Initialize --> Backup : Startup & priority!=255\n    Master --> Backup : Priority in received packet > Own Priority\n    Backup --> Master : Master_Down_Interval expire OR Priority=0 in received packet OR Priority in received packet < Own Priority\n    Master --> Initialize : Shutdown\n    Backup --> Initialize : Shutdown"
+      }
+    },
+    {
+      "id": "block_vrrp_master",
+      "type": "paragraph",
+      "section_context": "2.3.2 - État de machine VRRP",
+      "data": {
+        "text_content": "Le routeur Master est sélectionné en fonction de sa priorité (valeur 1-255, 255 étant la plus haute). Le routeur avec la priorité la plus élevée devient Master. En cas d'égalité, l'adresse IP physique la plus élevée fait la différence. Le Master envoie périodiquement des paquets de publication VRRP (advertisements) pour notifier aux autres périphériques du groupe qu'il fonctionne correctement."
+      }
+    },
+    {
+      "id": "block_vrrp_master_visual",
+      "type": "topology_placeholder",
+      "section_context": "2.3.2 - État de machine VRRP",
+      "data": {
+        "image_description": "Schéma montrant le fonctionnement VRRP Master. RouterA (Master, priority 150, IP 10.1.1.1, virtual IP 10.1.1.254) et RouterB (Backup, priority 100, IP 10.1.1.2, virtual IP 10.1.1.254) connectés au même LAN avec HostA (Gateway 10.1.1.254, IP 10.1.1.3/24). Deux étapes : 1. Sélectionnez le maître (RouterA avec priorité 150). 2. Maintenir le statut - Le maître envoie périodiquement des paquets de publication VRRP à d'autres périphériques du groupe pour notifier qu'il fonctionne correctement. Les paquets VRRP circulent sur le lien entre RouterA et RouterB.",
+        "suggested_mermaid_fallback": "graph TD\n    RA[RouterA<br/>Master<br/>Priority 150<br/>IP: 10.1.1.1] ---|VRRP Adv| RB[RouterB<br/>Backup<br/>Priority 100<br/>IP: 10.1.1.2]\n    RA --> LAN[LAN]\n    RB --> LAN\n    LAN --> HA[HostA<br/>Gateway: 10.1.1.254]\n    subgraph Etape1\n        E1[1. Sélectionnez le maître]\n    end\n    subgraph Etape2\n        E2[2. Maintenir le statut<br/>Paquets VRRP périodiques]\n    end\n    style RA fill:#2ecc71,color:#fff\n    style RB fill:#95a5a6,color:#fff"
+      }
+    },
+    {
+      "id": "block_vrrp_priorite",
+      "type": "alert_tip",
+      "section_context": "2.3 - Protocole VRRP",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Priorité VRRP et préemption",
+        "text_content": "La priorité VRRP par défaut est 100. Une priorité de 255 signifie que le routeur possédant l'adresse IP virtuelle devient automatiquement Master. La préemption permet à un routeur avec une priorité plus élevée de reprendre le rôle de Master s'il redevient disponible. Sans préemption, le Backup reste Master même si le routeur original revient."
+      }
+    },
+    {
+      "id": "block_stp_vs_vrrp",
+      "type": "table",
+      "section_context": "2 - Redondance",
+      "data": {
+        "title": "Comparaison STP et VRRP",
+        "headers": [
+          "Critère",
+          "STP",
+          "VRRP"
+        ],
+        "rows": [
+          [
+            "Couche OSI",
+            "Couche 2 (Liaison de données)",
+            "Couche 3 (Réseau)"
+          ],
+          [
+            "Objectif",
+            "Éliminer les boucles de commutation",
+            "Redondance de la passerelle par défaut"
+          ],
+          [
+            "Mécanisme",
+            "Bloque les ports redondants",
+            "Partage d'adresse IP/MAC virtuelle"
+          ],
+          [
+            "Équipement concerné",
+            "Switches",
+            "Routeurs / Layer 3 switches"
+          ],
+          [
+            "Protocole",
+            "IEEE 802.1D",
+            "RFC 3768"
+          ],
+          [
+            "Temps de convergence",
+            "30-50 secondes",
+            "Quelques secondes"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel est le principal inconvénient de la redondance dans un réseau de commutation ?",
+      "options": [
+        "Coût des équipements",
+        "Génération de boucles de commutation",
+        "Complexité de l'adressage IP",
+        "Manque de bande passante"
+      ],
+      "reponse_correcte": "Génération de boucles de commutation",
+      "explication": "Selon le document, la redondance dans un réseau de commutation minimise les échecs de connexion, mais génère des boucles de commutation. Ces boucles causent des tempêtes de diffusion, de l'instabilité MAC et la duplication des trames."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel protocole est utilisé pour éliminer les boucles de commutation dans un réseau redondant ?",
+      "options": [
+        "VRRP",
+        "STP (Spanning Tree Protocol)",
+        "OSPF",
+        "BGP"
+      ],
+      "reponse_correcte": "STP (Spanning Tree Protocol)",
+      "explication": "Le protocole STP (Spanning Tree Protocol, IEEE 802.1D) crée une architecture d'arbre inversée en bloquant les ports redondants, éliminant ainsi les boucles de commutation tout en maintenant la redondance physique."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans STP, quel switch est élu comme Root Bridge ?",
+      "options": [
+        "Le switch avec la priorité la plus élevée",
+        "Le switch avec le Bridge ID le plus faible",
+        "Le switch ayant le plus de ports",
+        "Le switch le plus ancien du réseau"
+      ],
+      "reponse_correcte": "Le switch avec le Bridge ID le plus faible",
+      "explication": "Le Root Bridge est le switch avec le Bridge ID le plus faible. Le Bridge ID est composé de la priorité du pont (2 bytes) et de l'adresse MAC (6 bytes). La priorité par défaut est 32768 et peut être manipulée pour forcer la sélection d'un switch spécifique."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel est le rôle d'un Root Port dans STP ?",
+      "options": [
+        "Bloquer le trafic redondant",
+        "Fournir le meilleur chemin vers le Root Bridge",
+        "Transmettre les BPDU vers les segments",
+        "Relayer les broadcasts"
+      ],
+      "reponse_correcte": "Fournir le meilleur chemin vers le Root Bridge",
+      "explication": "Le Root Port (RP) est le port sur un switch non-root qui offre le meilleur chemin (coût le plus faible) vers le Root Bridge. Chaque switch non-root possède exactement un Root Port."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel problème survient lorsqu'un seul routeur est utilisé comme passerelle par défaut pour un LAN ?",
+      "options": [
+        "Les broadcasts sont limités",
+        "Si le routeur échoue, tous les périphériques perdent leur connectivité",
+        "Le trafic est trop rapide",
+        "Les adresses IP entrent en conflit"
+      ],
+      "reponse_correcte": "Si le routeur échoue, tous les périphériques perdent leur connectivité",
+      "explication": "Selon le document, lorsqu'un seul routeur est utilisé comme passerelle, sa défaillance isole tous les périphériques qui l'utilisent. C'est un point unique de défaillance (single point of failure) qui justifie l'utilisation de VRRP."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans une topologie STP, un switch a deux chemins possibles vers le Root Bridge : un lien de 1 Gbps (coût 4) et un lien de 100 Mbps (coût 19). Le Root Bridge est à une distance de 2 sauts via le lien 1 Gbps et 1 saut via le lien 100 Mbps. Quel port sera le Root Port ?",
+      "options": [
+        "Le port sur le lien 100 Mbps car il a moins de sauts",
+        "Le port sur le lien 1 Gbps car le coût total est plus faible (4 vs 19)",
+        "Les deux ports deviendront Root Ports",
+        "STP choisira aléatoirement"
+      ],
+      "reponse_correcte": "Le port sur le lien 1 Gbps car le coût total est plus faible (4 vs 19)",
+      "explication": "STP sélectionne le Root Port en fonction du Root Path Cost (RPC) le plus faible, pas du nombre de sauts. Le coût du lien 1 Gbps est 4 contre 19 pour le lien 100 Mbps. Même si le lien 100 Mbps a moins de sauts, son coût total est supérieur. Le port sur le lien 1 Gbps devient donc le Root Port."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Un administrateur configure VRRP avec deux routeurs : RouterA (priority 150, IP 10.1.1.1) et RouterB (priority 100, IP 10.1.1.2). L'adresse IP virtuelle est 10.1.1.254. Quel routeur deviendra Master et pourquoi ?",
+      "options": [
+        "RouterB car son adresse IP physique est plus élevée",
+        "RouterA car sa priorité (150) est supérieure à celle de RouterB (100)",
+        "RouterA car son adresse IP est 10.1.1.1 qui est plus proche de l'IP virtuelle",
+        "Les deux seront Master simultanément"
+      ],
+      "reponse_correcte": "RouterA car sa priorité (150) est supérieure à celle de RouterB (100)",
+      "explication": "En VRRP, le routeur avec la priorité la plus élevée devient Master. RouterA a une priorité de 150 contre 100 pour RouterB. L'adresse IP physique n'est utilisée comme critère de départage que si les priorités sont égales."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Quel est le temps total de convergence STP par défaut lorsqu'un port passe de l'état Blocking à Forwarding ?",
+      "options": [
+        "15 secondes",
+        "30 secondes",
+        "50 secondes (20s Blocking + 15s Listening + 15s Learning)",
+        "2 minutes"
+      ],
+      "reponse_correcte": "50 secondes (20s Blocking + 15s Listening + 15s Learning)",
+      "explication": "Par défaut, le temps de convergence STP est de 50 secondes : 20 secondes en état Blocking (Max Age), 15 secondes en Listening (Forward Delay), et 15 secondes en Learning (Forward Delay). Le port ne passe en Forwarding qu'après cette durée totale."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans VRRP, quel est le rôle du routeur Backup ?",
+      "options": [
+        "Transmettre le trafic normalement",
+        "Surveiller le Master et prendre le relais en cas de défaillance",
+        "Bloquer les paquets entrants",
+        "Configurer automatiquement les VLANs"
+      ],
+      "reponse_correcte": "Surveiller le Master et prendre le relais en cas de défaillance",
+      "explication": "Le routeur Backup en VRRP surveille le Master en écoutant les annonces VRRP périodiques. Si le Master ne répond plus (Master_Down_Interval expiré), le Backup prend le relais et devient le nouveau Master, assurant ainsi la continuité de service."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un réseau a trois switches interconnectés en triangle. Après l'élection STP, le lien entre Switch B et Switch C est bloqué. Si le lien entre le Root Bridge (Switch A) et Switch B tombe en panne, que se passe-t-il ?",
+      "options": [
+        "Le réseau reste inchangé, Switch B est isolé",
+        "STP recalcule la topologie et débloque le lien B-C pour maintenir la connectivité",
+        "Switch B devient automatiquement le nouveau Root Bridge",
+        "Tous les ports passent en état Blocking"
+      ],
+      "reponse_correcte": "STP recalcule la topologie et débloque le lien B-C pour maintenir la connectivité",
+      "explication": "STP est un protocole dynamique qui recalcule la topologie lorsqu'un changement est détecté (TCN - Topology Change Notification). Si le lien Root Bridge-Switch B tombe, STP détecte le changement, envoie des TCN, et recalcule les rôles de ports. Le lien précédemment bloqué entre B et C peut alors être débloqué pour maintenir la connectivité de B vers le reste du réseau."
+    }
+  ]
+}

@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { cn } from "@/lib/utils/cn";
-import { createContext, useContext, useState, useCallback } from "react";
-import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import { cn } from '@/lib/utils/cn';
+import { createContext, useContext, useState, useCallback } from 'react';
+import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
-type ToastType = "success" | "error" | "info";
+export type ToastType = 'success' | 'error' | 'info';
 
-interface Toast {
+export interface Toast {
   id: string;
   type: ToastType;
   message: string;
 }
 
-interface ToastContextValue {
+export interface ToastContextValue {
   toast: (type: ToastType, message: string) => void;
 }
 
@@ -20,7 +20,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function useToast() {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast must be used within ToastProvider");
+  if (!ctx) throw new Error('useToast must be used within ToastProvider');
   return ctx;
 }
 
@@ -47,17 +47,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              "flex items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg animate-fade-in",
+              'flex items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg animate-fade-in',
               {
-                "border-success/20 bg-background text-success": t.type === "success",
-                "border-error/20 bg-background text-error": t.type === "error",
-                "border-border bg-background text-foreground": t.type === "info",
-              },
+                'border-success/20 bg-background text-success':
+                  t.type === 'success',
+                'border-error/20 bg-background text-error': t.type === 'error',
+                'border-border bg-background text-foreground':
+                  t.type === 'info',
+              }
             )}
           >
-            {t.type === "success" && <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />}
-            {t.type === "error" && <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />}
-            {t.type === "info" && <Info className="h-4 w-4 shrink-0 mt-0.5" />}
+            {t.type === 'success' && (
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+            )}
+            {t.type === 'error' && (
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            )}
+            {t.type === 'info' && (
+              <Info className="h-4 w-4 shrink-0 mt-0.5" />
+            )}
             <span className="flex-1 text-foreground">{t.message}</span>
             <button
               onClick={() => dismiss(t.id)}

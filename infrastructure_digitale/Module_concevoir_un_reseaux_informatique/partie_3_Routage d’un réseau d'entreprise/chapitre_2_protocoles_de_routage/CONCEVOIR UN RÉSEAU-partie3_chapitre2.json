@@ -1,0 +1,652 @@
+{
+  "metadata": {
+    "source_file_context": "Partie3_Chapitre2_Protocoles_Routage.pdf - OFPPT CCNA Formation Partie 3",
+    "chapitre": "Chapitre 2",
+    "titre_chapitre": "Protocoles de Routage",
+    "partie": "Partie 3 - Mettre en œuvre le routage d'un réseau d'entreprise",
+    "total_content_blocks": 24,
+    "estimated_read_time_min": 20
+  },
+  "key_concepts_badges": [
+    "Détermination du chemin",
+    "Transmission de paquets IPv4",
+    "Composants d'un routeur",
+    "Table de routage",
+    "Configuration de base routeur",
+    "Système autonome",
+    "Domaine de diffusion",
+    "Préférence de routage",
+    "Métrique",
+    "Routage statique",
+    "Route par défaut",
+    "Modes Cisco"
+  ],
+  "learning_objectives": [
+    "Comprendre le processus de détermination du chemin par un routeur",
+    "Maîtriser les caractéristiques du protocole IPv4 : sans connexion, au mieux, indépendant des médias",
+    "Identifier les composants matériels et mémoire d'un routeur",
+    "Analyser la structure et le contenu d'une table de routage",
+    "Configurer un routeur en mode utilisateur, privilégié et configuration globale",
+    "Comprendre les concepts de système autonome, domaine de diffusion, préférence et métrique",
+    "Configurer et dépanner les routes statiques et la route par défaut"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_determination_chemin",
+      "type": "paragraph",
+      "section_context": "1 - Détermination du chemin",
+      "data": {
+        "text_content": "La couche réseau est responsable de la recherche du meilleur chemin. Les routeurs sont chargés de retrouver la bonne route pour acheminer les paquets de la source vers la destination. Le processus de détermination du chemin implique la consultation de la table de routage, la comparaison de l'adresse IP de destination avec les réseaux connus, et la sélection de l'interface de sortie appropriée."
+      }
+    },
+    {
+      "id": "block_determination_flowchart",
+      "type": "interactive_canvas",
+      "section_context": "1 - Détermination du chemin",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Processus de détermination du chemin par un routeur",
+        "code_content": "flowchart TD\n    A[Le paquet arrive sur l'interface] --> B[Recherche dans la table de routage pour une correspondance]\n    B --> C{L'IP de destination correspond au sous-réseau d'une interface directement connectée ?}\n    C -- Oui --> D[Vérifier le cache ARP<br/>ARP si nécessaire<br/>Transmettre à l'hôte sur le sous-réseau local]\n    C -- Non --> E{Réseau distant ?}\n    E -- Oui --> F[Encapsuler le cadre et avancer hors de la sortie interface avec le prochain saut]\n    E -- Non --> G{Passerelle de dernier recours disponible ?}\n    G -- Oui --> F\n    G -- Non --> H[Déposer le paquet et envoyer un ICMP retour au message à l'adresse IP source]"
+      }
+    },
+    {
+      "id": "block_determination_visual",
+      "type": "topology_placeholder",
+      "section_context": "1 - Détermination du chemin",
+      "data": {
+        "image_description": "Schéma montrant la détermination du chemin. Routeur R1 au centre avec trois interfaces : G0/0/0 vers 192.168.1.0/24, G0/0/1 vers 192.168.2.0/24, et G0/0/2 vers 192.168.3.0/24. Un paquet arrive avec destination 192.168.2.10. Le routeur consulte sa table de routage, trouve que 192.168.2.0/24 est directement connecté via G0/0/1, et transmet le paquet vers cette interface.",
+        "suggested_mermaid_fallback": "graph TD\n    R1[Routeur R1] -->|G0/0/0| N1[192.168.1.0/24]\n    R1 -->|G0/0/1| N2[192.168.2.0/24]\n    R1 -->|G0/0/2| N3[192.168.3.0/24]\n    PA[Paquet<br/>Dest: 192.168.2.10] --> R1\n    R1 -->|Forward via G0/0/1| N2\n    style R1 fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_ipv4_caracteristiques",
+      "type": "paragraph",
+      "section_context": "1.1 - Transmission de paquets IPv4",
+      "data": {
+        "text_content": "Le protocole IPv4 présente trois caractéristiques fondamentales : (1) Sans connexion - aucune connexion n'est établie avant l'envoi des paquets, chaque paquet est traité indépendamment. (2) Au mieux (best-effort) - aucune garantie de livraison, d'ordre ou d'intégrité. (3) Indépendant des médias - fonctionne sur n'importe quel support physique (Ethernet, Wi-Fi, fibre, etc.)."
+      }
+    },
+    {
+      "id": "block_ipv4_caracteristiques_table",
+      "type": "table",
+      "section_context": "1.1 - Transmission de paquets IPv4",
+      "data": {
+        "title": "Caractéristiques du protocole IPv4",
+        "headers": [
+          "Caractéristique",
+          "Description",
+          "Impact"
+        ],
+        "rows": [
+          [
+            "Sans connexion",
+            "Aucune connexion préalable n'est établie",
+            "Chaque paquet est traité indépendamment, pas d'état de session"
+          ],
+          [
+            "Au mieux (Best-effort)",
+            "Aucune garantie de livraison",
+            "Les paquets peuvent être perdus, dupliqués ou arrivés dans le désordre"
+          ],
+          [
+            "Indépendant des médias",
+            "Fonctionne sur tout support physique",
+            "Flexibilité maximale, abstraction de la couche physique"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_composants_routeur",
+      "type": "paragraph",
+      "section_context": "1.2 - Composants d'un routeur",
+      "data": {
+        "text_content": "Un routeur est un ordinateur spécialisé dont le matériel est optimisé pour fournir des services de routage et de commutation. Ses composants principaux incluent : le CPU (processeur), la RAM (mémoire vive), la ROM (mémoire morte), la NVRAM (mémoire non volatile), la Flash (mémoire flash), et les interfaces réseau. Chaque composant a un rôle spécifique dans le fonctionnement du routeur."
+      }
+    },
+    {
+      "id": "block_composants_table",
+      "type": "table",
+      "section_context": "1.2 - Composants d'un routeur",
+      "data": {
+        "title": "Composants matériels et mémoire d'un routeur",
+        "headers": [
+          "Composant",
+          "Fonction",
+          "Contenu"
+        ],
+        "rows": [
+          [
+            "CPU",
+            "Exécute les instructions du système d'exploitation",
+            "Instructions, traitement des paquets"
+          ],
+          [
+            "RAM",
+            "Mémoire volatile, stockage temporaire",
+            "Running-config, tables de routage, cache ARP, buffers"
+          ],
+          [
+            "ROM",
+            "Mémoire en lecture seule",
+            "Bootstrap, ROMmon, logiciel de diagnostic"
+          ],
+          [
+            "NVRAM",
+            "Mémoire non volatile, conserve la configuration",
+            "Startup-config (configuration de démarrage)"
+          ],
+          [
+            "Flash",
+            "Mémoire de stockage persistante",
+            "IOS (système d'exploitation), fichiers de configuration"
+          ],
+          [
+            "Interfaces",
+            "Connexion physique au réseau",
+            "Ports Ethernet, Serial, Console, AUX"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_composants_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Composants d'un routeur",
+      "data": {
+        "image_description": "Schéma des composants d'un routeur. Au centre : CPU. Autour : RAM, ROM, NVRAM, Flash, et Interfaces. Chaque composant est relié au CPU par des bus. Les interfaces sont connectées au réseau externe. Les flèches montrent les flux de données entre les composants.",
+        "suggested_mermaid_fallback": "graph TD\n    CPU[CPU] --> RAM[RAM]\n    CPU --> ROM[ROM]\n    CPU --> NVRAM[NVRAM]\n    CPU --> FLASH[Flash]\n    CPU --> INT[Interfaces]\n    INT --> NET[Réseau]\n    style CPU fill:#e74c3c,color:#fff\n    style RAM fill:#3498db,color:#fff\n    style FLASH fill:#2ecc71,color:#fff"
+      }
+    },
+    {
+      "id": "block_table_routage",
+      "type": "paragraph",
+      "section_context": "1.3 - Table de routage",
+      "data": {
+        "text_content": "La table de routage est un fichier de données stocké dans la RAM qui contient des informations sur les routes vers les réseaux de destination. Elle est utilisée pour déterminer le meilleur chemin pour les paquets. Chaque entrée contient : le réseau de destination, le masque de sous-réseau, la passerelle (next hop), l'interface de sortie, la métrique et la préférence."
+      }
+    },
+    {
+      "id": "block_table_routage_exemple",
+      "type": "cli_terminal",
+      "section_context": "1.3 - Table de routage",
+      "data": {
+        "system": "cisco",
+        "title": "Exemple de table de routage Cisco",
+        "commands": [
+          "R1# show ip route",
+          "Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP",
+          "       D - EIGRP, EX - EIGRP external, O - OSPF",
+          "",
+          "Gateway of last resort is not set",
+          "",
+          "C    192.168.1.0/24 is directly connected, GigabitEthernet0/0/0",
+          "C    192.168.2.0/24 is directly connected, GigabitEthernet0/0/1",
+          "S    10.0.0.0/8 [1/0] via 192.168.2.1",
+          "O    172.16.0.0/16 [110/2] via 192.168.2.2, 00:00:15, GigabitEthernet0/0/1"
+        ]
+      }
+    },
+    {
+      "id": "block_table_routage_codes",
+      "type": "table",
+      "section_context": "1.3 - Table de routage",
+      "data": {
+        "title": "Codes de source des routes dans la table de routage Cisco",
+        "headers": [
+          "Code",
+          "Signification",
+          "Type"
+        ],
+        "rows": [
+          [
+            "C",
+            "Connected (directement connecté)",
+            "Direct"
+          ],
+          [
+            "S",
+            "Static (route statique)",
+            "Statique"
+          ],
+          [
+            "R",
+            "RIP (Routing Information Protocol)",
+            "Dynamique"
+          ],
+          [
+            "D",
+            "EIGRP (Enhanced Interior Gateway Routing Protocol)",
+            "Dynamique"
+          ],
+          [
+            "O",
+            "OSPF (Open Shortest Path First)",
+            "Dynamique"
+          ],
+          [
+            "B",
+            "BGP (Border Gateway Protocol)",
+            "Dynamique"
+          ],
+          [
+            "i",
+            "IS-IS (Intermediate System to Intermediate System)",
+            "Dynamique"
+          ],
+          [
+            "L",
+            "Local (interface locale)",
+            "Direct"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_modes_cisco",
+      "type": "paragraph",
+      "section_context": "1.4 - Configuration de base d'un routeur",
+      "data": {
+        "text_content": "La configuration d'un routeur Cisco se fait via une interface en ligne de commande (CLI) avec trois modes principaux : le mode utilisateur (User EXEC) avec le prompt Router>, le mode privilégié (Privileged EXEC) avec le prompt Router#, et le mode de configuration globale (Global Configuration) avec le prompt Router(config)#."
+      }
+    },
+    {
+      "id": "block_modes_cisco_cli",
+      "type": "cli_terminal",
+      "section_context": "1.4 - Configuration de base d'un routeur",
+      "data": {
+        "system": "cisco",
+        "title": "Modes de configuration Cisco IOS",
+        "commands": [
+          "Router> enable",
+          "Router# configure terminal",
+          "Router(config)# hostname R1",
+          "R1(config)# interface gigabitEthernet 0/0/0",
+          "R1(config-if)# ip address 192.168.1.1 255.255.255.0",
+          "R1(config-if)# no shutdown",
+          "R1(config-if)# exit",
+          "R1(config)# exit",
+          "R1# copy running-config startup-config"
+        ]
+      }
+    },
+    {
+      "id": "block_modes_cisco_table",
+      "type": "table",
+      "section_context": "1.4 - Configuration de base d'un routeur",
+      "data": {
+        "title": "Modes de configuration Cisco IOS",
+        "headers": [
+          "Mode",
+          "Prompt",
+          "Accès",
+          "Commandes disponibles"
+        ],
+        "rows": [
+          [
+            "User EXEC",
+            "Router>",
+            "Accès limité, lecture seule",
+            "show limité, ping, telnet"
+          ],
+          [
+            "Privileged EXEC",
+            "Router#",
+            "Accès complet, lecture/écriture",
+            "Toutes les commandes show, debug, copy"
+          ],
+          [
+            "Global Configuration",
+            "Router(config)#",
+            "Configuration globale du routeur",
+            "hostname, enable secret, ip route"
+          ],
+          [
+            "Interface Configuration",
+            "Router(config-if)#",
+            "Configuration d'une interface",
+            "ip address, no shutdown, description"
+          ],
+          [
+            "Line Configuration",
+            "Router(config-line)#",
+            "Configuration des lignes",
+            "password, login, transport"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_systeme_autonome",
+      "type": "paragraph",
+      "section_context": "1.5 - Concepts de routage",
+      "data": {
+        "text_content": "Un système autonome (AS - Autonomous System) est un ensemble de réseaux sous une administration unique partageant une politique de routage commune. Les AS sont identifiés par un numéro ASN (Autonomous System Number). Les protocoles de routage intérieurs (IGP) comme OSPF et EIGRP fonctionnent à l'intérieur d'un AS, tandis que les protocoles extérieurs (EGP) comme BGP fonctionnent entre AS."
+      }
+    },
+    {
+      "id": "block_systeme_autonome_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.5 - Concepts de routage",
+      "data": {
+        "image_description": "Schéma montrant deux systèmes autonomes. AS 100 contient trois routeurs interconnectés avec des routes internes (IGP). AS 200 contient trois routeurs interconnectés. Les deux AS sont reliés par un lien BGP entre leurs routeurs de bordure (BGP peers). Les flèches montrent le routage interne (IGP) et le routage externe (EGP/BGP).",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph AS100[AS 100]\n        R1[Router 1] --- R2[Router 2]\n        R2 --- R3[Router 3]\n        R1 --- R3\n    end\n    subgraph AS200[AS 200]\n        R4[Router 4] --- R5[Router 5]\n        R5 --- R6[Router 6]\n        R4 --- R6\n    end\n    R3 <-->|BGP| R4\n    style AS100 fill:#d4e6f1\n    style AS200 fill:#fdebd0"
+      }
+    },
+    {
+      "id": "block_domaine_diffusion",
+      "type": "paragraph",
+      "section_context": "1.5 - Concepts de routage",
+      "data": {
+        "text_content": "Le domaine de diffusion (Broadcast Domain) est un segment logique du réseau où les trames de broadcast sont propagées. Dans un réseau de routeurs, chaque interface représente un domaine de diffusion distinct. Les routeurs ne transmettent pas les broadcasts d'une interface à une autre, ce qui limite la propagation des tempêtes de broadcast."
+      }
+    },
+    {
+      "id": "block_preference_metrique",
+      "type": "table",
+      "section_context": "1.5 - Concepts de routage",
+      "data": {
+        "title": "Préférence et métrique en routage",
+        "headers": [
+          "Concept",
+          "Définition",
+          "Usage"
+        ],
+        "rows": [
+          [
+            "Préférence (Administrative Distance)",
+            "Valeur indiquant la fiabilité d'une source de route (0-255, plus faible = plus fiable)",
+            "Choisir entre routes statiques et dynamiques vers le même réseau"
+          ],
+          [
+            "Métrique (Metric)",
+            "Valeur calculée pour évaluer la qualité d'un chemin (coût, distance, bande passante)",
+            "Choisir le meilleur chemin parmi les routes de même source"
+          ],
+          [
+            "Route par défaut",
+            "Route 0.0.0.0/0 utilisée quand aucune route spécifique ne correspond",
+            "Acheminer le trafic vers Internet ou un réseau inconnu"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_preference_table",
+      "type": "table",
+      "section_context": "1.5 - Concepts de routage",
+      "data": {
+        "title": "Distances administratives par défaut (Cisco)",
+        "headers": [
+          "Source de route",
+          "Distance administrative"
+        ],
+        "rows": [
+          [
+            "Interface directement connectée",
+            "0"
+          ],
+          [
+            "Route statique (next hop spécifié)",
+            "1"
+          ],
+          [
+            "EIGRP (route interne)",
+            "90"
+          ],
+          [
+            "OSPF",
+            "110"
+          ],
+          [
+            "IS-IS",
+            "115"
+          ],
+          [
+            "RIP",
+            "120"
+          ],
+          [
+            "EIGRP (route externe)",
+            "170"
+          ],
+          [
+            "Inconnue/inaccessible",
+            "255"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_routage_statique",
+      "type": "paragraph",
+      "section_context": "1.6 - Routage statique",
+      "data": {
+        "text_content": "Le routage statique est une méthode de routage où l'administrateur configure manuellement les routes dans la table de routage. Il est simple à configurer, ne consomme pas de bande passante pour les mises à jour, et offre une sécurité accrue. Cependant, il ne s'adapte pas automatiquement aux changements de topologie et est difficile à maintenir dans les grands réseaux."
+      }
+    },
+    {
+      "id": "block_routage_statique_cli",
+      "type": "cli_terminal",
+      "section_context": "1.6 - Routage statique",
+      "data": {
+        "system": "cisco",
+        "title": "Configuration de routes statiques",
+        "commands": [
+          "R1(config)# ip route 10.0.0.0 255.0.0.0 192.168.2.1",
+          "R1(config)# ip route 172.16.0.0 255.255.0.0 192.168.2.2",
+          "R1(config)# ip route 0.0.0.0 0.0.0.0 192.168.2.1",
+          "R1# show ip route static",
+          "S    10.0.0.0/8 [1/0] via 192.168.2.1",
+          "S    172.16.0.0/16 [1/0] via 192.168.2.2",
+          "S*   0.0.0.0/0 [1/0] via 192.168.2.1"
+        ]
+      }
+    },
+    {
+      "id": "block_routage_statique_syntaxe",
+      "type": "alert_tip",
+      "section_context": "1.6 - Routage statique",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Syntaxe de la route statique",
+        "text_content": "La syntaxe Cisco est : ip route [réseau destination] [masque] [next-hop | interface de sortie]. La route par défaut utilise 0.0.0.0/0 comme réseau destination. Le S* dans la table de routage indique une route statique par défaut (gateway of last resort)."
+      }
+    },
+    {
+      "id": "block_routage_dynamique",
+      "type": "paragraph",
+      "section_context": "1.7 - Routage dynamique",
+      "data": {
+        "text_content": "Le routage dynamique utilise des protocoles pour échanger automatiquement les informations de routage entre les routeurs. Les protocoles de routage dynamique s'adaptent aux changements de topologie, détectent les liens défaillants et recalculent les chemins optimaux. Les principaux protocoles sont : RIP (distance-vector), OSPF (link-state), EIGRP (hybride), et BGP (path-vector)."
+      }
+    },
+    {
+      "id": "block_routage_dynamique_table",
+      "type": "table",
+      "section_context": "1.7 - Routage dynamique",
+      "data": {
+        "title": "Comparaison des protocoles de routage dynamique",
+        "headers": [
+          "Protocole",
+          "Type",
+          "Métrique",
+          "Convergence",
+          "Usage"
+        ],
+        "rows": [
+          [
+            "RIP",
+            "Distance-vector",
+            "Nombre de sauts (max 15)",
+            "Lente",
+            "Petits réseaux"
+          ],
+          [
+            "OSPF",
+            "Link-state",
+            "Coût (bande passante)",
+            "Rapide",
+            "Réseaux d'entreprise"
+          ],
+          [
+            "EIGRP",
+            "Hybride",
+            "Métrique composite",
+            "Très rapide",
+            "Réseaux Cisco"
+          ],
+          [
+            "BGP",
+            "Path-vector",
+            "Attributs de chemin",
+            "Lente",
+            "Internet, inter-AS"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle est la caractéristique fondamentale d'IPv4 qui signifie qu'aucune connexion n'est établie avant l'envoi des paquets ?",
+      "options": [
+        "Au mieux (Best-effort)",
+        "Sans connexion (Connectionless)",
+        "Indépendant des médias",
+        "Orienté connexion"
+      ],
+      "reponse_correcte": "Sans connexion (Connectionless)",
+      "explication": "IPv4 est sans connexion (connectionless), ce qui signifie qu'aucune connexion préalable n'est établie entre la source et la destination avant l'envoi des paquets. Chaque paquet est traité indépendamment."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel composant d'un routeur Cisco conserve la configuration de démarrage (startup-config) ?",
+      "options": [
+        "RAM",
+        "ROM",
+        "NVRAM",
+        "Flash"
+      ],
+      "reponse_correcte": "NVRAM",
+      "explication": "La NVRAM (Non-Volatile RAM) conserve la configuration de démarrage (startup-config) même lorsque le routeur est éteint. La RAM contient la running-config (configuration active), la ROM contient le bootstrap, et la Flash contient l'IOS."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans la table de routage Cisco, que signifie le code 'C' ?",
+      "options": [
+        "Route statique",
+        "Route connectée (directement connectée)",
+        "Route OSPF",
+        "Route BGP"
+      ],
+      "reponse_correcte": "Route connectée (directement connectée)",
+      "explication": "Le code 'C' dans la table de routage Cisco signifie 'Connected' (directement connectée). Cela indique que le réseau est directement accessible via une interface physique du routeur."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la distance administrative d'une route statique avec next-hop spécifié ?",
+      "options": [
+        "0",
+        "1",
+        "90",
+        "110"
+      ],
+      "reponse_correcte": "1",
+      "explication": "La distance administrative d'une route statique avec next-hop spécifié est 1. Une interface directement connectée a une distance de 0, EIGRP interne a 90, et OSPF a 110. Plus la distance est faible, plus la route est préférée."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel est le rôle de la route par défaut (0.0.0.0/0) dans un routeur ?",
+      "options": [
+        "Bloquer tout le trafic entrant",
+        "Acheminer le trafic vers une destination spécifique",
+        "Acheminer le trafic vers Internet ou tout réseau non connu",
+        "Créer une boucle de routage"
+      ],
+      "reponse_correcte": "Acheminer le trafic vers Internet ou tout réseau non connu",
+      "explication": "La route par défaut (0.0.0.0/0) est utilisée lorsqu'aucune route spécifique ne correspond à l'adresse de destination. Elle sert de 'passerelle de dernier recours' (gateway of last resort) pour acheminer le trafic vers Internet ou tout réseau non répertorié dans la table de routage."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un routeur reçoit un paquet destiné à 10.0.0.50. Sa table de routage contient : C 192.168.1.0/24, S 10.0.0.0/8 via 192.168.1.1, et S* 0.0.0.0/0 via 192.168.1.2. Quel chemin le routeur choisira-t-il ?",
+      "options": [
+        "La route par défaut 0.0.0.0/0 via 192.168.1.2",
+        "La route statique 10.0.0.0/8 via 192.168.1.1",
+        "La route connectée 192.168.1.0/24",
+        "Il déposera le paquet"
+      ],
+      "reponse_correcte": "La route statique 10.0.0.0/8 via 192.168.1.1",
+      "explication": "Le routeur choisit la route avec le préfixe le plus spécifique (longest prefix match). 10.0.0.50 correspond à 10.0.0.0/8 (préfixe /8) qui est plus spécifique que 0.0.0.0/0 (préfixe /0). La route statique 10.0.0.0/8 sera donc sélectionnée."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Un administrateur configure un routeur avec la commande : ip route 172.16.0.0 255.255.0.0 192.168.1.1. Quelle est la signification de cette commande ?",
+      "options": [
+        "Attribuer l'adresse IP 172.16.0.0 à l'interface",
+        "Créer une route statique vers le réseau 172.16.0.0/16 via le next-hop 192.168.1.1",
+        "Configurer une route par défaut",
+        "Activer le routage dynamique OSPF"
+      ],
+      "reponse_correcte": "Créer une route statique vers le réseau 172.16.0.0/16 via le next-hop 192.168.1.1",
+      "explication": "La commande 'ip route 172.16.0.0 255.255.0.0 192.168.1.1' crée une route statique. Le réseau de destination est 172.16.0.0/16, le masque est 255.255.0.0, et le next-hop (passerelle suivante) est 192.168.1.1. C'est la syntaxe standard pour une route statique Cisco."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Quelle est la différence entre la distance administrative et la métrique dans le contexte du routage ?",
+      "options": [
+        "Ce sont des synonymes",
+        "La distance administrative compare les sources de routes, la métrique compare les chemins d'une même source",
+        "La distance administrative est utilisée par OSPF, la métrique par RIP",
+        "La métrique est statique, la distance administrative est dynamique"
+      ],
+      "reponse_correcte": "La distance administrative compare les sources de routes, la métrique compare les chemins d'une même source",
+      "explication": "La distance administrative (préférence) est utilisée pour choisir entre routes provenant de différentes sources (ex: statique vs OSPF). La métrique est utilisée pour choisir le meilleur chemin parmi les routes de même source (ex: deux chemins OSPF vers le même réseau)."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans quel mode de configuration Cisco peut-on modifier le nom d'hôte (hostname) du routeur ?",
+      "options": [
+        "Mode User EXEC (Router>)",
+        "Mode Privileged EXEC (Router#)",
+        "Mode Global Configuration (Router(config)#)",
+        "Mode Interface Configuration (Router(config-if)#)"
+      ],
+      "reponse_correcte": "Mode Global Configuration (Router(config)#)",
+      "explication": "Le nom d'hôte (hostname) est une configuration globale du routeur. Elle se fait dans le mode Global Configuration avec le prompt 'Router(config)#'. La commande est 'hostname R1'."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un réseau d'entreprise utilise à la fois des routes statiques et OSPF. Une route statique et une route OSPF pointent vers le même réseau 10.0.0.0/8. Quelle route sera installée dans la table de routage et pourquoi ?",
+      "options": [
+        "La route OSPF car elle est dynamique",
+        "La route statique car sa distance administrative (1) est inférieure à celle d'OSPF (110)",
+        "Les deux routes seront installées",
+        "Le routeur choisira aléatoirement"
+      ],
+      "reponse_correcte": "La route statique car sa distance administrative (1) est inférieure à celle d'OSPF (110)",
+      "explication": "Le routeur sélectionne la route avec la distance administrative la plus faible. La route statique a une distance de 1, tandis qu'OSPF a une distance de 110. La route statique est donc considérée comme plus fiable et sera installée dans la table de routage."
+    }
+  ]
+}

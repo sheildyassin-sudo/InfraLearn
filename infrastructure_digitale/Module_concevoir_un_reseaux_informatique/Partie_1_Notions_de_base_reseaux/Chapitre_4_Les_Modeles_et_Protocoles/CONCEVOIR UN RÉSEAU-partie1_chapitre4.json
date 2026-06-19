@@ -1,0 +1,720 @@
+{
+  "metadata": {
+    "source_file_context": "Partie1_Chapitre_4(1).pdf - OFPPT CCNA Formation",
+    "chapitre": "Chapitre 4",
+    "titre_chapitre": "Les Modèles et les Protocoles",
+    "total_content_blocks": 29,
+    "estimated_read_time_min": 24
+  },
+  "key_concepts_badges": [
+    "Modèle OSI 7 couches",
+    "Modèle TCP/IP 4 couches",
+    "Encapsulation/Désencapsulation",
+    "TCP vs UDP",
+    "Three-Way Handshake",
+    "Contrôle de flux TCP",
+    "Ports bien connus",
+    "Comparaison OSI/TCP-IP"
+  ],
+  "learning_objectives": [
+    "Maîtriser les 7 couches du modèle OSI et leurs fonctions respectives",
+    "Comprendre le processus d'encapsulation et de désencapsulation des données",
+    "Distinguer les protocoles TCP (orienté connexion) et UDP (sans connexion)",
+    "Analyser le mécanisme du three-way handshake et de la fermeture de session TCP",
+    "Identifier les ports bien connus des principaux services réseau",
+    "Comparer les modèles OSI et TCP/IP et identifier leurs différences fondamentales"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_osi_intro",
+      "type": "paragraph",
+      "section_context": "4.1 - Modèle OSI et ses couches",
+      "data": {
+        "text_content": "Le modèle OSI (Open Systems Interconnection) est un modèle de référence à 7 couches développé par l'ISO pour standardiser les communications réseau. Chaque couche possède des fonctions spécifiques et communique avec les couches adjacentes via des interfaces bien définies."
+      }
+    },
+    {
+      "id": "block_osi_layers",
+      "type": "table",
+      "section_context": "4.1 - Modèle OSI et ses couches",
+      "data": {
+        "title": "Les 7 couches du modèle OSI",
+        "headers": [
+          "Couche",
+          "Nom",
+          "Fonction principale",
+          "PDU (Unité de données)"
+        ],
+        "rows": [
+          [
+            "7",
+            "Application",
+            "Fourniture de communications entre les applications",
+            "Données (Data)"
+          ],
+          [
+            "6",
+            "Présentation",
+            "Mise en forme des données, cryptage/décryptage, compression",
+            "Données (Data)"
+          ],
+          [
+            "5",
+            "Session",
+            "Établir, entretenir et gérer les sessions entre applications",
+            "Données (Data)"
+          ],
+          [
+            "4",
+            "Transport",
+            "Établir, entretenir et gérer la connexion de bout en bout",
+            "Segment"
+          ],
+          [
+            "3",
+            "Réseau",
+            "Adressage et routage des paquets",
+            "Paquet"
+          ],
+          [
+            "2",
+            "Liaison de données",
+            "Fourniture d'un lien moyen d'accès et gestion des liens",
+            "Trame"
+          ],
+          [
+            "1",
+            "Physique",
+            "Transmission du débit de bits sur le support",
+            "Bits"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_osi_visual",
+      "type": "interactive_canvas",
+      "section_context": "4.1 - Modèle OSI et ses couches",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Architecture du modèle OSI",
+        "code_content": "graph TD\n    C7[7 - Application<br/>Data]\n    C6[6 - Présentation<br/>Data]\n    C5[5 - Session<br/>Data]\n    C4[4 - Transport<br/>Segment]\n    C3[3 - Réseau<br/>Paquet]\n    C2[2 - Liaison de données<br/>Trame]\n    C1[1 - Physique<br/>Bits]\n    C7 --> C6\n    C6 --> C5\n    C5 --> C4\n    C4 --> C3\n    C3 --> C2\n    C2 --> C1\n    style C7 fill:#e74c3c,color:#fff\n    style C6 fill:#e74c3c,color:#fff\n    style C5 fill:#e74c3c,color:#fff\n    style C4 fill:#e74c3c,color:#fff\n    style C3 fill:#e74c3c,color:#fff\n    style C2 fill:#95a5a6,color:#fff\n    style C1 fill:#95a5a6,color:#fff"
+      }
+    },
+    {
+      "id": "block_encapsulation",
+      "type": "paragraph",
+      "section_context": "4.1.1 - Encapsulation",
+      "data": {
+        "text_content": "L'encapsulation est le processus par lequel les données traversent les couches du modèle OSI de haut en bas. À chaque couche, un en-tête (et parfois une queue) est ajouté aux données reçues de la couche supérieure. La couche application génère des données brutes, la couche transport ajoute un en-tête de segment, la couche réseau ajoute un en-tête de paquet IP, la couche liaison ajoute un en-tête et une queue de trame, et la couche physique transmet les bits sur le support."
+      }
+    },
+    {
+      "id": "block_encapsulation_visual",
+      "type": "topology_placeholder",
+      "section_context": "4.1.1 - Encapsulation",
+      "data": {
+        "image_description": "Diagramme montrant le processus d'encapsulation à travers les 7 couches OSI. À droite, des blocs illustrent l'évolution des données : Couche 7-5 (Application, Présentation, Session) = bloc 'Data' simple. Couche 4 (Transport) = en-tête ajouté + Data. Couche 3 (Réseau) = en-tête plus grand + Data. Couche 2 (Liaison) = en-tête + Data + Trailer. Couche 1 (Physique) = signal électrique représenté par une onde carrée.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Application<br/>Data] --> B[Transport<br/>Header + Data]\n    B --> C[Réseau<br/>IP Header + Segment]\n    C --> D[Liaison<br/>Frame Header + Packet + FCS]\n    D --> E[Physique<br/>Bits 010101...]\n    style A fill:#3498db,color:#fff\n    style B fill:#3498db,color:#fff\n    style C fill:#3498db,color:#fff\n    style D fill:#3498db,color:#fff\n    style E fill:#2c3e50,color:#fff"
+      }
+    },
+    {
+      "id": "block_couche_app",
+      "type": "table",
+      "section_context": "4.1.2 - Couche Application OSI",
+      "data": {
+        "title": "Couches hautes OSI et services associés",
+        "headers": [
+          "Couche OSI",
+          "Fonction",
+          "Protocoles/Services"
+        ],
+        "rows": [
+          [
+            "Application (7)",
+            "Services applicatifs au plus proche des utilisateurs",
+            "DNS, DHCP, HTTP, FTP, SMTP, Telnet"
+          ],
+          [
+            "Présentation (6)",
+            "Encode, chiffre, compresse les données utiles",
+            "SSL/TLS, JPEG, MPEG, ASCII, EBCDIC"
+          ],
+          [
+            "Session (5)",
+            "Établit des sessions entre des applications",
+            "NetBIOS, RPC, PPTP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_tcp_intro",
+      "type": "paragraph",
+      "section_context": "4.2 - Modèle TCP/IP et ses couches",
+      "data": {
+        "text_content": "Le protocole TCP (Transmission Control Protocol) est un protocole orienté connexion de la couche transport. Une connexion est établie avant l'envoi des données, garantissant une livraison fiable, ordonnée et sans perte. Les ports représentent des services spécifiques sur un hôte."
+      }
+    },
+    {
+      "id": "block_tcp_ports",
+      "type": "table",
+      "section_context": "4.2.1 - Ports TCP bien connus",
+      "data": {
+        "title": "Principaux ports TCP et leurs services",
+        "headers": [
+          "Protocole",
+          "Port",
+          "Description"
+        ],
+        "rows": [
+          [
+            "FTP (File Transfer Protocol)",
+            "20-21",
+            "Transfert de fichiers (données et contrôle)"
+          ],
+          [
+            "SSH (Secure Shell)",
+            "22",
+            "Connexion sécurisée à distance"
+          ],
+          [
+            "Telnet",
+            "23",
+            "Connexion terminal non sécurisée"
+          ],
+          [
+            "SMTP (Simple Mail Transfer Protocol)",
+            "25",
+            "Envoi de courriels"
+          ],
+          [
+            "DNS (Domain Name System)",
+            "53",
+            "Résolution de noms de domaine"
+          ],
+          [
+            "HTTP (HyperText Transfer Protocol)",
+            "80",
+            "Navigation Web"
+          ],
+          [
+            "HTTPS (HTTP Secure)",
+            "443",
+            "Navigation Web sécurisée"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_tcp_header",
+      "type": "topology_placeholder",
+      "section_context": "4.2.2 - En-tête TCP",
+      "data": {
+        "image_description": "Diagramme détaillé de l'en-tête TCP (20 bytes minimum). L'en-tête contient : Source Port (16 bits), Destination Port (16 bits), Sequence Number (32 bits), Acknowledge Number (32 bits), Header Length (4 bits), Reserved (6 bits), Flags (6 bits : NS, CWR, ECE, URG, ACK, PSH, RST, SYN, FIN), Window (16 bits), Checksum (16 bits), Urgent Pointer (16 bits), Options (variable), Padding. Les flags SYN, ACK et FIN sont essentiels pour l'établissement et la fermeture de connexion.",
+        "suggested_mermaid_fallback": "graph TD\n    A[En-tête TCP<br/>20+ bytes] --> B[Source Port 16b]\n    A --> C[Destination Port 16b]\n    A --> D[Sequence Number 32b]\n    A --> E[Acknowledge Number 32b]\n    A --> F[Header Length 4b]\n    A --> G[Flags 9b<br/>SYN ACK FIN RST PSH URG]\n    A --> H[Window 16b]\n    A --> I[Checksum 16b]\n    A --> J[Urgent Pointer 16b]\n    A --> K[Options + Padding]"
+      }
+    },
+    {
+      "id": "block_tcp_handshake",
+      "type": "paragraph",
+      "section_context": "4.2.3 - Établissement de session TCP",
+      "data": {
+        "text_content": "L'établissement d'une connexion TCP se fait via le three-way handshake (poignée de main en trois étapes). Ce mécanisme garantit que les deux hôtes sont prêts à communiquer et synchronise les numéros de séquence."
+      }
+    },
+    {
+      "id": "block_tcp_handshake_visual",
+      "type": "interactive_canvas",
+      "section_context": "4.2.3 - Établissement de session TCP",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Three-Way Handshake TCP",
+        "code_content": "sequenceDiagram\n    participant HA as Host A\n    participant SA as Server A\n    HA->>SA: 1. Send SYN (seq=a, CTL=SYN)\n    SA->>HA: 2. Send SYN,ACK (seq=b, ack=a+1, CTL=SYN,ACK)\n    HA->>SA: 3. Send ACK (seq=a+1, ack=b+1, CTL=ACK)\n    Note over HA,SA: Connexion établie - État ESTABLISHED"
+      }
+    },
+    {
+      "id": "block_tcp_handshake_detail",
+      "type": "alert_tip",
+      "section_context": "4.2.3 - Établissement de session TCP",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Détail du Three-Way Handshake",
+        "text_content": "Étape 1 : Host A envoie un segment SYN avec son numéro de séquence initial (seq=a). Étape 2 : Server A répond avec SYN+ACK, son propre numéro de séquence (seq=b) et acquitte le SYN reçu (ack=a+1). Étape 3 : Host A acquitte le SYN de Server A (ack=b+1) et la connexion est établie. Les numéros de séquence garantissent l'ordre et la fiabilité de la transmission."
+      }
+    },
+    {
+      "id": "block_tcp_transmission",
+      "type": "paragraph",
+      "section_context": "4.2.4 - Processus de transmission TCP",
+      "data": {
+        "text_content": "TCP garantit la livraison fiable des données grâce à plusieurs mécanismes : numérotation des segments (Sequence Number), accusés de réception (Acknowledgment), retransmission des segments perdus, et détection des erreurs via le checksum. Si un segment est perdu en transit, le destinataire n'envoie pas d'ACK et l'émetteur le retransmet après expiration du temporisateur."
+      }
+    },
+    {
+      "id": "block_tcp_retransmission",
+      "type": "topology_placeholder",
+      "section_context": "4.2.4 - Processus de transmission TCP",
+      "data": {
+        "image_description": "Diagramme de séquence montrant la retransmission TCP. Host A envoie les segments 1, 2, 3. Server A acquitte avec Acknowledge 4. Host A envoie les segments 4, 5, 6 mais le segment 5 est perdu (croix rouge). Server A renvoie Acknowledge 4 (indiquant qu'il attend le segment 4). Host A retransmet les segments 4, 5, 6. Server A acquitte avec Acknowledge 7.",
+        "suggested_mermaid_fallback": "sequenceDiagram\n    participant HA as Host A\n    participant SA as Server A\n    HA->>SA: Send segments 1,2,3\n    SA->>HA: Acknowledge 4\n    HA->>SA: Send 4,5,6\n    Note right of HA: Segment 5 perdu\n    SA->>HA: Acknowledge 4 (dup ACK)\n    HA->>SA: Retransmit 4,5,6\n    SA->>HA: Acknowledge 7"
+      }
+    },
+    {
+      "id": "block_tcp_flow_control",
+      "type": "paragraph",
+      "section_context": "4.2.5 - Contrôle de flux TCP",
+      "data": {
+        "text_content": "Le contrôle de flux TCP utilise le mécanisme de fenêtre glissante (sliding window). Le champ Window de l'en-tête TCP indique la quantité de données que le récepteur est capable d'accepter. Cela évite la saturation du récepteur. Si la fenêtre diminue, l'émetteur ralentit son débit. Si la fenêtre augmente, l'émetteur peut accélérer."
+      }
+    },
+    {
+      "id": "block_tcp_window",
+      "type": "topology_placeholder",
+      "section_context": "4.2.5 - Contrôle de flux TCP",
+      "data": {
+        "image_description": "Diagramme de séquence illustrant le contrôle de flux par fenêtre glissante. Host A envoie deux segments de length 1024 avec window 4096. Server A répond avec ack 2049 et window 2048 (la fenêtre a diminué). Host A envoie deux autres segments de length 1024 avec window 4096. Server A répond avec ack 4097 et window 2048. Host A envoie deux derniers segments. Cela montre l'adaptation du débit selon la capacité du récepteur.",
+        "suggested_mermaid_fallback": "sequenceDiagram\n    participant HA as Host A\n    participant SA as Server A\n    HA->>SA: length 1024, window 4096\n    HA->>SA: length 1024, window 4096\n    SA->>HA: ack 2049, window 2048\n    Note over SA: Buffer se remplit\n    HA->>SA: length 1024, window 4096\n    HA->>SA: length 1024, window 4096\n    SA->>HA: ack 4097, window 2048\n    HA->>SA: length 1024, window 4096\n    HA->>SA: length 1024, window 4096"
+      }
+    },
+    {
+      "id": "block_tcp_close",
+      "type": "paragraph",
+      "section_context": "4.2.6 - Fermeture de session TCP",
+      "data": {
+        "text_content": "La fermeture d'une connexion TCP se fait via un four-way handshake (poignée de main en quatre étapes). Chaque extrémité doit fermer sa direction de transmission de manière indépendante. Après l'envoi du dernier ACK, l'hôte entre en état TIME_WAIT pendant 2xMSL (Maximum Segment Lifetime, généralement 2 minutes) pour s'assurer que le dernier ACK a bien été reçu."
+      }
+    },
+    {
+      "id": "block_tcp_close_visual",
+      "type": "interactive_canvas",
+      "section_context": "4.2.6 - Fermeture de session TCP",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Fermeture de connexion TCP (Four-Way Handshake)",
+        "code_content": "sequenceDiagram\n    participant HA as Host A\n    participant SA as Server A\n    HA->>SA: 1. FIN\n    SA->>HA: 2. ACK\n    SA->>HA: 3. FIN\n    HA->>SA: 4. ACK\n    Note over HA: TIME_WAIT 2xMSL<br/>(MSL = 2 minutes)\n    Note over HA,SA: Closed"
+      }
+    },
+    {
+      "id": "block_udp_intro",
+      "type": "paragraph",
+      "section_context": "4.2.7 - User Datagram Protocol",
+      "data": {
+        "text_content": "UDP (User Datagram Protocol) est un protocole de transport sans connexion. Les données sont envoyées sans établir de connexion préalable. UDP réalise un minimum de frais généraux pour chaque datagramme. La livraison des datagrammes n'est pas garantie avec UDP."
+      }
+    },
+    {
+      "id": "block_udp_header",
+      "type": "topology_placeholder",
+      "section_context": "4.2.7 - User Datagram Protocol",
+      "data": {
+        "image_description": "Diagramme de l'en-tête UDP (8 bytes fixes). L'en-tête contient quatre champs de 16 bits chacun : Source Port (16 bits), Destination Port (16 bits), Length (16 bits, longueur totale du datagramme UDP incluant l'en-tête), Checksum (16 bits, optionnel en IPv4, obligatoire en IPv6). Contrairement à TCP, UDP n'a pas de numéros de séquence, d'accusés de réception ni de contrôle de flux.",
+        "suggested_mermaid_fallback": "graph TD\n    A[En-tête UDP<br/>8 bytes] --> B[Source Port 16b]\n    A --> C[Destination Port 16b]\n    A --> D[Length 16b]\n    A --> E[Checksum 16b]\n    style A fill:#9b59b6,color:#fff"
+      }
+    },
+    {
+      "id": "block_udp_caracteristics",
+      "type": "table",
+      "section_context": "4.2.7 - User Datagram Protocol",
+      "data": {
+        "title": "Caractéristiques d'UDP",
+        "headers": [
+          "Caractéristique",
+          "Description"
+        ],
+        "rows": [
+          [
+            "Sans connexion",
+            "Pas d'établissement de connexion avant l'envoi"
+          ],
+          [
+            "Fiable",
+            "Non - pas de garantie de livraison"
+          ],
+          [
+            "Ordre",
+            "Non - pas de garantie d'ordre de livraison"
+          ],
+          [
+            "Frais généraux",
+            "Minimum (8 bytes d'en-tête)"
+          ],
+          [
+            "Accusés de réception",
+            "Non (pas d'ACKs)"
+          ],
+          [
+            "Retransmission",
+            "Non - les paquets perdus ne sont pas retransmis"
+          ],
+          [
+            "Duplication",
+            "Sensible à la duplication de datagrammes"
+          ],
+          [
+            "Usage typique",
+            "Voix/Video streaming, DNS, SNMP, DHCP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_udp_vs_tcp",
+      "type": "table",
+      "section_context": "4.2.8 - Comparaison TCP vs UDP",
+      "data": {
+        "title": "Comparaison TCP vs UDP",
+        "headers": [
+          "Critère",
+          "TCP",
+          "UDP"
+        ],
+        "rows": [
+          [
+            "Type de connexion",
+            "Orienté connexion",
+            "Sans connexion"
+          ],
+          [
+            "Fiabilité",
+            "Garantie de livraison",
+            "Aucune garantie"
+          ],
+          [
+            "Ordre",
+            "Garanti",
+            "Non garanti"
+          ],
+          [
+            "Contrôle de flux",
+            "Oui (sliding window)",
+            "Non"
+          ],
+          [
+            "Accusés de réception",
+            "Oui (ACK)",
+            "Non"
+          ],
+          [
+            "Retransmission",
+            "Oui",
+            "Non"
+          ],
+          [
+            "Taille en-tête",
+            "20-60 bytes",
+            "8 bytes"
+          ],
+          [
+            "Latence",
+            "Plus élevée",
+            "Faible"
+          ],
+          [
+            "Usage",
+            "HTTP, FTP, SMTP, SSH",
+            "DNS, VoIP, streaming vidéo, SNMP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_udp_packet_loss",
+      "type": "topology_placeholder",
+      "section_context": "4.2.7 - User Datagram Protocol",
+      "data": {
+        "image_description": "Schéma montrant la perte de paquets UDP dans un flux Voice/Video. Host A envoie un flux de données vers Host B à travers Internet. Un segment du flux est manquant (Packet Loss) représenté par une interruption dans la ligne rouge. Contrairement à TCP, UDP ne retransmet pas les paquets perdus, ce qui est acceptable pour les données sensibles au retard comme la voix et la vidéo.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Host A] -->|Voice/Video| CLOUD[Internet]\n    CLOUD -->|Flux incomplet| B[Host B]\n    CLOUD -.->|Packet Loss<br/>Non retransmis| B\n    style CLOUD fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_routing_table",
+      "type": "table",
+      "section_context": "4.2.9 - Table de routage",
+      "data": {
+        "title": "Exemple de table de routage",
+        "headers": [
+          "Source de la route",
+          "Réseau cible",
+          "Interface"
+        ],
+        "rows": [
+          [
+            "Direct",
+            "10.1.1.0",
+            "G0/0/1"
+          ],
+          [
+            "Static",
+            "192.168.1.0",
+            "G0/0/0"
+          ],
+          [
+            "OSPF",
+            "192.168.2.0",
+            "G0/0/0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_routing_visual",
+      "type": "topology_placeholder",
+      "section_context": "4.2.9 - Table de routage",
+      "data": {
+        "image_description": "Topologie réseau montrant un routeur RTA avec trois interfaces. G0/0/1 connecte le réseau local 10.1.1.0 avec deux PC. G0/0/0 connecte vers d'autres routeurs. Le réseau 192.168.1.0 est accessible via un routeur intermédiaire. Le réseau 192.168.2.0 est accessible via un autre chemin à travers deux routeurs. Une flèche rouge indique la direction de routage depuis RTA.",
+        "suggested_mermaid_fallback": "graph TD\n    NET1[10.1.1.0/24<br/>LAN] -->|G0/0/1| RTA[RTA<br/>Routeur]\n    RTA -->|G0/0/0| R2[Routeur 2]\n    R2 --> R3[Routeur 3]\n    R3 --> NET3[192.168.2.0/24]\n    R2 --> NET2[192.168.1.0/24]\n    style RTA fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_comparaison_intro",
+      "type": "paragraph",
+      "section_context": "4.3 - Comparaison entre OSI et TCP/IP",
+      "data": {
+        "text_content": "Le modèle TCP/IP est un modèle pratique à 4 couches qui a été développé avant le modèle OSI. Il regroupe les couches Application, Présentation et Session du modèle OSI en une seule couche Application. Les couches Transport et Réseau correspondent directement. Les couches Liaison de données et Physique du modèle OSI sont regroupées en une seule couche Accès réseau (ou Network Interface) dans TCP/IP."
+      }
+    },
+    {
+      "id": "block_comparaison_table",
+      "type": "table",
+      "section_context": "4.3 - Comparaison entre OSI et TCP/IP",
+      "data": {
+        "title": "Correspondance Modèle OSI / Suite de protocoles TCP/IP / Modèle TCP/IP",
+        "headers": [
+          "Modèle OSI (7 couches)",
+          "Protocoles TCP/IP",
+          "Modèle TCP/IP (4 couches)"
+        ],
+        "rows": [
+          [
+            "Application (7)",
+            "HTTP, DNS, DHCP, FTP",
+            "Application"
+          ],
+          [
+            "Présentation (6)",
+            "HTTP, DNS, DHCP, FTP",
+            "Application"
+          ],
+          [
+            "Session (5)",
+            "HTTP, DNS, DHCP, FTP",
+            "Application"
+          ],
+          [
+            "Transport (4)",
+            "TCP, UDP",
+            "Transport"
+          ],
+          [
+            "Réseau (3)",
+            "IPv4, IPv6, ICMPv4, ICMPv6",
+            "Internet"
+          ],
+          [
+            "Liaison de données (2)",
+            "PPP, Frame Relay, Ethernet",
+            "Accès réseau"
+          ],
+          [
+            "Physique (1)",
+            "PPP, Frame Relay, Ethernet",
+            "Accès réseau"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_comparaison_visual",
+      "type": "interactive_canvas",
+      "section_context": "4.3 - Comparaison entre OSI et TCP/IP",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Mapping OSI vs TCP/IP",
+        "code_content": "graph LR\n    subgraph OSI\n        O7[7 Application]\n        O6[6 Présentation]\n        O5[5 Session]\n        O4[4 Transport]\n        O3[3 Réseau]\n        O2[2 Liaison]\n        O1[1 Physique]\n    end\n    subgraph TCP_IP\n        T4[Application]\n        T3[Transport]\n        T2[Internet]\n        T1[Accès réseau]\n    end\n    O7 --> T4\n    O6 --> T4\n    O5 --> T4\n    O4 --> T3\n    O3 --> T2\n    O2 --> T1\n    O1 --> T1"
+      }
+    },
+    {
+      "id": "block_tcp_ip_layers",
+      "type": "table",
+      "section_context": "4.3 - Comparaison entre OSI et TCP/IP",
+      "data": {
+        "title": "Les 4 couches du modèle TCP/IP",
+        "headers": [
+          "Couche",
+          "Nom",
+          "Fonction",
+          "Protocoles"
+        ],
+        "rows": [
+          [
+            "4",
+            "Application",
+            "Services applicatifs, DNS, Web, transfert de fichiers",
+            "HTTP, HTTPS, FTP, SMTP, DNS, DHCP, Telnet"
+          ],
+          [
+            "3",
+            "Transport",
+            "Connexion de bout en bout, fiabilité, ports",
+            "TCP, UDP"
+          ],
+          [
+            "2",
+            "Internet",
+            "Adressage logique, routage, ICMP",
+            "IPv4, IPv6, ICMPv4, ICMPv6"
+          ],
+          [
+            "1",
+            "Accès réseau",
+            "Accès au support physique, encapsulation en trames",
+            "Ethernet, PPP, Frame Relay, Wi-Fi"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle est la fonction principale de la couche Transport du modèle OSI ?",
+      "options": [
+        "Adressage et routage des paquets",
+        "Établir, entretenir et gérer la connexion de bout en bout",
+        "Transmission du débit de bits sur le support",
+        "Mise en forme des données et cryptage"
+      ],
+      "reponse_correcte": "Établir, entretenir et gérer la connexion de bout en bout",
+      "explication": "Selon le document, la couche Transport (couche 4) du modèle OSI a pour fonction d'établir, entretenir et gérer la connexion de bout en bout entre les hôtes. L'adressage et le routage sont des fonctions de la couche Réseau (3), la transmission physique est la couche 1, et la mise en forme des données est la couche Présentation (6)."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel port TCP est utilisé par le protocole HTTP pour la navigation Web ?",
+      "options": [
+        "Port 21",
+        "Port 23",
+        "Port 25",
+        "Port 80"
+      ],
+      "reponse_correcte": "Port 80",
+      "explication": "Le document indique que le protocole HTTP (HyperText Transfer Protocol) utilise le port 80. Le port 21 est utilisé par FTP, le port 23 par Telnet, et le port 25 par SMTP."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans le three-way handshake TCP, quel flag est positionné dans le premier segment envoyé par le client ?",
+      "options": [
+        "ACK",
+        "SYN",
+        "FIN",
+        "RST"
+      ],
+      "reponse_correcte": "SYN",
+      "explication": "Dans le three-way handshake, le client initie la connexion en envoyant un segment avec le flag SYN (Synchronize) positionné. Le serveur répond avec SYN+ACK, et le client finalise avec ACK. Le flag FIN est utilisé pour la fermeture de connexion, et RST pour la réinitialisation."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel mécanisme TCP permet d'éviter la saturation du récepteur en ajustant le débit d'émission ?",
+      "options": [
+        "Le three-way handshake",
+        "Le contrôle de flux par fenêtre glissante (sliding window)",
+        "La retransmission des segments perdus",
+        "Le checksum d'en-tête"
+      ],
+      "reponse_correcte": "Le contrôle de flux par fenêtre glissante (sliding window)",
+      "explication": "Le contrôle de flux TCP utilise le mécanisme de fenêtre glissante (sliding window). Le champ Window de l'en-tête TCP indique la quantité de données que le récepteur peut accepter. Si la fenêtre diminue, l'émetteur ralentit ; si elle augmente, l'émetteur peut accélérer."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "analysis",
+      "question": "Un administrateur déploie une application de visioconférence nécessitant une latence minimale et tolérant quelques pertes de paquets. Quel protocole de transport est le plus approprié ?",
+      "options": [
+        "TCP car il garantit la livraison ordonnée",
+        "UDP car il a une latence faible et ne retransmet pas les paquets perdus",
+        "ICMP car il permet le diagnostic réseau",
+        "HTTP car il utilise le port 80"
+      ],
+      "reponse_correcte": "UDP car il a une latence faible et ne retransmet pas les paquets perdus",
+      "explication": "UDP est le protocole approprié pour la visioconférence car il a une latence faible (pas d'établissement de connexion) et ne retransmet pas les paquets perdus. Pour la voix et la vidéo, il est préférable de perdre quelques paquets plutôt que d'attendre une retransmission qui causerait du jitter. Le document précise que l'absence d'ACKs est bénéfique pour les données sensibles au retard."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Lors de la fermeture d'une connexion TCP, pourquoi l'hôte qui envoie le dernier ACK entre-t-il en état TIME_WAIT pendant 2xMSL ?",
+      "options": [
+        "Pour attendre que le serveur envoie de nouvelles données",
+        "Pour s'assurer que le dernier ACK a bien été reçu et éviter les segments dupliqués",
+        "Pour réinitialiser la table de routage",
+        "Pour négocier une nouvelle connexion"
+      ],
+      "reponse_correcte": "Pour s'assurer que le dernier ACK a bien été reçu et éviter les segments dupliqués",
+      "explication": "L'état TIME_WAIT dure 2xMSL (Maximum Segment Lifetime, généralement 2 minutes) pour deux raisons : (1) s'assurer que le dernier ACK a bien été reçu par l'autre partie, et (2) éviter que des segments dupliqués d'une ancienne connexion ne soient acceptés dans une nouvelle connexion utilisant les mêmes numéros de port."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Dans une table de routage, une route vers le réseau 192.168.2.0 est apprise via OSPF et pointe vers l'interface G0/0/0. Quel type de route est-ce et quel équipement la gère ?",
+      "options": [
+        "Route directe gérée par un switch",
+        "Route statique gérée par un pare-feu",
+        "Route dynamique OSPF gérée par un routeur",
+        "Route par défaut gérée par un hub"
+      ],
+      "reponse_correcte": "Route dynamique OSPF gérée par un routeur",
+      "explication": "Selon le document, une route apprise via OSPF (Open Shortest Path First) est une route dynamique. OSPF est un protocole de routage dynamique exécuté sur des routeurs. La table de routage montre que cette route pointe vers l'interface G0/0/0, ce qui est typique d'une interface de routeur."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la différence fondamentale entre le modèle OSI (7 couches) et le modèle TCP/IP (4 couches) au niveau des couches basses ?",
+      "options": [
+        "TCP/IP n'a pas de couche physique",
+        "OSI sépare la couche Liaison et Physique, TCP/IP les regroupe en une seule couche Accès réseau",
+        "TCP/IP ajoute une couche de sécurité supplémentaire",
+        "OSI n'a pas de couche de transport"
+      ],
+      "reponse_correcte": "OSI sépare la couche Liaison et Physique, TCP/IP les regroupe en une seule couche Accès réseau",
+      "explication": "Le document montre que dans le modèle TCP/IP, les couches Liaison de données (2) et Physique (1) du modèle OSI sont regroupées en une seule couche appelée Accès réseau (ou Network Interface). C'est l'une des principales différences architecturales entre les deux modèles."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un client envoie un segment TCP avec seq=1000 et CTL=SYN. Le serveur répond avec seq=5000 et ack=1001. Que signifie la valeur ack=1001 ?",
+      "options": [
+        "Le serveur attend le segment numéro 1001",
+        "Le serveur a reçu tous les octets jusqu'à 1000 et attend l'octet 1001",
+        "Le serveur rejette la connexion",
+        "Le numéro de séquence du serveur est 1001"
+      ],
+      "reponse_correcte": "Le serveur a reçu tous les octets jusqu'à 1000 et attend l'octet 1001",
+      "explication": "Dans TCP, le champ Acknowledge Number indique le prochain numéro de séquence attendu. ack=1001 signifie que le serveur a correctement reçu tous les octets jusqu'à 1000 et attend l'octet 1001. Le SYN consomme un numéro de séquence, d'où ack=seq+1=1001."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur observe que des segments TCP sont retransmis plusieurs fois alors que le réseau semble stable. Quel mécanisme TCP pourrait expliquer ce phénomène et comment le résoudre ?",
+      "options": [
+        "Le contrôle de congestion réduit la fenêtre ; augmenter la bande passante",
+        "Le destinataire n'envoie pas d'ACK à cause d'une fenêtre de réception nulle ; vérifier la charge du récepteur",
+        "Le three-way handshake est en boucle ; redémarrer le serveur",
+        "Le checksum est incorrect ; changer de câble"
+      ],
+      "reponse_correcte": "Le destinataire n'envoie pas d'ACK à cause d'une fenêtre de réception nulle ; vérifier la charge du récepteur",
+      "explication": "Si le récepteur est surchargé, il peut annoncer une fenêtre de réception nulle (Window = 0) ou très faible, empêchant l'émetteur d'envoyer de nouveaux segments. L'émetteur continue de retransmettre les segments non acquittés. La solution consiste à vérifier la charge du récepteur et à optimiser le traitement des données. Le document mentionne que le contrôle de flux par fenêtre glissante adapte le débit selon la capacité du récepteur."
+    }
+  ]
+}

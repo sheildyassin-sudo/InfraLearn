@@ -1,7 +1,7 @@
-import { cn } from "@/lib/utils/cn";
-import type { SelectHTMLAttributes } from "react";
+import { cn } from '@/lib/utils/cn';
+import type { SelectHTMLAttributes } from 'react';
 
-interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   hint?: string;
   error?: string;
@@ -16,9 +16,14 @@ export function Select({
   options,
   placeholder,
   className,
-  id,
+  id: providedId,
   ...props
 }: SelectProps) {
+  const generatedId = useId();
+  const id = providedId ?? generatedId;
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+
   return (
     <div className="space-y-1.5">
       {label && (
@@ -32,12 +37,18 @@ export function Select({
       <select
         id={id}
         className={cn(
-          "block w-full rounded-lg border bg-surface px-3 py-2 text-sm text-foreground transition-colors focus:border-border focus:outline-none focus:ring-2 focus:ring-foreground/10 appearance-none",
+          'block w-full rounded-lg border bg-surface px-3 py-2 text-sm text-foreground transition-colors focus:border-border focus:outline-none focus:ring-2 focus:ring-foreground/10 appearance-none',
           error
-            ? "border-error/50 focus:border-error focus:ring-error/10"
-            : "border-border",
-          className,
+            ? 'border-error/50 focus:border-error focus:ring-error/10'
+            : 'border-border',
+          className
         )}
+        aria-invalid={!!error}
+        aria-describedby={[
+          error ? errorId : hint ? hintId : undefined,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         {...props}
       >
         {placeholder && (
@@ -51,10 +62,18 @@ export function Select({
           </option>
         ))}
       </select>
-      {error && <p className="text-xs text-error">{error}</p>}
+      {error && (
+        <p id={errorId} className="text-xs text-error" role="alert">
+          {error}
+        </p>
+      )}
       {hint && !error && (
-        <p className="text-xs text-muted">{hint}</p>
+        <p id={hintId} className="text-xs text-muted">
+          {hint}
+        </p>
       )}
     </div>
   );
 }
+
+import { useId } from 'react';

@@ -1,0 +1,773 @@
+{
+  "metadata": {
+    "source_file_context": "Partie1_Chapitre_2(1).pdf - OFPPT CCNA Formation",
+    "chapitre": "Chapitre 2",
+    "titre_chapitre": "Les Réseaux Locaux",
+    "total_content_blocks": 32,
+    "estimated_read_time_min": 22
+  },
+  "key_concepts_badges": [
+    "Ethernet II / 802.3",
+    "Adresse MAC 48 bits",
+    "CSMA/CD",
+    "Unicast / Broadcast / Multicast",
+    "UTP / STP / Fibre Optique",
+    "IEEE 802.11 WLAN",
+    "Wi-Fi Alliance",
+    "FHSS / DSSS / OFDM"
+  ],
+  "learning_objectives": [
+    "Distinguer les formats de trames Ethernet II et IEEE 802.3 et identifier leurs champs respectifs",
+    "Comprendre la structure de l'adresse MAC Ethernet (48 bits) et son découpage OUI / identifiant fournisseur",
+    "Maîtriser les méthodes de transmission sur différents supports (coaxial, UTP, STP, fibre optique)",
+    "Différencier les modes de transmission unicast, broadcast et multicast au niveau de la couche liaison",
+    "Expliquer le protocole CSMA/CD et son mécanisme de détection de collision",
+    "Identifier les technologies et normes des réseaux sans fil (802.11, Wi-Fi, FHSS, DSSS, OFDM)"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_intro_1",
+      "type": "paragraph",
+      "section_context": "2.1 - Différentes versions d'Ethernet",
+      "data": {
+        "text_content": "Les trames de la couche liaison de données sont utilisées pour la transmission sur le support de communication. Cette couche encapsule les données du réseau en ajoutant un en-tête (Header) et une queue (Trailer) pour former une trame complète. Deux formats principaux coexistent : Ethernet II (DIX) et IEEE 802.3."
+      }
+    },
+    {
+      "id": "block_ethernet_ii",
+      "type": "table",
+      "section_context": "2.1.1 - Format Ethernet II",
+      "data": {
+        "title": "Structure de la trame Ethernet II",
+        "headers": [
+          "Champ",
+          "Taille",
+          "Description"
+        ],
+        "rows": [
+          [
+            "D.MAC (Destination MAC)",
+            "6 bytes",
+            "Adresse MAC du destinataire"
+          ],
+          [
+            "S.MAC (Source MAC)",
+            "6 bytes",
+            "Adresse MAC de l'émetteur"
+          ],
+          [
+            "Type",
+            "2 bytes",
+            "Identifie le protocole de couche supérieure (valeur >= 0x0600 / 1536 décimal)"
+          ],
+          [
+            "Data",
+            "46-1500 bytes",
+            "Données encapsulées (payload)"
+          ],
+          [
+            "FCS (Frame Check Sequence)",
+            "4 bytes",
+            "Contrôle d'erreur CRC-32"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_ethernet_ii_type",
+      "type": "alert_tip",
+      "section_context": "2.1.1 - Format Ethernet II",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Valeurs de type Ethernet II",
+        "text_content": "Le champ Type de la trame Ethernet II est associé à des protocoles d'une valeur supérieure à 1536 (0x0600). Les valeurs les plus courantes sont : 0x0800 pour IPv4, et 0x0806 pour ARP (Address Resolution Protocol)."
+      }
+    },
+    {
+      "id": "block_8023",
+      "type": "table",
+      "section_context": "2.1.2 - Format IEEE 802.3",
+      "data": {
+        "title": "Structure de la trame IEEE 802.3",
+        "headers": [
+          "Champ",
+          "Taille",
+          "Description"
+        ],
+        "rows": [
+          [
+            "D.MAC (Destination MAC)",
+            "6 bytes",
+            "Adresse MAC du destinataire"
+          ],
+          [
+            "S.MAC (Source MAC)",
+            "6 bytes",
+            "Adresse MAC de l'émetteur"
+          ],
+          [
+            "Length",
+            "2 bytes",
+            "Longueur des données (valeur <= 1500 / 0x05DC)"
+          ],
+          [
+            "LLC (Logical Link Control)",
+            "3 bytes",
+            "D.SAP (1B), S.SAP (1B), Control (1B)"
+          ],
+          [
+            "SNAP",
+            "5 bytes",
+            "Org Code (3B) + Type (2B)"
+          ],
+          [
+            "Data",
+            "38-1492 bytes",
+            "Données encapsulées"
+          ],
+          [
+            "FCS",
+            "4 bytes",
+            "Contrôle d'erreur CRC-32"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_8023_length",
+      "type": "alert_tip",
+      "section_context": "2.1.2 - Format IEEE 802.3",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Différenciation Ethernet II vs 802.3",
+        "text_content": "Le type de trame IEEE 802.3 est associé à des protocoles d'une valeur inférieure à 1500 (0x05DC). La distinction fondamentale réside dans le champ de 2 bytes suivant les adresses MAC : s'il contient une valeur >= 1536, c'est un champ Type (Ethernet II) ; s'il contient une valeur <= 1500, c'est un champ Length (IEEE 802.3) suivi de LLC/SNAP."
+      }
+    },
+    {
+      "id": "block_8023_snap",
+      "type": "paragraph",
+      "section_context": "2.1.2 - Format IEEE 802.3",
+      "data": {
+        "text_content": "Le sous-champ SNAP (Subnetwork Access Protocol) de 5 bytes contient un Org Code (Organization Code) de 3 bytes et un champ Type de 2 bytes. Par exemple, pour STP (Spanning Tree Protocol), la valeur Type dans SNAP est 0x03 (3 en décimal)."
+      }
+    },
+    {
+      "id": "block_mac_1",
+      "type": "paragraph",
+      "section_context": "2.2 - Adresse MAC Ethernet",
+      "data": {
+        "text_content": "Le contrôle de l'accès aux médias (MAC - Media Access Control) facilite la communication de la couche de liaison de données. Les adresses MAC sont composées d'un identificateur unique sur le plan organisationnel (OUI) et d'une valeur d'adresse attribuée par le fournisseur."
+      }
+    },
+    {
+      "id": "block_mac_structure",
+      "type": "table",
+      "section_context": "2.2 - Adresse MAC Ethernet",
+      "data": {
+        "title": "Structure de l'adresse MAC (48 bits)",
+        "headers": [
+          "Segment",
+          "Bits",
+          "Description"
+        ],
+        "rows": [
+          [
+            "OUI (Organizationally Unique Identifier)",
+            "24 bits (3 octets)",
+            "Identifiant unique attribué par l'IEEE au fabricant"
+          ],
+          [
+            "Identifiant fournisseur",
+            "24 bits (3 octets)",
+            "Valeur assignée par chaque organisation pour identifier la carte réseau"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_mac_types",
+      "type": "table",
+      "section_context": "2.2 - Adresse MAC Ethernet",
+      "data": {
+        "title": "Types de trames selon l'adresse MAC de destination",
+        "headers": [
+          "Type",
+          "Format MAC destination",
+          "Description"
+        ],
+        "rows": [
+          [
+            "Unicast (mono-diffusion)",
+            "Bit I/G = 0 (adresse individuelle)",
+            "Destinée à une seule machine spécifique sur le réseau"
+          ],
+          [
+            "Broadcast (diffusion)",
+            "FF:FF:FF:FF:FF:FF (tous les bits à 1)",
+            "Destinée à toutes les machines du réseau local"
+          ],
+          [
+            "Multicast (multi-diffusion)",
+            "Bit I/G = 1 (adresse de groupe)",
+            "Destinée à un groupe de machines spécifiques"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_mac_unicast",
+      "type": "topology_placeholder",
+      "section_context": "2.2 - Adresse MAC Ethernet",
+      "data": {
+        "image_description": "Schéma montrant une transmission unicast sur un bus. Host A (MAC: 10-0B-A9-23-38-10) envoie une trame vers Host B (MAC: 10-0B-A9-9D-C9-B8). La trame contient le champ D.MAC pointant vers l'adresse MAC de Host B. Les autres hôtes (Host C et Host D) reçoivent la trame mais la rejettent car l'adresse MAC de destination ne correspond pas à la leur.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Host A<br/>MAC: 10-0B-A9-23-38-10] -->|Unicast| B[Host B<br/>MAC: 10-0B-A9-9D-C9-B8]\n    A -.->|Trame rejetée| C[Host C]\n    A -.->|Trame rejetée| D[Host D]\n    style B fill:#90EE90"
+      }
+    },
+    {
+      "id": "block_mac_broadcast",
+      "type": "topology_placeholder",
+      "section_context": "2.2 - Adresse MAC Ethernet",
+      "data": {
+        "image_description": "Schéma montrant une transmission broadcast sur un bus. Host A envoie une trame avec l'adresse MAC destination FF:FF:FF:FF:FF:FF (tous les octets à FF). Tous les hôtes du réseau (Host B, Host C, Host D) reçoivent et traitent la trame.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Host A] -->|Broadcast<br/>FF:FF:FF:FF:FF:FF| B[Host B]\n    A -->|Broadcast| C[Host C]\n    A -->|Broadcast| D[Host D]\n    style A fill:#FF6B6B,color:#fff"
+      }
+    },
+    {
+      "id": "block_mac_multicast",
+      "type": "topology_placeholder",
+      "section_context": "2.2 - Adresse MAC Ethernet",
+      "data": {
+        "image_description": "Schéma montrant une transmission multicast sur un bus. Host A envoie une trame avec le bit I/G positionné à 1 (adresse de groupe). Seuls les hôtes appartenant au groupe multicast (Host B et Host D) traitent la trame. Host C, non membre du groupe, rejette la trame.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Host A] -->|Multicast<br/>Bit I/G = 1| B[Host B<br/>Membre groupe]\n    A -.->|Rejetée| C[Host C]\n    A -->|Multicast| D[Host D<br/>Membre groupe]\n    style B fill:#90EE90\n    style D fill:#90EE90"
+      }
+    },
+    {
+      "id": "block_mac_cli",
+      "type": "cli_terminal",
+      "section_context": "2.2 - Adresse MAC Ethernet",
+      "data": {
+        "system": "linux",
+        "title": "Récupération de l'adresse MAC sous Windows",
+        "commands": [
+          "C:\\> getmac /v",
+          "Nom de la conne  Carte réseau          Adresse physique      Nom du transport",
+          "================  ====================  ====================  ============================",
+          "Connexion résea  Atheros AR5B93        00-22-5F-99-1B-ED     \\Device\\Tcpip_{...}",
+          "Connexion au ré  Atheros AR8131        00-1E-33-1D-6A-79     \\Device\\Tcpip_{...}",
+          "",
+          "C:\\> ipconfig /all"
+        ]
+      }
+    },
+    {
+      "id": "block_transmission_1",
+      "type": "paragraph",
+      "section_context": "2.3 - Méthodes de transmission et vitesse de commutation",
+      "data": {
+        "text_content": "Les supports de transmission déterminent la vitesse, la distance maximale et la qualité de la communication sur le réseau local. Les principaux types de câbles utilisés dans les réseaux Ethernet sont le câble coaxial, le câble à paires torsadées non blindées (UTP), le câble à paires torsadées blindées (STP) et la fibre optique."
+      }
+    },
+    {
+      "id": "block_cable_coaxial",
+      "type": "table",
+      "section_context": "2.3.1 - Câble coaxial",
+      "data": {
+        "title": "Fiche technique - Câble coaxial",
+        "headers": [
+          "Caractéristique",
+          "Valeur"
+        ],
+        "rows": [
+          [
+            "Désignation",
+            "Coaxial"
+          ],
+          [
+            "Vitesse",
+            "10-100 Mbits/s"
+          ],
+          [
+            "Longueur maximale",
+            "500 m"
+          ],
+          [
+            "Raccordement",
+            "Connecteur BNC (British Naval Connector)"
+          ],
+          [
+            "Impédance",
+            "150 Ω"
+          ],
+          [
+            "Coût",
+            "Peu cher"
+          ],
+          [
+            "Structure",
+            "Fils de données (cuivre), maillage de masse (cuivre), isolant interne (plastique), isolant externe"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_cable_utp",
+      "type": "table",
+      "section_context": "2.3.2 - Câble UTP",
+      "data": {
+        "title": "Fiche technique - Câble UTP (Unshielded Twisted Pair)",
+        "headers": [
+          "Caractéristique",
+          "Valeur"
+        ],
+        "rows": [
+          [
+            "Désignation",
+            "UTP (Unshielded Twisted Pair)"
+          ],
+          [
+            "Vitesse",
+            "10-100 Mbits/s"
+          ],
+          [
+            "Longueur maximale",
+            "100 m"
+          ],
+          [
+            "Raccordement",
+            "Connecteur RJ45"
+          ],
+          [
+            "Impédance",
+            "100 Ω"
+          ],
+          [
+            "Coût",
+            "Faible"
+          ],
+          [
+            "Structure",
+            "4 paires de fils torsadées 2 à 2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_cable_stp",
+      "type": "table",
+      "section_context": "2.3.3 - Câble STP",
+      "data": {
+        "title": "Fiche technique - Câble STP (Shielded Twisted Pair)",
+        "headers": [
+          "Caractéristique",
+          "Valeur"
+        ],
+        "rows": [
+          [
+            "Désignation",
+            "STP (Shielded Twisted Pair)"
+          ],
+          [
+            "Vitesse",
+            "10-100 Mbits/s"
+          ],
+          [
+            "Longueur maximale",
+            "100 m"
+          ],
+          [
+            "Raccordement",
+            "Connecteur RJ45"
+          ],
+          [
+            "Impédance",
+            "100 Ω"
+          ],
+          [
+            "Coût",
+            "Moyennement cher"
+          ],
+          [
+            "Particularité",
+            "Ajoute aux spécifications de l'UTP une méthode de blindage contre les interférences électromagnétiques"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_cable_fibre",
+      "type": "table",
+      "section_context": "2.3.4 - Fibre optique",
+      "data": {
+        "title": "Fiche technique - Fibre optique",
+        "headers": [
+          "Caractéristique",
+          "Valeur"
+        ],
+        "rows": [
+          [
+            "Désignation",
+            "Fibre Optique"
+          ],
+          [
+            "Vitesse",
+            "100+ Mbits/s"
+          ],
+          [
+            "Longueur maximale",
+            "2 km en multimode / 3 km en monomode"
+          ],
+          [
+            "Raccordement",
+            "Connecteur multimode ou monomode"
+          ],
+          [
+            "Coût",
+            "Cher"
+          ],
+          [
+            "Structure",
+            "Gaine du câble, fibres de renfort, revêtement, gaine optique, cœur/âme"
+          ],
+          [
+            "Avantage",
+            "Transmission des données à un haut débit, immunité aux interférences électromagnétiques"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_csma",
+      "type": "paragraph",
+      "section_context": "2.3.5 - CSMA/CD",
+      "data": {
+        "text_content": "Carrier Sense Multiple Access (CSMA) est un protocole MAC dans lequel un nœud vérifie l'absence d'autre trafic avant de transmettre sur un support de transmission partagé. La variante CSMA/CD (Collision Detection) ajoute la détection des collisions pendant la transmission."
+      }
+    },
+    {
+      "id": "block_csma_flow",
+      "type": "interactive_canvas",
+      "section_context": "2.3.5 - CSMA/CD",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Algorithme CSMA/CD",
+        "code_content": "flowchart TD\n    A[Station prête à émettre] --> B[Détection de canal]\n    B --> C{Canal libre ?}\n    C -- non --> D[Attente selon la stratégie de temporisation]\n    D --> B\n    C -- oui --> E[Envoi des données et détection de porteuse]\n    E --> F{Collision détectée ?}\n    F -- oui --> G[Signal de brouillage 32 bits<br/>1 MHz]\n    G --> D\n    F -- non --> H[Données correctement transmises]"
+      }
+    },
+    {
+      "id": "block_csma_detail",
+      "type": "alert_tip",
+      "section_context": "2.3.5 - CSMA/CD",
+      "data": {
+        "icon": "warning",
+        "title": "Mécanisme de gestion des collisions",
+        "text_content": "En cas de collision détectée pendant l'envoi des données, la station émet un signal de brouillage (jam signal) de 32 bits à 1 MHz pour informer toutes les stations du réseau. Elle attend ensuite un délai aléatoire calculé selon l'algorithme de temporisation exponentielle binaire (backoff) avant de tenter une nouvelle transmission."
+      }
+    },
+    {
+      "id": "block_csma_carrier",
+      "type": "topology_placeholder",
+      "section_context": "2.3.5 - CSMA/CD",
+      "data": {
+        "image_description": "Deux schémas illustrant le Carrier Sense. En haut : réseau occupé - Host C émet des données sur le bus, Host A et Host B détectent le signal (flèches rouges en pointillés indiquant la détection) et attendent. En bas : Host A émet des données sur le bus libre, les données se propagent vers Host B et Host C qui reçoivent la trame.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Réseau_occupé\n        CA[Host A] -.->|Détection| BUS1[Bus]\n        CB[Host B] -.->|Détection| BUS1\n        CC[Host C] -->|Émission Data| BUS1\n    end\n    subgraph Réseau_libre\n        LA[Host A] -->|Émission Data| BUS2[Bus]\n        LB[Host B] -->|Réception| BUS2\n        LC[Host C] -->|Réception| BUS2\n    end"
+      }
+    },
+    {
+      "id": "block_reception",
+      "type": "paragraph",
+      "section_context": "2.3.6 - Réception des trames",
+      "data": {
+        "text_content": "Les instructions de liaison de données (trames) sont reçues, traitées et rejetées par chaque hôte selon l'adresse MAC de destination. Seules les trames unicast correspondant à l'adresse MAC locale, les trames broadcast et les trames multicast auxquelles l'hôte est abonné sont traitées. Les autres trames sont silencieusement rejetées au niveau de la carte réseau (NIC)."
+      }
+    },
+    {
+      "id": "block_wireless_intro",
+      "type": "paragraph",
+      "section_context": "2.4 - Introduction aux réseaux sans fil",
+      "data": {
+        "text_content": "Il existe différentes technologies et normes sans fil dans lesquelles les communications couvrent des zones de couverture plus petites ou plus grandes. Les technologies sans fil incluent le cellulaire, Bluetooth et Wi-Fi. Toutes ces différentes technologies sans fil peuvent être organisées dans quatre principales topologies sans fil : WWAN (Wireless Wide Area Network), WMAN (Wireless Metropolitan Area Network), WPAN (Wireless Personal Area Network) et WLAN (Wireless Local Area Network)."
+      }
+    },
+    {
+      "id": "block_wireless_types",
+      "type": "table",
+      "section_context": "2.4 - Introduction aux réseaux sans fil",
+      "data": {
+        "title": "Classification des réseaux sans fil par portée",
+        "headers": [
+          "Type",
+          "Portée",
+          "Technologies associées"
+        ],
+        "rows": [
+          [
+            "WPAN (Wireless Personal Area Network)",
+            "~50 m",
+            "Bluetooth, ZigBee, NFC"
+          ],
+          [
+            "WLAN (Wireless Local Area Network)",
+            "~100 m",
+            "Wi-Fi (IEEE 802.11)"
+          ],
+          [
+            "WMAN (Wireless Metropolitan Area Network)",
+            "~5 km",
+            "WiMax"
+          ],
+          [
+            "WWAN (Wireless Wide Area Network)",
+            "~15 km+",
+            "GSM, CDMA, WCDMA, TD-SCDMA, LTE, 5G"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_80211",
+      "type": "paragraph",
+      "section_context": "2.4.1 - Norme IEEE 802.11",
+      "data": {
+        "text_content": "La norme 802.11 d'origine a été publiée en juin 1997, et elle est souvent appelée 802.11 Prime car c'était la première norme. L'IEEE définit spécifiquement les technologies 802.11 au niveau de la couche physique (PHY) et la sous-couche MAC de la couche liaison de données."
+      }
+    },
+    {
+      "id": "block_80211_layers",
+      "type": "interactive_canvas",
+      "section_context": "2.4.1 - Norme IEEE 802.11",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Architecture IEEE 802.11 et modèle ISO",
+        "code_content": "graph TD\n    subgraph Modèle_ISO\n        L3[Layer 3 and above]\n        L2[Couche 2 - Liaison de données]\n        L1[Couche 1 - Physique]\n    end\n    subgraph Modèle_802.11\n        LLC[Logical Link Control<br/>LLC]\n        MAC[Media Access Control<br/>MAC]\n        PHY[PHY]\n        FHSS[IEEE 802.11 FHSS]\n        DSSS[IEEE 802.11b DSSS]\n        OFDM[IEEE 802.11a OFDM]\n        PHY2[IEEE 802.11g PHY]\n    end\n    L3 --> LLC\n    L2 --> MAC\n    L1 --> PHY\n    PHY --> FHSS\n    PHY --> DSSS\n    PHY --> OFDM\n    PHY --> PHY2"
+      }
+    },
+    {
+      "id": "block_wlan_wifi",
+      "type": "paragraph",
+      "section_context": "2.4.2 - WLAN et Wi-Fi",
+      "data": {
+        "text_content": "Le WLAN est une combinaison de réseaux informatiques et de technologies de communication sans fil. C'est une extension des réseaux filaires. Les connexions sans fil facilitent la construction du réseau et permettent aux utilisateurs de se déplacer sans interrompre la connectivité. Wi-Fi est une marque commerciale de Wi-Fi Alliance. Il s'agit d'une technologie WLAN basée sur la norme IEEE 802.11. La différence entre le Wi-Fi et le WLAN est que IEEE 802.11 est une norme WLAN tandis que le Wi-Fi est une implémentation de la norme IEEE 802.11."
+      }
+    },
+    {
+      "id": "block_wifi_venn",
+      "type": "topology_placeholder",
+      "section_context": "2.4.2 - WLAN et Wi-Fi",
+      "data": {
+        "image_description": "Diagramme de Venn montrant la relation entre Wi-Fi et WLAN. Un grand ovale bleu représente 'WLAN Connectivity'. À l'intérieur, un ovale plus petit de couleur claire représente 'Wi-Fi or 802.11 Connectivity', illustrant que le Wi-Fi est un sous-ensemble des technologies WLAN.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph WLAN\n        direction TB\n        W[WLAN Connectivity]\n        subgraph WiFi\n            F[Wi-Fi / 802.11<br/>Connectivity]\n        end\n    end\n    style W fill:#00a8c6,color:#fff\n    style F fill:#e8e8e8"
+      }
+    },
+    {
+      "id": "block_phy_specs",
+      "type": "paragraph",
+      "section_context": "2.4.3 - Spécifications de la couche PHY",
+      "data": {
+        "text_content": "La couche PHY a défini trois spécifications originales dans la norme 802.11 de base : (1) La technologie infrarouge (IR) utilisait un milieu à base de lumière, elle a été désapprouvée et retirée de la norme. (2) Frequency-Hopping Spread Spectrum (FHSS) est une technologie à spectre étalé brevetée pendant la Seconde Guerre mondiale, elle a été abandonnée et supprimée de la norme. (3) Direct-Sequence Spread Spectrum (DSSS) est une autre technologie à spectre étalé qui utilise des canaux fixes. Les radios DSSS 802.11 sont appelées 'Clause 15 devices'."
+      }
+    },
+    {
+      "id": "block_phy_table",
+      "type": "table",
+      "section_context": "2.4.3 - Spécifications de la couche PHY",
+      "data": {
+        "title": "Évolution des spécifications PHY IEEE 802.11",
+        "headers": [
+          "Spécification",
+          "Technologie",
+          "Statut",
+          "Description"
+        ],
+        "rows": [
+          [
+            "802.11 IR",
+            "Infrarouge",
+            "Désapprouvée / Retirée",
+            "Milieu à base de lumière"
+          ],
+          [
+            "802.11 FHSS",
+            "Frequency-Hopping Spread Spectrum",
+            "Abandonnée / Supprimée",
+            "Spectre étalé à sauts de fréquence"
+          ],
+          [
+            "802.11 DSSS",
+            "Direct-Sequence Spread Spectrum",
+            "Clause 15 devices",
+            "Spectre étalé à séquence directe, canaux fixes"
+          ],
+          [
+            "802.11b",
+            "DSSS",
+            "Active",
+            "2.4 GHz, jusqu'à 11 Mbps"
+          ],
+          [
+            "802.11a",
+            "OFDM",
+            "Active",
+            "5 GHz, jusqu'à 54 Mbps"
+          ],
+          [
+            "802.11g",
+            "OFDM",
+            "Active",
+            "2.4 GHz, jusqu'à 54 Mbps"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_encapsulation",
+      "type": "topology_placeholder",
+      "section_context": "2.1 - Différentes versions d'Ethernet",
+      "data": {
+        "image_description": "Schéma d'encapsulation montrant Host A et Host B reliés par un bus. Host A encapsule les données IP dans une trame Ethernet II (MAC dest, MAC src, Type 0x0800, Data, FCS). Host B reçoit la trame, extrait les données IP et les transmet à la couche supérieure. Le processus inverse montre la désencapsulation.",
+        "suggested_mermaid_fallback": "graph LR\n    A[Host A] -->|Encapsulation| BUS[Bus]\n    BUS -->|Désencapsulation| B[Host B]\n    subgraph Trame_Eth_II\n        MAC1[MAC dest]\n        MAC2[MAC src]\n        T[Type 0x0800]\n        D[Data IP]\n        F[FCS]\n    end\n    A --> Trame_Eth_II"
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quelle est la taille totale d'une adresse MAC Ethernet ?",
+      "options": [
+        "32 bits (4 octets)",
+        "48 bits (6 octets)",
+        "64 bits (8 octets)",
+        "128 bits (16 octets)"
+      ],
+      "reponse_correcte": "48 bits (6 octets)",
+      "explication": "L'adresse MAC Ethernet est composée de 48 bits (6 octets), divisée en deux parties de 24 bits chacune : l'OUI (Organizationally Unique Identifier) attribué par l'IEEE et l'identifiant fournisseur assigné par chaque organisation."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Dans une trame Ethernet II, quelle valeur du champ Type identifie le protocole IPv4 ?",
+      "options": [
+        "0x0806",
+        "0x0800",
+        "0x05DC",
+        "0x0600"
+      ],
+      "reponse_correcte": "0x0800",
+      "explication": "Dans la trame Ethernet II, le champ Type de 2 bytes identifie le protocole de couche supérieure. La valeur 0x0800 (2048 en décimal) correspond à IPv4, tandis que 0x0806 correspond à ARP."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la différence fondamentale entre une trame Ethernet II et une trame IEEE 802.3 au niveau du champ de 2 bytes suivant les adresses MAC ?",
+      "options": [
+        "Ethernet II utilise un champ Length, 802.3 utilise un champ Type",
+        "Ethernet II utilise un champ Type (>= 1536), 802.3 utilise un champ Length (<= 1500) suivi de LLC/SNAP",
+        "Il n'y a aucune différence, les deux formats sont identiques",
+        "Ethernet II n'a pas de FCS, 802.3 inclut un FCS"
+      ],
+      "reponse_correcte": "Ethernet II utilise un champ Type (>= 1536), 802.3 utilise un champ Length (<= 1500) suivi de LLC/SNAP",
+      "explication": "La distinction fondamentale réside dans l'interprétation du champ de 2 bytes : si la valeur est >= 1536 (0x0600), il s'agit d'un champ Type (Ethernet II) identifiant le protocole supérieur ; si la valeur est <= 1500 (0x05DC), il s'agit d'un champ Length (IEEE 802.3) suivi des sous-couches LLC (3 bytes) et SNAP (5 bytes)."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "analysis",
+      "question": "Un administrateur configure un réseau dans un environnement industriel avec de fortes interférences électromagnétiques. Quel type de câble est le plus approprié ?",
+      "options": [
+        "Câble coaxial avec connecteur BNC",
+        "Câble UTP Cat 5e",
+        "Câble STP (Shielded Twisted Pair)",
+        "Câble à fibre optique monomode"
+      ],
+      "reponse_correcte": "Câble STP (Shielded Twisted Pair)",
+      "explication": "Le câble STP ajoute aux spécifications de l'UTP une méthode de blindage qui protège contre les interférences électromagnétiques. Bien que la fibre optique soit également immune aux interférences EMI, le STP est la solution la plus appropriée pour un déploiement Ethernet standard dans un environnement industriel à interférences modérées, offrant un bon compromis coût/performance."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est l'adresse MAC de destination utilisée pour une transmission broadcast sur un réseau Ethernet ?",
+      "options": [
+        "00:00:00:00:00:00",
+        "FF:FF:FF:FF:FF:FF",
+        "01:00:5E:00:00:00",
+        "L'adresse MAC du switch central"
+      ],
+      "reponse_correcte": "FF:FF:FF:FF:FF:FF",
+      "explication": "L'adresse MAC de broadcast est FF:FF:FF:FF:FF:FF (tous les bits à 1 en hexadécimal). Cette adresse est destinée à toutes les machines du réseau local. L'adresse 01:00:5E:00:00:00 est une adresse multicast réservée, pas une adresse broadcast."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Dans le protocole CSMA/CD, quelle action entreprend une station lorsqu'elle détecte une collision pendant la transmission ?",
+      "options": [
+        "Elle continue la transmission normalement",
+        "Elle envoie un signal de brouillage (jam signal) de 32 bits à 1 MHz puis attend selon la stratégie de temporisation",
+        "Elle déconnecte immédiatement la carte réseau",
+        "Elle demande au switch de résoudre la collision"
+      ],
+      "reponse_correcte": "Elle envoie un signal de brouillage (jam signal) de 32 bits à 1 MHz puis attend selon la stratégie de temporisation",
+      "explication": "Selon l'algorithme CSMA/CD décrit dans le document, lorsqu'une collision est détectée pendant l'envoi des données, la station émet un signal de brouillage (jam signal) de 32 bits à 1 MHz pour informer toutes les stations. Elle attend ensuite un délai aléatoire calculé selon la stratégie de temporisation (backoff exponentiel) avant de tenter une nouvelle transmission."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un technicien doit interconnecter deux bâtiments distants de 2,5 kilomètres avec un débit minimal de 100 Mbps. Quel support de transmission doit-il choisir ?",
+      "options": [
+        "Câble UTP Cat 6 (100m max)",
+        "Câble coaxial (500m max)",
+        "Fibre optique monomode (3km max, 100+ Mbps)",
+        "Câble STP (100m max)"
+      ],
+      "reponse_correcte": "Fibre optique monomode (3km max, 100+ Mbps)",
+      "explication": "Seule la fibre optique monomode répond aux deux contraintes : une distance maximale de 3 km (supérieure aux 2,5 km requis) et un débit de 100+ Mbps. L'UTP, le STP et le coaxial sont tous limités à des distances inférieures à 500 mètres, ce qui les rend inadaptés pour cette interconnexion inter-bâtiments."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la différence entre Wi-Fi et WLAN selon le document ?",
+      "options": [
+        "Wi-Fi et WLAN sont des synonymes exacts",
+        "IEEE 802.11 est une norme WLAN tandis que le Wi-Fi est une implémentation de la norme IEEE 802.11",
+        "Le WLAN est une marque commerciale et le Wi-Fi est une norme technique",
+        "Le Wi-Fi utilise uniquement la bande 5 GHz et le WLAN utilise la bande 2.4 GHz"
+      ],
+      "reponse_correcte": "IEEE 802.11 est une norme WLAN tandis que le Wi-Fi est une implémentation de la norme IEEE 802.11",
+      "explication": "Le document précise explicitement que la différence entre le Wi-Fi et le WLAN est que IEEE 802.11 est une norme WLAN tandis que le Wi-Fi est une implémentation concrète de cette norme, certifiée par la Wi-Fi Alliance. Le Wi-Fi est donc un sous-ensemble des technologies WLAN."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans une trame IEEE 802.3, le sous-champ SNAP contient un champ Type de 2 bytes. Quelle valeur de ce champ correspond au protocole STP (Spanning Tree Protocol) ?",
+      "options": [
+        "0x0800",
+        "0x0806",
+        "0x03",
+        "0x0600"
+      ],
+      "reponse_correcte": "0x03",
+      "explication": "Selon le document, dans le sous-champ SNAP de la trame IEEE 802.3, la valeur Type pour STP (Spanning Tree Protocol) est 0x03 (3 en décimal). Les valeurs 0x0800 et 0x0806 correspondent respectivement à IPv4 et ARP dans le champ Type d'Ethernet II, pas dans le SNAP."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un ingénieur réseau analyse une trame reçue. Le bit I/G (Individual/Group) de l'adresse MAC destination est positionné à 1. Quel type de transmission cela indique-t-il ?",
+      "options": [
+        "Une transmission unicast vers une adresse individuelle",
+        "Une transmission broadcast vers toutes les machines",
+        "Une transmission multicast vers un groupe de machines",
+        "Une transmission anycast vers le nœud le plus proche"
+      ],
+      "reponse_correcte": "Une transmission multicast vers un groupe de machines",
+      "explication": "Le bit I/G (Individual/Group) de l'adresse MAC détermine le type de transmission : bit I/G = 0 indique une adresse individuelle (unicast), bit I/G = 1 indique une adresse de groupe (multicast). Le broadcast utilise l'adresse spécifique FF:FF:FF:FF:FF:FF où tous les bits sont à 1. L'anycast n'est pas un concept de la couche liaison de données."
+    }
+  ]
+}

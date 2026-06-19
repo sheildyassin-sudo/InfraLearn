@@ -1,0 +1,582 @@
+{
+  "metadata": {
+    "source_file_context": "Chapitre_3_Applications_TCP_IP.pdf - OFPPT CCNA Formation Partie 2",
+    "chapitre": "Chapitre 3",
+    "titre_chapitre": "Les Applications TCP-IP",
+    "partie": "Partie 2 - Notions de base sur la commutation",
+    "total_content_blocks": 27,
+    "estimated_read_time_min": 18
+  },
+  "key_concepts_badges": [
+    "DNS",
+    "DHCP",
+    "FTP",
+    "SMTP",
+    "POP3",
+    "IMAP",
+    "DORA Process",
+    "Mode Actif/Passif FTP",
+    "Résolution de noms",
+    "Messagerie électronique"
+  ],
+  "learning_objectives": [
+    "Comprendre le fonctionnement du service DNS et le processus de résolution de noms",
+    "Maîtriser le protocole DHCP et ses trois mécanismes d'attribution d'adresses IP",
+    "Analyser le processus DORA (Discover, Offer, Request, Acknowledge) du DHCP",
+    "Distinguer les modes actif et passif du protocole FTP et leurs connexions de contrôle/données",
+    "Comprendre les protocoles de messagerie SMTP, POP3 et IMAP et leurs rôles respectifs"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_dns_intro",
+      "type": "paragraph",
+      "section_context": "3.1 - Service de nom : DNS",
+      "data": {
+        "text_content": "Le DNS (Domain Name System) est le service de noms distribué qui permet de traduire les noms de domaine intelligibles par l'homme (comme www.google.com) en adresses IP numériques (comme 74.125.230.248). Ce processus de résolution est essentiel pour la navigation sur Internet et la communication entre les hôtes."
+      }
+    },
+    {
+      "id": "block_dns_principe",
+      "type": "topology_placeholder",
+      "section_context": "3.1 - Service de nom : DNS",
+      "data": {
+        "image_description": "Schéma montrant le principe de résolution DNS. Un ordinateur client envoie une requête 'Recherche Google' vers des serveurs DNS. Les serveurs DNS répondent avec l'adresse IP 74.125.230.248. L'ordinateur client envoie ensuite une requête HTTP sur l'adresse IP 74.125.230.248 pour accéder au serveur Google. Les flèches montrent le flux de la requête DNS puis de la requête HTTP.",
+        "suggested_mermaid_fallback": "graph LR\n    CLIENT[Ordinateur] -->|1. Requête DNS<br/>www.google.com| DNS[DNS Server]\n    DNS -->|2. Réponse<br/>74.125.230.248| CLIENT\n    CLIENT -->|3. Requête HTTP<br/>74.125.230.248| GOOGLE[Google Server]\n    style DNS fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_dns_resolution",
+      "type": "alert_tip",
+      "section_context": "3.1 - Service de nom : DNS",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Processus de résolution DNS",
+        "text_content": "La résolution DNS peut être récursive (le serveur DNS interroge d'autres serveurs au nom du client) ou itérative (le serveur renvoie une référence vers un autre serveur). Le processus implique généralement : le client → serveur DNS local → serveur racine → serveur TLD → serveur autoritaire du domaine."
+      }
+    },
+    {
+      "id": "block_dhcp_intro",
+      "type": "paragraph",
+      "section_context": "3.2 - Protocole DHCP",
+      "data": {
+        "text_content": "Le DHCP (Dynamic Host Configuration Protocol) est un protocole de couche application qui fournit automatiquement des adresses IP et d'autres paramètres de configuration réseau aux hôtes. Les réseaux composés d'un grand nombre d'utilisateurs nécessitent un système central de gestion de l'attribution des adresses."
+      }
+    },
+    {
+      "id": "block_dhcp_mecanismes",
+      "type": "table",
+      "section_context": "3.2 - Protocole DHCP",
+      "data": {
+        "title": "Les trois mécanismes d'attribution d'adresses IP par DHCP",
+        "headers": [
+          "Mécanisme",
+          "Description",
+          "Cas d'usage"
+        ],
+        "rows": [
+          [
+            "Attribution manuelle",
+            "L'administrateur configure manuellement l'adresse IP pour un hôte spécifique (reservation)",
+            "Serveurs, imprimantes réseau, équipements critiques"
+          ],
+          [
+            "Attribution automatique",
+            "Le serveur DHCP attribue une adresse IP permanente à un hôte",
+            "Équipements fixes nécessitant une IP stable"
+          ],
+          [
+            "Attribution dynamique",
+            "Le serveur DHCP attribue une adresse IP avec une durée de bail (lease time) limitée",
+            "Postes de travail, appareils mobiles, invités"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_dhcp_visual",
+      "type": "topology_placeholder",
+      "section_context": "3.2 - Protocole DHCP",
+      "data": {
+        "image_description": "Schéma montrant le fonctionnement DHCP. Deux hôtes (Host A et Host B) connectés à un switch envoient des requêtes 'Request IP Address' vers un serveur DHCP. Le serveur DHCP répond avec 'Assign IP Address' via le switch. Les flèches montrent le flux bidirectionnel entre les hôtes et le serveur DHCP.",
+        "suggested_mermaid_fallback": "graph TD\n    HA[Host A] -->|Request IP| SW[Switch]\n    HB[Host B] -->|Request IP| SW\n    SW -->|Assign IP| HA\n    SW -->|Assign IP| HB\n    DHCP[DHCP Server] -->|Assign IP| SW\n    style DHCP fill:#2ecc71,color:#fff"
+      }
+    },
+    {
+      "id": "block_dhcp_dora",
+      "type": "paragraph",
+      "section_context": "3.2 - Protocole DHCP",
+      "data": {
+        "text_content": "Le processus DORA est le mécanisme fondamental de l'attribution dynamique DHCP. Il se compose de quatre étapes : Discover (broadcast), Offer (unicast), Request (broadcast) et Acknowledge (unicast). Ce processus garantit qu'aucune adresse IP n'est attribuée deux fois et que le client accepte l'offre proposée."
+      }
+    },
+    {
+      "id": "block_dhcp_dora_sequence",
+      "type": "interactive_canvas",
+      "section_context": "3.2 - Protocole DHCP",
+      "data": {
+        "render_engine": "mermaid",
+        "title": "Processus DORA (Discover, Offer, Request, Acknowledge)",
+        "code_content": "sequenceDiagram\n    participant C as DHCP Client\n    participant S as DHCP Server\n    C->>S: ① DHCP Discover (Broadcast)<br/>Src: 0.0.0.0, Dest: 255.255.255.255\n    S->>C: ② DHCP Offer (Unicast)<br/>Propose IP, Mask, Gateway, DNS\n    C->>S: ③ DHCP Request (Broadcast)<br/>Accepte l'offre du serveur\n    S->>C: ④ DHCP ACK (Unicast)<br/>Confirme l'attribution de l'IP"
+      }
+    },
+    {
+      "id": "block_dhcp_dora_detail",
+      "type": "table",
+      "section_context": "3.2 - Protocole DHCP",
+      "data": {
+        "title": "Détail des étapes du processus DORA",
+        "headers": [
+          "Étape",
+          "Message",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "1",
+            "DHCP Discover",
+            "Broadcast",
+            "Le client cherche un serveur DHCP disponible sur le réseau"
+          ],
+          [
+            "2",
+            "DHCP Offer",
+            "Unicast",
+            "Le serveur propose une adresse IP et les paramètres de configuration"
+          ],
+          [
+            "3",
+            "DHCP Request",
+            "Broadcast",
+            "Le client accepte l'offre et informe les autres serveurs DHCP"
+          ],
+          [
+            "4",
+            "DHCP ACK",
+            "Unicast",
+            "Le serveur confirme définitivement l'attribution de l'adresse IP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_dhcp_plages",
+      "type": "topology_placeholder",
+      "section_context": "3.2 - Protocole DHCP",
+      "data": {
+        "image_description": "Schéma montrant les trois types d'attribution d'adresses IP. Un serveur DHCP connecté à un switch distribue des adresses à trois catégories d'hôtes : Server (attribution manuelle : 192.168.1.1/24), Management (attribution automatique : 192.168.1.8/24), et Users (attribution dynamique : plage 192.168.1.10/24 - 192.168.1.252/24). Les flèches rouges indiquent la direction de l'attribution.",
+        "suggested_mermaid_fallback": "graph TD\n    DHCP[DHCP Server] --> SW[Switch]\n    SW -->|Manuelle| SRV[Server<br/>192.168.1.1/24]\n    SW -->|Automatique| MGT[Management<br/>192.168.1.8/24]\n    SW -->|Dynamique| USR[Users<br/>192.168.1.10-252/24]\n    style DHCP fill:#3498db,color:#fff\n    style SRV fill:#e74c3c,color:#fff\n    style MGT fill:#f39c12,color:#fff\n    style USR fill:#2ecc71,color:#fff"
+      }
+    },
+    {
+      "id": "block_ftp_intro",
+      "type": "paragraph",
+      "section_context": "3.3 - Protocole de transfert FTP",
+      "data": {
+        "text_content": "Le protocole FTP (File Transfer Protocol) fournit un moyen efficace pour la sauvegarde et la récupération de fichiers entre un client et un serveur. FTP utilise deux connexions distinctes : une connexion de contrôle (port 21) pour les commandes et une connexion de données (port 20) pour le transfert effectif des fichiers."
+      }
+    },
+    {
+      "id": "block_ftp_architecture",
+      "type": "topology_placeholder",
+      "section_context": "3.3 - Protocole de transfert FTP",
+      "data": {
+        "image_description": "Schéma architectural de FTP. Deux côtés : Client et Server. Côté Client : User interface connecté à Process control, qui est connecté à Data transmission process, qui est connecté au File system. Côté Server : Process control connecté à Data transmission process, qui est connecté au File system. Une Control connection relie les deux Process control. Une Data connection relie les deux Data transmission process. Les flèches montrent les échanges bidirectionnels.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Client\n        UI[User interface]\n        PC1[Process control]\n        DT1[Data transmission process]\n        FS1[File system]\n    end\n    subgraph Server\n        PC2[Process control]\n        DT2[Data transmission process]\n        FS2[File system]\n    end\n    UI <--> PC1\n    PC1 <--> DT1\n    DT1 <--> FS1\n    PC1 <-->|Control connection| PC2\n    DT1 <-->|Data connection| DT2\n    DT2 <--> FS2\n    PC2 <--> DT2"
+      }
+    },
+    {
+      "id": "block_ftp_modes",
+      "type": "paragraph",
+      "section_context": "3.3 - Protocole de transfert FTP",
+      "data": {
+        "text_content": "FTP prend en charge deux modes : le mode actif et le mode passif. En mode actif (utilisé par défaut), le client configure la connexion de contrôle et le serveur configure la connexion de données en se connectant au client. En mode passif, le client configure les deux connexions, ce qui facilite le passage à travers les pare-feu et les NAT."
+      }
+    },
+    {
+      "id": "block_ftp_active",
+      "type": "topology_placeholder",
+      "section_context": "3.3 - Protocole de transfert FTP",
+      "data": {
+        "image_description": "Schéma montrant le mode actif FTP. FTP Client à gauche, FTP Server à droite. Connexion de contrôle : du client (port temporaire) vers le serveur (port 21). Connexion de données : du serveur (port 20) vers le client (port temporaire spécifié dans la commande PORT). Les flèches montrent le sens des connexions.",
+        "suggested_mermaid_fallback": "graph LR\n    subgraph Client\n        C_CMD[Port temporaire]\n        C_DATA[Port temporaire]\n    end\n    subgraph Server\n        S_CMD[Port 21]\n        S_DATA[Port 20]\n    end\n    C_CMD -->|Control connection| S_CMD\n    S_DATA -->|Data connection| C_DATA\n    style S_CMD fill:#3498db,color:#fff\n    style S_DATA fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_ftp_passive",
+      "type": "topology_placeholder",
+      "section_context": "3.3 - Protocole de transfert FTP",
+      "data": {
+        "image_description": "Schéma montrant le mode passif FTP. FTP Client à gauche, FTP Server à droite. Connexion de contrôle : du client (port temporaire) vers le serveur (port 21). Connexion de données : du client (port temporaire) vers le serveur (port temporaire spécifié dans la réponse 227 PASV). Les flèches montrent le sens des connexions, toutes initiées par le client.",
+        "suggested_mermaid_fallback": "graph LR\n    subgraph Client\n        C_CMD[Port temporaire]\n        C_DATA[Port temporaire]\n    end\n    subgraph Server\n        S_CMD[Port 21]\n        S_DATA[Port temporaire]\n    end\n    C_CMD -->|Control connection| S_CMD\n    C_DATA -->|Data connection| S_DATA\n    style S_CMD fill:#3498db,color:#fff\n    style S_DATA fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_ftp_modes_table",
+      "type": "table",
+      "section_context": "3.3 - Protocole de transfert FTP",
+      "data": {
+        "title": "Comparaison Mode Actif vs Mode Passif FTP",
+        "headers": [
+          "Aspect",
+          "Mode Actif",
+          "Mode Passif"
+        ],
+        "rows": [
+          [
+            "Connexion de contrôle",
+            "Client → Serveur (port 21)",
+            "Client → Serveur (port 21)"
+          ],
+          [
+            "Connexion de données",
+            "Serveur (port 20) → Client",
+            "Client → Serveur (port aléatoire)"
+          ],
+          [
+            "Initiateur données",
+            "Serveur",
+            "Client"
+          ],
+          [
+            "Compatibilité firewall",
+            "Difficile (serveur doit entrer)",
+            "Facile (client initie tout)"
+          ],
+          [
+            "Commande spécifique",
+            "PORT",
+            "PASV"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_ftp_vrp",
+      "type": "topology_placeholder",
+      "section_context": "3.3 - Protocole de transfert FTP",
+      "data": {
+        "image_description": "Schéma montrant l'utilisation de FTP pour la sauvegarde. En haut : un routeur (FTP Client) connecté à un serveur FTP (FTP Server). Le routeur télécharge son VRP (système d'exploitation) et sa Configuration File depuis le serveur FTP. En bas : un PC (FTP Client) connecté à un routeur (FTP Server). Le PC télécharge le Log File du routeur.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Sauvegarde_VRP\n        R1[Routeur<br/>FTP Client] -->|Télécharge| S1[FTP Server]\n        S1 -->|VRP + Config| R1\n    end\n    subgraph Récupération_Logs\n        PC[PC<br/>FTP Client] -->|Télécharge| R2[Routeur<br/>FTP Server]\n        R2 -->|Log File| PC\n    end"
+      }
+    },
+    {
+      "id": "block_messagerie_intro",
+      "type": "paragraph",
+      "section_context": "3.4 - Messagerie et protocoles SMTP, POP et IMAP",
+      "data": {
+        "text_content": "La messagerie électronique repose sur trois protocoles principaux : SMTP (Simple Mail Transfer Protocol) pour l'envoi de courriels, POP3 (Post Office Protocol 3) et IMAP (Internet Message Access Protocol) pour la réception. SMTP définit comment les PC envoient le courrier à un serveur SMTP et le transfèrent entre serveurs. POP3 et IMAP spécifient comment les PC gèrent et téléchargent le courrier sur le serveur de messagerie."
+      }
+    },
+    {
+      "id": "block_smtp",
+      "type": "paragraph",
+      "section_context": "3.4.1 - SMTP",
+      "data": {
+        "text_content": "SMTP (Simple Mail Transfer Protocol) est une technologie qui facilite l'envoi d'e-mails d'un serveur à un autre jusqu'à ce qu'ils arrivent à la destination finale qui est la boîte de réception du destinataire. SMTP utilise le port 25 (non sécurisé) ou le port 587 (soumis)."
+      }
+    },
+    {
+      "id": "block_smtp_visual",
+      "type": "topology_placeholder",
+      "section_context": "3.4.1 - SMTP",
+      "data": {
+        "image_description": "Schéma montrant le flux SMTP entre deux domaines. Mail Server maildomain-abc.com à gauche et Mail Server maildomain-xyz.com à droite. Un utilisateur Ana@maildomain-abc.com envoie un e-mail via SMTP vers le serveur de son domaine. Le serveur source transfère le mail via SMTP vers le serveur destination. Un utilisateur Lav@maildomain-xyz.com reçoit le mail. Les flèches montrent le flux SMTP entre les serveurs.",
+        "suggested_mermaid_fallback": "graph LR\n    ANA[Ana@maildomain-abc.com] -->|SMTP| SRV1[Mail Server<br/>maildomain-abc.com]\n    SRV1 -->|SMTP| SRV2[Mail Server<br/>maildomain-xyz.com]\n    SRV2 -->|POP3/IMAP| LAV[Lav@maildomain-xyz.com]\n    style SRV1 fill:#3498db,color:#fff\n    style SRV2 fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_smtp_flow",
+      "type": "topology_placeholder",
+      "section_context": "3.4.1 - SMTP",
+      "data": {
+        "image_description": "Schéma détaillé du flux SMTP. En haut : 'you' (utilisateur) envoie un e-mail via SMTP vers le SMTP server. Le SMTP server transfère le mail via Internet vers un autre SMTP server. En bas : le mail arrive au POP/IMAP server, qui le distribue à 'user' via POP/IMAP. Les flèches bleues montrent le flux SMTP, les flèches grises montrent le flux POP/IMAP.",
+        "suggested_mermaid_fallback": "graph TD\n    YOU[You] -->|SMTP| SSMTP[SMTP Server]\n    SSMTP -->|SMTP| INTERNET[Internet]\n    INTERNET -->|SMTP| RSMTP[SMTP Server]\n    RSMTP -->|POP/IMAP| POPS[POP/IMAP Server]\n    POPS -->|POP/IMAP| USER[User]\n    style SSMTP fill:#3498db,color:#fff\n    style RSMTP fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_pop3",
+      "type": "paragraph",
+      "section_context": "3.4.2 - POP3",
+      "data": {
+        "text_content": "POP3 (Post Office Protocol 3) est la méthode la plus ancienne et donc la plus connue pour recevoir des e-mails. Du fait de leur ancienneté, l'éventail des fonctionnalités est limité à l'essentiel, à savoir la gestion des e-mails sur le serveur. POP3 télécharge les e-mails sur le client et les supprime généralement du serveur. Il utilise le port 110 (non sécurisé) ou 995 (sécurisé)."
+      }
+    },
+    {
+      "id": "block_pop3_visual",
+      "type": "topology_placeholder",
+      "section_context": "3.4.2 - POP3",
+      "data": {
+        "image_description": "Schéma montrant le fonctionnement POP3. Un serveur de messagerie envoie des e-mails vers trois devices (desktop, laptop, smartphone). Les flèches montrent le téléchargement des e-mails du serveur vers chaque appareil. Les e-mails sont généralement supprimés du serveur après téléchargement. Chaque appareil a ses propres contacts, calendrier et e-mails locaux.",
+        "suggested_mermaid_fallback": "graph TD\n    SRV[Mail Server] -->|Téléchargement| PC[Desktop]\n    SRV -->|Téléchargement| LAP[Laptop]\n    SRV -->|Téléchargement| MOB[Smartphone]\n    style SRV fill:#f39c12,color:#fff"
+      }
+    },
+    {
+      "id": "block_imap",
+      "type": "paragraph",
+      "section_context": "3.4.3 - IMAP",
+      "data": {
+        "text_content": "IMAP (Internet Message Access Protocol) peut être compris comme un développement ultérieur de POP3. Cette méthode est également en grande partie responsable de la réception des e-mails. IMAP fonctionne différemment de POP3 : les e-mails restent sur le serveur et sont synchronisés entre plusieurs appareils. Cela permet d'accéder aux mêmes e-mails, contacts et calendriers depuis n'importe quel appareil. IMAP utilise le port 143 (non sécurisé) ou 993 (sécurisé)."
+      }
+    },
+    {
+      "id": "block_imap_visual",
+      "type": "topology_placeholder",
+      "section_context": "3.4.3 - IMAP",
+      "data": {
+        "image_description": "Schéma montrant le fonctionnement IMAP. Un serveur de messagerie est au centre avec des flèches bidirectionnelles vers trois devices (desktop, laptop, smartphone). Contrairement à POP3, les e-mails restent sur le serveur et sont synchronisés. Chaque appareil accède aux mêmes contacts et calendriers stockés sur le serveur. Les flèches bidirectionnelles montrent la synchronisation.",
+        "suggested_mermaid_fallback": "graph TD\n    SRV[Mail Server] <--> PC[Desktop]\n    SRV <--> LAP[Laptop]\n    SRV <--> MOB[Smartphone]\n    style SRV fill:#9b59b6,color:#fff"
+      }
+    },
+    {
+      "id": "block_pop3_vs_imap",
+      "type": "table",
+      "section_context": "3.4 - Messagerie et protocoles",
+      "data": {
+        "title": "Comparaison POP3 vs IMAP",
+        "headers": [
+          "Critère",
+          "POP3",
+          "IMAP"
+        ],
+        "rows": [
+          [
+            "Stockage des e-mails",
+            "Téléchargés sur le client, supprimés du serveur",
+            "Conservés sur le serveur, synchronisés"
+          ],
+          [
+            "Accès multi-appareils",
+            "Limité (chaque appareil a sa copie)",
+            "Natif (même vue sur tous les appareils)"
+          ],
+          [
+            "Bande passante",
+            "Élevée au téléchargement initial",
+            "Faible (synchronisation partielle)"
+          ],
+          [
+            "Espace disque client",
+            "Important requis",
+            "Faible requis"
+          ],
+          [
+            "Espace disque serveur",
+            "Libéré après téléchargement",
+            "Consommé en permanence"
+          ],
+          [
+            "Port standard",
+            "110 (non sécurisé), 995 (sécurisé)",
+            "143 (non sécurisé), 993 (sécurisé)"
+          ],
+          [
+            "Usage typique",
+            "Un seul appareil, connexion intermittente",
+            "Plusieurs appareils, accès constant"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_protocoles_recap",
+      "type": "table",
+      "section_context": "3 - Les Applications TCP-IP",
+      "data": {
+        "title": "Récapitulatif des protocoles applicatifs",
+        "headers": [
+          "Protocole",
+          "Port",
+          "Fonction",
+          "Couche OSI"
+        ],
+        "rows": [
+          [
+            "DNS",
+            "53 (UDP/TCP)",
+            "Résolution de noms de domaine en adresses IP",
+            "Application"
+          ],
+          [
+            "DHCP",
+            "67 (serveur), 68 (client) UDP",
+            "Attribution automatique d'adresses IP",
+            "Application"
+          ],
+          [
+            "FTP (contrôle)",
+            "21 TCP",
+            "Commandes de transfert de fichiers",
+            "Application"
+          ],
+          [
+            "FTP (données)",
+            "20 TCP",
+            "Transfert effectif des fichiers",
+            "Application"
+          ],
+          [
+            "SMTP",
+            "25 TCP",
+            "Envoi de courriels entre serveurs",
+            "Application"
+          ],
+          [
+            "POP3",
+            "110 TCP",
+            "Téléchargement de courriels (suppression serveur)",
+            "Application"
+          ],
+          [
+            "IMAP",
+            "143 TCP",
+            "Accès et synchronisation des courriels sur serveur",
+            "Application"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel est le rôle principal du protocole DNS ?",
+      "options": [
+        "Attribuer des adresses IP dynamiquement",
+        "Traduire les noms de domaine en adresses IP",
+        "Transférer des fichiers entre serveurs",
+        "Envoyer des e-mails entre utilisateurs"
+      ],
+      "reponse_correcte": "Traduire les noms de domaine en adresses IP",
+      "explication": "Le DNS (Domain Name System) est le service de noms distribué qui permet de traduire les noms de domaine intelligibles par l'homme (comme www.google.com) en adresses IP numériques (comme 74.125.230.248)."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quels sont les trois mécanismes d'attribution d'adresses IP supportés par DHCP ?",
+      "options": [
+        "Statique, Dynamique, Hybride",
+        "Manuelle, Automatique, Dynamique",
+        "Réservée, Publique, Privée",
+        "Fixe, Flottante, Temporaire"
+      ],
+      "reponse_correcte": "Manuelle, Automatique, Dynamique",
+      "explication": "Selon le document, le DHCP soutient trois mécanismes d'attribution des adresses IP : l'attribution manuelle (configuration manuelle par l'administrateur), l'attribution automatique (adresse IP permanente attribuée par le serveur), et l'attribution dynamique (adresse IP avec durée de bail limitée)."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans le processus DORA du DHCP, quel type de message est utilisé pour l'étape 'Discover' ?",
+      "options": [
+        "Unicast",
+        "Broadcast",
+        "Multicast",
+        "Anycast"
+      ],
+      "reponse_correcte": "Broadcast",
+      "explication": "L'étape DHCP Discover est envoyée en broadcast (adresse destination 255.255.255.255) car le client ne connaît pas encore l'adresse du serveur DHCP et cherche à découvrir les serveurs disponibles sur le réseau local."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "En mode actif FTP, qui initie la connexion de données ?",
+      "options": [
+        "Le client",
+        "Le serveur (depuis le port 20)",
+        "Les deux simultanément",
+        "Aucun, la connexion est permanente"
+      ],
+      "reponse_correcte": "Le serveur (depuis le port 20)",
+      "explication": "En mode actif FTP (utilisé par défaut), le client configure la connexion de contrôle et le serveur configure la connexion de données en se connectant au client depuis son port 20. C'est le serveur qui initie la connexion de données vers le client."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la principale différence entre POP3 et IMAP pour la réception des e-mails ?",
+      "options": [
+        "POP3 est plus rapide qu'IMAP",
+        "POP3 télécharge et supprime les e-mails du serveur, IMAP les conserve et les synchronise",
+        "IMAP utilise UDP et POP3 utilise TCP",
+        "POP3 est sécurisé et IMAP ne l'est pas"
+      ],
+      "reponse_correcte": "POP3 télécharge et supprime les e-mails du serveur, IMAP les conserve et les synchronise",
+      "explication": "POP3 télécharge les e-mails sur le client et les supprime généralement du serveur, tandis qu'IMAP conserve les e-mails sur le serveur et les synchronise entre plusieurs appareils. C'est la différence fondamentale entre ces deux protocoles de réception de messagerie."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur configure un serveur FTP derrière un pare-feu NAT. Les clients externes ne parviennent pas à établir la connexion de données en mode actif. Quelle est la solution recommandée ?",
+      "options": [
+        "Ouvrir le port 20 sur le pare-feu entrant",
+        "Configurer le serveur FTP en mode passif",
+        "Désactiver le pare-feu",
+        "Utiliser le port 22 à la place"
+      ],
+      "reponse_correcte": "Configurer le serveur FTP en mode passif",
+      "explication": "En mode actif, le serveur initie la connexion de données depuis le port 20 vers le client, ce qui est bloqué par les pare-feu NAT car le serveur externe ne peut pas entrer dans le réseau privé. En mode passif, le client initie les deux connexions (contrôle et données), ce qui traverse facilement les pare-feu et les NAT."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Dans un réseau d'entreprise, un serveur de base de données doit toujours recevoir la même adresse IP (192.168.1.10). Quel mécanisme DHCP est le plus approprié ?",
+      "options": [
+        "Attribution dynamique avec bail de 8 jours",
+        "Attribution automatique",
+        "Attribution manuelle (réservation DHCP)",
+        "Attribution dynamique sans bail"
+      ],
+      "reponse_correcte": "Attribution manuelle (réservation DHCP)",
+      "explication": "L'attribution manuelle (réservation DHCP) permet à l'administrateur de configurer manuellement une adresse IP spécifique pour un hôte donné, généralement basée sur son adresse MAC. C'est la méthode appropriée pour les serveurs critiques qui nécessitent une adresse IP fixe et prévisible."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un utilisateur configure son client de messagerie pour utiliser IMAP sur le port 143. Il remarque que ses e-mails sont accessibles depuis son téléphone, son ordinateur portable et son bureau, et que la suppression d'un e-mail sur un appareil le supprime partout. Quelle caractéristique d'IMAP explique ce comportement ?",
+      "options": [
+        "IMAP télécharge les e-mails localement",
+        "IMAP synchronise l'état des e-mails entre le serveur et tous les clients connectés",
+        "IMAP utilise le port 143 qui est plus rapide",
+        "IMAP chiffre automatiquement les e-mails"
+      ],
+      "reponse_correcte": "IMAP synchronise l'état des e-mails entre le serveur et tous les clients connectés",
+      "explication": "IMAP conserve les e-mails sur le serveur et synchronise l'état (lu, non lu, supprimé, dossiers) entre tous les appareils connectés. C'est pourquoi la suppression d'un e-mail sur un appareil se répercute sur tous les autres. C'est la caractéristique fondamentale qui distingue IMAP de POP3."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quels ports TCP sont utilisés par FTP pour ses deux connexions ?",
+      "options": [
+        "Port 21 pour le contrôle et port 22 pour les données",
+        "Port 21 pour le contrôle et port 20 pour les données",
+        "Port 25 pour le contrôle et port 110 pour les données",
+        "Port 80 pour le contrôle et port 443 pour les données"
+      ],
+      "reponse_correcte": "Port 21 pour le contrôle et port 20 pour les données",
+      "explication": "FTP utilise deux connexions distinctes : le port 21 TCP pour la connexion de contrôle (commandes) et le port 20 TCP pour la connexion de données (transfert effectif des fichiers). Cette architecture à deux connexions est spécifique à FTP."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un technicien dépanne un problème DNS où les utilisateurs ne peuvent pas accéder à www.example.com mais peuvent accéder à 93.184.216.34 directement. Quel composant du système DNS est probablement en panne ?",
+      "options": [
+        "Le serveur Web de example.com",
+        "Le serveur DNS local ou le resolver DNS",
+        "Le routeur par défaut",
+        "Le serveur SMTP"
+      ],
+      "reponse_correcte": "Le serveur DNS local ou le resolver DNS",
+      "explication": "Si les utilisateurs peuvent accéder directement à l'adresse IP (93.184.216.34) mais pas au nom de domaine (www.example.com), cela indique que la connectivité réseau fonctionne mais que la résolution de noms échoue. Le problème se situe donc au niveau du serveur DNS local ou du resolver DNS qui ne parvient pas à traduire le nom de domaine en adresse IP."
+    }
+  ]
+}

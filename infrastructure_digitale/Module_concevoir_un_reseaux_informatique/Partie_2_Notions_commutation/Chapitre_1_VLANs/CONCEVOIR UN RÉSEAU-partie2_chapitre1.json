@@ -1,0 +1,567 @@
+{
+  "metadata": {
+    "source_file_context": "Chapitre_1_VLANs.pdf - OFPPT CCNA Formation Partie 2",
+    "chapitre": "Chapitre 1",
+    "titre_chapitre": "VLANs",
+    "partie": "Partie 2 - Notions de base sur la commutation",
+    "total_content_blocks": 38,
+    "estimated_read_time_min": 20
+  },
+  "key_concepts_badges": [
+    "Switches Fixe/Modulaire/Empilable",
+    "Transfert de trame",
+    "Domaine de collision",
+    "Domaine de broadcast",
+    "Protocole ARP",
+    "Cache ARP",
+    "Proxy ARP",
+    "ARP Gratuit",
+    "VLAN Tag 802.1Q",
+    "Trunk vs Access",
+    "PVID",
+    "Routage inter-VLAN"
+  ],
+  "learning_objectives": [
+    "Distinguer les trois types de switches (fixe, modulaire, empilable) et leurs cas d'usage",
+    "Comprendre le transfert de trame Ethernet basé sur les adresses MAC source et destination",
+    "Différencier les domaines de collision et les domaines de diffusion (broadcast)",
+    "Maîtriser le fonctionnement du protocole ARP : Request, Reply, Cache, Proxy ARP et ARP Gratuit",
+    "Comprendre le principe des VLANs, le tagging 802.1Q, les liens Access et Trunk",
+    "Identifier les méthodes d'affectation des VLANs et le routage inter-VLAN"
+  ],
+  "content_blocks": [
+    {
+      "id": "block_types_switch_intro",
+      "type": "paragraph",
+      "section_context": "1.1 - Différents types de switch",
+      "data": {
+        "text_content": "Les switches réseau se déclinent en trois catégories principales selon leur architecture physique : les switches à configuration fixe, les switches à configuration modulaire et les switches à configuration empilable. Le choix dépend de l'évolutivité requise, du budget et de la complexité du réseau."
+      }
+    },
+    {
+      "id": "block_types_switch_table",
+      "type": "table",
+      "section_context": "1.1 - Différents types de switch",
+      "data": {
+        "title": "Classification des switches selon l'architecture",
+        "headers": [
+          "Type",
+          "Caractéristiques",
+          "Avantages",
+          "Cas d'usage"
+        ],
+        "rows": [
+          [
+            "Switches à configuration fixe",
+            "Nombre de ports prédéfini, non extensible",
+            "Coût réduit, simplicité de déploiement",
+            "Petits bureaux, réseaux d'accès"
+          ],
+          [
+            "Switches à configuration modulaire",
+            "Châssis avec slots pour modules interchangeables",
+            "Évolutivité maximale, redondance des composants",
+            "Data centers, cœur de réseau entreprise"
+          ],
+          [
+            "Switches à configuration empilable",
+            "Plusieurs switches interconnectés pour former une unité logique",
+            "Évolutivité modérée, gestion centralisée",
+            "Réseaux moyens, distribution"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_types_switch_images",
+      "type": "topology_placeholder",
+      "section_context": "1.1 - Différents types de switch",
+      "data": {
+        "image_description": "Trois images illustrant les types de switches. Image 1 : Pile de switches fixes Cisco Catalyst avec ports Ethernet RJ45 alignés. Image 2 : Châssis modulaires de différentes tailles avec slots pour cartes de ligne et modules d'alimentation. Image 3 : Switches empilables interconnectés par des câbles empilables (stacking cables) formant une pile logique.",
+        "suggested_mermaid_fallback": "graph LR\n    subgraph Fixe\n        F[Switch Fixe<br/>Ports fixes]\n    end\n    subgraph Modulaire\n        M[Châssis Modulaire<br/>Slots interchangeables]\n    end\n    subgraph Empilable\n        E1[Switch 1] --- E2[Switch 2]\n        E2 --- E3[Switch 3]\n    end"
+      }
+    },
+    {
+      "id": "block_transfert_trame",
+      "type": "paragraph",
+      "section_context": "1.2 - Transfert de trame",
+      "data": {
+        "text_content": "Le transfert de trame Ethernet repose sur les adresses MAC (Media Access Control) de destination et de source. Lorsqu'un switch reçoit une trame, il examine l'adresse MAC de destination et consulte sa table CAM (Content Addressable Memory) pour déterminer le port de sortie approprié. Si l'adresse est inconnue, la trame est inondée (flooded) sur tous les ports sauf celui de réception."
+      }
+    },
+    {
+      "id": "block_transfert_mac",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Transfert de trame",
+      "data": {
+        "image_description": "Schéma montrant le transfert de trame basé sur les adresses MAC. En haut : une trame Ethernet avec Adresse de destination CC:CC:CC:CC:CC:CC, Adresse source AA:AA:AA:AA:AA:AA, et Données encapsulées. En bas : quatre hôtes H1, H2, H3, H4 sur un bus. H1 (source AA:AA:AA:AA:AA:AA) envoie une trame vers H3 (destination CC:CC:CC:CC:CC:CC). H2 et H4 affichent 'Ce n'est pas adressé à moi. Je dois l'ignorer.' H3 affiche 'Ceci est à moi.'",
+        "suggested_mermaid_fallback": "graph TD\n    H1[H1<br/>AA:AA:AA:AA:AA:AA] -->|Trame| SW[Switch]\n    SW -->|Flooding| H2[H2<br/>BB:BB:BB:BB:BB:BB]\n    SW -->|Forward| H3[H3<br/>CC:CC:CC:CC:CC:CC]\n    SW -->|Flooding| H4[H4<br/>DD:DD:DD:DD:DD:DD]\n    style H3 fill:#90EE90"
+      }
+    },
+    {
+      "id": "block_transfert_unicast",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Transfert de trame",
+      "data": {
+        "image_description": "Schéma montrant la transmission unicast via un switch. Hôte source (IP: 192.168.1.5, MAC: 00-07-E9-63-CE-53) envoie des données vers un serveur (IP: 192.168.1.200, MAC: 00-07-E9-42-AC-28) à travers un switch. Le switch commute la trame uniquement vers le port du serveur. En bas : détail de la trame Ethernet montrant MAC de destination, MAC source, IP source (192.168.1.5), IP de destination (192.168.1.200), Données utilisateur et Code de fin. Texte : 'La source utilise les adresses IP et MAC de monodiffusion (de destination) pour transmettre un paquet'.",
+        "suggested_mermaid_fallback": "graph TD\n    SRC[Hôte Source<br/>192.168.1.5] -->|Unicast| SW[Switch]\n    SW -->|Forward| DST[Serveur<br/>192.168.1.200]\n    style DST fill:#90EE90"
+      }
+    },
+    {
+      "id": "block_transfert_broadcast",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Transfert de trame",
+      "data": {
+        "image_description": "Schéma montrant la transmission broadcast via un switch. Hôte source (IP: 192.168.1.5, MAC: 00-07-E9-63-CE-53) envoie des données à tous les hôtes. Le switch diffuse la trame sur tous les ports. Texte : 'Je dois envoyer des données à tous les hôtes sur le réseau.' En bas : détail de la trame avec MAC destination FF:FF:FF:FF:FF:FF, MAC source 00-07-E9-63-CE-53, IP source 192.168.1.5, IP destination 192.168.1.255. Texte : 'La source utilise les adresses MAC et IP de diffusion (de destination) pour transférer un paquet à tous les hôtes sur le réseau'.",
+        "suggested_mermaid_fallback": "graph TD\n    SRC[Hôte Source] -->|Broadcast<br/>FF:FF:FF:FF:FF:FF| SW[Switch]\n    SW -->|Flood| H1[Hôte 1]\n    SW -->|Flood| H2[Hôte 2]\n    SW -->|Flood| H3[Hôte 3]\n    SW -->|Flood| H4[Hôte 4]\n    style SRC fill:#FF6B6B,color:#fff"
+      }
+    },
+    {
+      "id": "block_domaine_collision",
+      "type": "paragraph",
+      "section_context": "1.2 - Domaines de commutation",
+      "data": {
+        "text_content": "Les signaux d'un réseau partagé sont sensibles aux collisions. Un domaine de collision est un segment réseau où les trames de données peuvent entrer en collision les unes avec les autres. Avec un switch, chaque port constitue son propre domaine de collision, éliminant pratiquement les collisions en mode full-duplex."
+      }
+    },
+    {
+      "id": "block_domaine_collision_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Domaines de commutation",
+      "data": {
+        "image_description": "Schéma montrant une collision sur un bus. Quatre ordinateurs sont connectés à un câble bus horizontal. Deux ordinateurs émettent simultanément (flèches rouges convergent vers le centre), créant une collision représentée par une étoile rouge au centre du bus. Les signaux se propagent dans les deux directions.",
+        "suggested_mermaid_fallback": "graph LR\n    PC1[PC1] -->|Émission| BUS[Bus partagé]\n    PC2[PC2] -->|Émission| BUS\n    PC3[PC3] -.->|Réception| BUS\n    PC4[PC4] -.->|Réception| BUS\n    BUS -->|Collision| C((X))\n    style C fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_domaine_broadcast",
+      "type": "paragraph",
+      "section_context": "1.2 - Domaines de commutation",
+      "data": {
+        "text_content": "Un domaine de diffusion (broadcast domain) est un segment logique du réseau où les trames de broadcast sont propagées à tous les hôtes. Par défaut, tous les ports d'un switch appartiennent au même domaine de diffusion. L'introduction des VLANs permet de segmenter un switch physique en plusieurs domaines de diffusion logiques."
+      }
+    },
+    {
+      "id": "block_domaine_broadcast_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Domaines de commutation",
+      "data": {
+        "image_description": "Schéma montrant deux domaines de broadcast sur un même switch. En haut (fond pêche) : Broadcast Domain #1 avec H1 et H2 connectés au switch SW1. En bas (fond bleu clair) : Broadcast Domain #2 avec H3 et H4 connectés au même switch SW1. Le switch sépare les deux domaines de broadcast, illustrant le concept de VLAN.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph BD1[Broadcast Domain 1]\n        H1[H1] --- SW[SW1]\n        H2[H2] --- SW\n    end\n    subgraph BD2[Broadcast Domain 2]\n        H3[H3] --- SW\n        H4[H4] --- SW\n    end\n    style BD1 fill:#ffeaa7\n    style BD2 fill:#dfe6e9"
+      }
+    },
+    {
+      "id": "block_domaine_broadcast_routeur",
+      "type": "topology_placeholder",
+      "section_context": "1.2 - Domaines de commutation",
+      "data": {
+        "image_description": "Schéma montrant trois domaines de broadcast séparés par un routeur. Broadcast Domain #1 (fond pêche) contient H1. Broadcast Domain #2 (fond violet clair) contient H2 et le switch SW2. Broadcast Domain #3 (fond bleu clair) contient SW3 et H3. Le routeur R1 est au centre. Les flèches rouges montrent que les broadcasts de H2 sont limités à son domaine et n'atteignent pas les autres domaines grâce au routeur.",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph BD1[Broadcast Domain 1]\n        H1[H1] --- R1[Routeur R1]\n    end\n    subgraph BD2[Broadcast Domain 2]\n        H2[H2] --- SW2[SW2]\n        SW2 --- R1\n    end\n    subgraph BD3[Broadcast Domain 3]\n        SW3[SW3] --- H3[H3]\n        SW3 --- R1\n    end\n    style BD1 fill:#ffeaa7\n    style BD2 fill:#e8daef\n    style BD3 fill:#d4e6f1"
+      }
+    },
+    {
+      "id": "block_arp_intro",
+      "type": "paragraph",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "text_content": "La transmission des données repose sur la connaissance de l'adresse MAC de la destination de la couche de liaison de données. Le protocole ARP (Address Resolution Protocol) permet de résoudre une adresse IP en adresse MAC correspondante sur un réseau local."
+      }
+    },
+    {
+      "id": "block_arp_header",
+      "type": "topology_placeholder",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "image_description": "Diagramme de l'en-tête du paquet ARP encapsulé dans une trame Ethernet II. La trame contient : Ethernet_II (en-tête), ARP (payload), FCS (queue). L'en-tête ARP est détaillé sur 32 bits : Hardware Type (16 bits), Protocol Type (16 bits), Hardware Length (8 bits), Protocol Length (8 bits), Operation Code (16 bits), Source Hardware Address, Source Protocol Address, Destination Hardware Address, Destination Protocol Address. Note : 'Le paquet ARP fonctionne dans les limites de la couche de liaison de données, comme on peut le comprendre par l'absence d'en-tête IP'.",
+        "suggested_mermaid_fallback": "graph TD\n    ETH[Ethernet II Header] --> ARP[ARP Packet]\n    ARP --> FCS[FCS]\n    subgraph ARP_Header\n        HT[Hardware Type 16b]\n        PT[Protocol Type 16b]\n        HL[Hardware Length 8b]\n        PL[Protocol Length 8b]\n        OC[Operation Code 16b]\n        SHA[Source HW Addr]\n        SPA[Source Protocol Addr]\n        DHA[Dest HW Addr]\n        DPA[Dest Protocol Addr]\n    end"
+      }
+    },
+    {
+      "id": "block_arp_process",
+      "type": "paragraph",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "text_content": "Le processus ARP se déroule en plusieurs étapes : lorsqu'un hôte doit communiquer avec un autre hôte du même réseau mais ne connaît pas son adresse MAC, il envoie une requête ARP (ARP Request) en broadcast. L'hôte cible répond par une réponse ARP (ARP Reply) en unicast avec son adresse MAC. L'initiateur met alors à jour son cache ARP."
+      }
+    },
+    {
+      "id": "block_arp_request",
+      "type": "topology_placeholder",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "image_description": "Schéma montrant la requête ARP. Trois hôtes (Host A: 10.0.0.1/00-01-02-03-04-AA, Host B: 10.0.0.2/00-01-02-03-04-BB, Host C: 10.0.0.3/00-01-02-03-04-CC) connectés à un switch. Host A veut communiquer avec Host C. Host A envoie un ARP Request en broadcast (D.MAC = FF:FF:FF:FF:FF:FF, S.MAC = 00-01-02-03-04-AA, Dest IP = 10.0.0.3, Source IP = 10.0.0.1, Dest MAC = 00-00-00-00-00-00, Operation Code = Request). Le switch diffuse la requête à Host B et Host C.",
+        "suggested_mermaid_fallback": "sequenceDiagram\n    participant A as Host A<br/>10.0.0.1\n    participant SW as Switch\n    participant B as Host B<br/>10.0.0.2\n    participant C as Host C<br/>10.0.0.3\n    A->>SW: ARP Request<br/>Who has 10.0.0.3?\n    SW->>B: Broadcast\n    SW->>C: Broadcast\n    Note over B: Ignore\n    Note over C: Process"
+      }
+    },
+    {
+      "id": "block_arp_reply",
+      "type": "topology_placeholder",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "image_description": "Schéma montrant la réponse ARP. Suite à la requête, Host C répond à Host A avec un ARP Reply (D.MAC = 00-01-02-03-04-AA, S.MAC = 00-01-02-03-04-CC, Dest IP = 10.0.0.1, Source IP = 10.0.0.3, Dest MAC = 00-01-02-03-04-AA, Source MAC = 00-01-02-03-04-CC, Operation Code = Reply). Le switch commute la réponse uniquement vers Host A. Host A met à jour son cache ARP avec l'entrée : 10.0.0.3 -> 00-01-02-03-04-CC (Dynamic).",
+        "suggested_mermaid_fallback": "sequenceDiagram\n    participant A as Host A\n    participant SW as Switch\n    participant C as Host C\n    C->>SW: ARP Reply<br/>10.0.0.3 is at 00-01-02-03-04-CC\n    SW->>A: Unicast\n    Note over A: Cache ARP mis à jour"
+      }
+    },
+    {
+      "id": "block_arp_cache",
+      "type": "paragraph",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "text_content": "Le cache ARP est une table temporaire stockée sur chaque hôte qui conserve les correspondances entre adresses IP et adresses MAC récemment résolues. Cela évite d'émettre une requête ARP pour chaque communication. Les entrées dynamiques ont une durée de vie limitée (généralement quelques minutes) et sont supprimées si non utilisées."
+      }
+    },
+    {
+      "id": "block_arp_cache_cli",
+      "type": "cli_terminal",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "system": "windows",
+        "title": "Affichage du cache ARP",
+        "commands": [
+          "Host A> arp -a",
+          "",
+          "Internet Address    Physical Address      Type",
+          "10.0.0.3            00-01-02-03-04-CC     dynamic",
+          "10.0.0.2            00-01-02-03-04-BB     dynamic"
+        ]
+      }
+    },
+    {
+      "id": "block_proxy_arp",
+      "type": "paragraph",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "text_content": "Le Proxy ARP est un mécanisme par lequel un routeur répond aux requêtes ARP à la place d'un hôte situé sur un autre réseau. Cela permet à des hôtes sans passerelle par défaut configurée de communiquer avec des réseaux distants. Le routeur agit comme un proxy en répondant avec sa propre adresse MAC."
+      }
+    },
+    {
+      "id": "block_proxy_arp_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "image_description": "Schéma montrant le Proxy ARP. Host A (10.1.0.1/8) est connecté au routeur Proxy via G0/0/0 (10.1.0.2/16). Host B (10.2.0.1/8) est connecté au routeur via G0/0/1 (10.2.0.2/16). Le processus en 4 étapes : (1) Host A envoie ARP Request to 10.2.0.1. (2) Le routeur retransmet la requête ARP vers Host B. (3) Host B répond avec son MAC. (4) Le routeur répond à Host A avec le MAC de G0/0/0 (sa propre interface). Host A pense communiquer directement avec Host B.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Host A<br/>10.1.0.1/8] -->|G0/0/0| R[Routeur Proxy<br/>10.1.0.2/16<br/>10.2.0.2/16]\n    R -->|G0/0/1| B[Host B<br/>10.2.0.1/8]\n    A -.->|1. ARP Req 10.2.0.1| R\n    R -.->|2. ARP Req 10.2.0.1| B\n    B -.->|3. ARP Reply MAC B| R\n    R -.->|4. ARP Reply MAC G0/0/0| A"
+      }
+    },
+    {
+      "id": "block_arp_gratuit",
+      "type": "paragraph",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "text_content": "L'ARP gratuit (Gratuitous ARP) est une requête ARP envoyée par un hôte pour annoncer sa propre adresse IP et MAC à tous les autres hôtes du réseau. L'adresse IP source et destination sont identiques (adresse de l'émetteur) et l'adresse MAC destination est FF:FF:FF:FF:FF:FF (broadcast). Il est utilisé pour la détection de conflit d'adresses IP et pour mettre à jour les caches ARP des autres hôtes."
+      }
+    },
+    {
+      "id": "block_arp_gratuit_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.3 - Protocole ARP",
+      "data": {
+        "image_description": "Schéma montrant l'ARP Gratuit. Host A (IP: 10.0.0.1/24, MAC: 00-01-02-03-04-AA) envoie une requête ARP en broadcast (D.MAC = FF:FF:FF:FF:FF:FF, S.MAC = 00-01-02-03-04-AA, Dest IP = 10.0.0.1, Source IP = 0.0.0.0, Dest MAC = 00-00-00-00-00-00, Source MAC = 00-01-02-03-04-AA) vers le switch. Le switch diffuse vers le nuage réseau. Cette requête annonce la présence de Host A sur le réseau.",
+        "suggested_mermaid_fallback": "graph TD\n    A[Host A<br/>10.0.0.1] -->|Gratuitous ARP<br/>Dest IP = 10.0.0.1| SW[Switch]\n    SW -->|Broadcast| CLOUD[Réseau]\n    style A fill:#3498db,color:#fff"
+      }
+    },
+    {
+      "id": "block_vlan_intro",
+      "type": "paragraph",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "text_content": "Les limites des LAN traditionnels incluent l'absence de domaine de diffusion pour gérer l'expansion des réseaux locaux. Un VLAN (Virtual Local Area Network) permet un isolement logique du trafic à la couche de liaison de données. Les VLANs segmentent un réseau physique en plusieurs réseaux logiques indépendants, améliorant la sécurité et réduisant le trafic broadcast."
+      }
+    },
+    {
+      "id": "block_vlan_limites",
+      "type": "topology_placeholder",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "image_description": "Schéma montrant les limites d'un LAN sans VLAN. Un réseau avec deux switches interconnectés et plusieurs PC. Tous les PC sont dans le même domaine de broadcast. Les flèches rouges montrent que les broadcasts se propagent à travers tout le réseau, créant une congestion inutile. Texte : 'Pas de domaine de diffusion pour gérer l'expansion des réseaux locaux'.",
+        "suggested_mermaid_fallback": "graph TD\n    SW1[Switch 1] --- SW2[Switch 2]\n    SW1 --> PC1[PC1]\n    SW1 --> PC2[PC2]\n    SW2 --> PC3[PC3]\n    SW2 --> PC4[PC4]\n    SW1 -->|Broadcast| PC2\n    SW1 -->|Broadcast| SW2\n    SW2 -->|Broadcast| PC3\n    SW2 -->|Broadcast| PC4\n    style SW1 fill:#e74c3c,color:#fff\n    style SW2 fill:#e74c3c,color:#fff"
+      }
+    },
+    {
+      "id": "block_vlan_groups",
+      "type": "topology_placeholder",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "image_description": "Schéma montrant la segmentation par VLANs. Deux switches interconnectés avec des PC répartis en deux groupes (Group 1 en bleu, Group 2 en orange). Les flèches rouges montrent que les broadcasts du Group 1 ne traversent pas vers le Group 2 et vice versa. Les VLANs créent des frontières logiques de broadcast indépendantes de la topologie physique.",
+        "suggested_mermaid_fallback": "graph TD\n    SW1[Switch 1] --- SW2[Switch 2]\n    subgraph VLAN1[Group 1 - VLAN 10]\n        PC1[PC1]\n        PC2[PC2]\n        PC3[PC3]\n    end\n    subgraph VLAN2[Group 2 - VLAN 20]\n        PC4[PC4]\n        PC5[PC5]\n    end\n    SW1 --> PC1\n    SW1 --> PC4\n    SW2 --> PC2\n    SW2 --> PC3\n    SW2 --> PC5\n    style VLAN1 fill:#d4e6f1\n    style VLAN2 fill:#fdebd0"
+      }
+    },
+    {
+      "id": "block_vlan_tag",
+      "type": "paragraph",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "text_content": "Un tag VLAN est inséré dans la trame Ethernet pour distinguer les trames appartenant à différents VLANs. Le standard IEEE 802.1Q ajoute 4 bytes à la trame Ethernet : TPID (Tag Protocol Identifier) = 0x8100, PCP (Priority Code Point) 3 bits, DEI (Drop Eligible Indicator) 1 bit, et VLAN ID 12 bits permettant 4094 VLANs utilisables (0 et 4095 réservés)."
+      }
+    },
+    {
+      "id": "block_vlan_tag_structure",
+      "type": "topology_placeholder",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "image_description": "Diagramme comparatif des trames Ethernet. En haut : Untagged frame avec DMAC (6 bytes), SMAC (6 bytes), Type (2 bytes), Data (46-1500 bytes), FCS (4 bytes). En bas : Tagged frame avec DMAC (6 bytes), SMAC (6 bytes), Tag (2 bytes), Type (2 bytes), Data (46-1500 bytes), FCS (4 bytes). Zoom sur le Tag : TPID = 0x8100 (2 bytes), TCI (2 bytes) contenant PCP (3 bits), DEI (1 bit), VLAN ID (12 bits).",
+        "suggested_mermaid_fallback": "graph TD\n    subgraph Untagged\n        U1[DMAC 6B] --- U2[SMAC 6B] --- U3[Type 2B] --- U4[Data 46-1500B] --- U5[FCS 4B]\n    end\n    subgraph Tagged\n        T1[DMAC 6B] --- T2[SMAC 6B] --- T3[Tag 2B] --- T4[Type 2B] --- T5[Data 46-1500B] --- T6[FCS 4B]\n    end\n    subgraph Tag_Detail\n        TAG1[TPID 0x8100<br/>2B] --- TAG2[PCP 3b] --- TAG3[DEI 1b] --- TAG4[VLAN ID 12b]\n    end"
+      }
+    },
+    {
+      "id": "block_vlan_links",
+      "type": "paragraph",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "text_content": "Deux types de liens existent dans un environnement VLAN : les liens Access (accès) connectent les périphériques finaux à un switch et transportent le trafic d'un seul VLAN (untagged) ; les liens Trunk (troncs) interconnectent les switches et transportent le trafic de plusieurs VLANs (tagged). Le trunk représente le backbone pour la transmission du trafic VLAN entre les switches."
+      }
+    },
+    {
+      "id": "block_vlan_links_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "image_description": "Schéma montrant les liens Access et Trunk. Deux switches interconnectés par un lien Trunk (ligne noire épaisse). Chaque switch a des liens Access (lignes noires fines) vers des PC. Les PC de gauche appartiennent à VLAN2 (zone grise pointillée), les PC de droite à VLAN3 (zone grise pointillée). Le lien Trunk transporte les trames taggées des deux VLANs entre les switches.",
+        "suggested_mermaid_fallback": "graph TD\n    SW1[Switch 1] ---|Trunk| SW2[Switch 2]\n    SW1 -->|Access| PC1[PC1<br/>VLAN 2]\n    SW1 -->|Access| PC2[PC2<br/>VLAN 2]\n    SW2 -->|Access| PC3[PC3<br/>VLAN 3]\n    SW2 -->|Access| PC4[PC4<br/>VLAN 3]\n    subgraph VLAN2\n        PC1\n        PC2\n    end\n    subgraph VLAN3\n        PC3\n        PC4\n    end"
+      }
+    },
+    {
+      "id": "block_pvid",
+      "type": "paragraph",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "text_content": "Le PVID (Port VLAN ID) représente le VLAN par défaut pour chaque interface. Le PVID est défini sur VLAN 1 pour tous les ports par défaut. Lorsqu'une trame untagged arrive sur un port, le switch lui assigne le VLAN correspondant au PVID de ce port. Les ports trunk ont généralement un PVID natif pour les trames untagged reçues."
+      }
+    },
+    {
+      "id": "block_pvid_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "image_description": "Schéma montrant les PVID sur les ports. Deux switches interconnectés par un lien avec PVID1 des deux côtés. Le switch de gauche a deux ports d'accès : PVID2 (vers un PC) et PVID3 (vers un PC). Le switch de droite a également PVID2 et PVID3 sur ses ports d'accès. Cela montre que chaque port d'accès est assigné à un VLAN spécifique via son PVID.",
+        "suggested_mermaid_fallback": "graph TD\n    SW1[Switch 1] ---|PVID 1| SW2[Switch 2]\n    SW1 -->|PVID 2| PC1[PC1]\n    SW1 -->|PVID 3| PC2[PC2]\n    SW2 -->|PVID 2| PC3[PC3]\n    SW2 -->|PVID 3| PC4[PC4]"
+      }
+    },
+    {
+      "id": "block_vlan_assignment",
+      "type": "table",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "title": "Méthodes d'affectation des VLANs",
+        "headers": [
+          "Méthode",
+          "Critère",
+          "Exemple"
+        ],
+        "rows": [
+          [
+            "Port based",
+            "Numéro de port du switch",
+            "G0/0/1, G0/0/7 → VLAN 5 ; G0/0/2, G0/0/9 → VLAN 10"
+          ],
+          [
+            "MAC based",
+            "Adresse MAC de l'hôte",
+            "00-01-02-03-04-AA → VLAN 5 ; 00-01-02-03-04-BB → VLAN 10"
+          ],
+          [
+            "IP Subnet based",
+            "Sous-réseau IP",
+            "10.0.1.* → VLAN 5 ; 10.0.2.* → VLAN 10"
+          ],
+          [
+            "Protocol based",
+            "Type de protocole",
+            "IP → VLAN 5 ; IPX → VLAN 10"
+          ],
+          [
+            "Policy based",
+            "Combinaison de critères",
+            "10.0.1.* + G0/0/1 + MAC → VLAN 5"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "block_vlan_assignment_tip",
+      "type": "alert_tip",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "icon": "lightbulb",
+        "title": "Méthode d'affectation par défaut",
+        "text_content": "L'affectation VLAN basée sur le port (Port based) est la méthode d'affectation par défaut et la plus couramment utilisée. Elle est simple à configurer et à maintenir. Les méthodes MAC based et Policy based offrent plus de flexibilité mais sont plus complexes à gérer dans les grands réseaux."
+      }
+    },
+    {
+      "id": "block_vlan_limites_detail",
+      "type": "paragraph",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "text_content": "Les VLANs visent à limiter la taille du domaine de diffusion grâce à l'implémentation d'isolation logique. Les VLANs isolent les trames de broadcast, empêchant leur propagation entre différents VLANs. Cela réduit la congestion du réseau, améliore la sécurité en segmentant les départements, et facilite la gestion des politiques réseau."
+      }
+    },
+    {
+      "id": "block_routage_inter_vlan",
+      "type": "paragraph",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "text_content": "Le routage entre les VLANs est nécessaire pour permettre la communication entre des hôtes situés dans des VLANs différents. Les trames VLAN sont acheminées au-dessus d'un lien de tronc (trunk) pour la conservation de port. Un routeur ou un switch Layer 3 est requis pour effectuer le routage inter-VLAN. Chaque VLAN correspond à un sous-réseau IP distinct."
+      }
+    },
+    {
+      "id": "block_routage_inter_vlan_visual",
+      "type": "topology_placeholder",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "image_description": "Schéma montrant le routage inter-VLAN. Un routeur RTA est connecté à un switch SWA. Host A est dans VLAN 2 (ovale pointillé bleu) et Host B dans VLAN 3 (ovale pointillé bleu). Les flèches rouges en pointillés montrent le chemin du trafic : Host A envoie une trame vers le switch SWA, qui la transmet au routeur RTA via le trunk. Le routeur effectue le routage et renvoie la trame vers SWA, qui la transmet à Host B dans VLAN 3.",
+        "suggested_mermaid_fallback": "graph TD\n    RTA[Routeur RTA] -->|Trunk| SWA[Switch SWA]\n    SWA -->|VLAN 2| HA[Host A]\n    SWA -->|VLAN 3| HB[Host B]\n    HA -.->|1. Trame VLAN 2| SWA\n    SWA -.->|2. Vers RTA| RTA\n    RTA -.->|3. Routage| SWA\n    SWA -.->|4. Trame VLAN 3| HB\n    style HA fill:#d4e6f1\n    style HB fill:#d4e6f1"
+      }
+    },
+    {
+      "id": "block_vlan_isolation",
+      "type": "topology_placeholder",
+      "section_context": "1.4 - Principe de fonctionnement des VLANs",
+      "data": {
+        "image_description": "Schéma montrant l'isolation VLAN sur un switch unique. Le switch SWA a quatre ports : G0/0/1 vers Host A (10.0.1.1), G0/0/2 vers Host B (10.0.2.1), G0/0/7 vers Host C (10.0.1.2), G0/0/9 vers Host D (10.0.2.2). Une ligne rouge en pointillés verticale sépare le switch en deux zones : VLAN 100 (gauche) avec Host A et Host C, et VLAN 200 (droite) avec Host B et Host D. Les hôtes du même VLAN peuvent communiquer, mais pas avec l'autre VLAN.",
+        "suggested_mermaid_fallback": "graph TD\n    SWA[Switch SWA]\n    SWA -->|G0/0/1| HA[Host A<br/>10.0.1.1]\n    SWA -->|G0/0/2| HB[Host B<br/>10.0.2.1]\n    SWA -->|G0/0/7| HC[Host C<br/>10.0.1.2]\n    SWA -->|G0/0/9| HD[Host D<br/>10.0.2.2]\n    subgraph VLAN100[VLAN 100]\n        HA\n        HC\n    end\n    subgraph VLAN200[VLAN 200]\n        HB\n        HD\n    end\n    style VLAN100 fill:#d4e6f1\n    style VLAN200 fill:#fdebd0"
+      }
+    }
+  ],
+  "questions_revision": [
+    {
+      "id": "q_1",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quels sont les trois types principaux de switches selon leur architecture ?",
+      "options": [
+        "Fixe, Modulaire, Empilable",
+        "Layer 1, Layer 2, Layer 3",
+        "Access, Distribution, Core",
+        "Managed, Unmanaged, Smart"
+      ],
+      "reponse_correcte": "Fixe, Modulaire, Empilable",
+      "explication": "Selon le document, les trois types de switches sont : à configuration fixe (ports prédéfinis), à configuration modulaire (châssis avec slots), et à configuration empilable (interconnectés pour former une unité logique)."
+    },
+    {
+      "id": "q_2",
+      "difficulty": "easy",
+      "bloom_level": "remembering",
+      "question": "Quel élément de la trame Ethernet permet au switch d'identifier les nœuds participant à l'échange ?",
+      "options": [
+        "L'adresse IP",
+        "Les adresses MAC de destination et source",
+        "Le champ Type",
+        "Le FCS"
+      ],
+      "reponse_correcte": "Les adresses MAC de destination et source",
+      "explication": "Le document précise que les éléments de la trame Ethernet qui permettent d'identifier les nœuds participant à l'échange sont les adresses MAC (Media Access Control) de destination et source."
+    },
+    {
+      "id": "q_3",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la différence fondamentale entre un domaine de collision et un domaine de diffusion (broadcast domain) ?",
+      "options": [
+        "Il n'y a pas de différence, ce sont des synonymes",
+        "Un domaine de collision concerne les collisions de trames, un domaine de diffusion concerne la portée des broadcasts",
+        "Le domaine de collision est plus grand que le domaine de diffusion",
+        "Le domaine de diffusion n'existe que dans les réseaux sans fil"
+      ],
+      "reponse_correcte": "Un domaine de collision concerne les collisions de trames, un domaine de diffusion concerne la portée des broadcasts",
+      "explication": "Un domaine de collision est un segment où les trames peuvent entrer en collision (réduit à un port par switch en full-duplex). Un domaine de diffusion est un segment logique où les broadcasts sont propagés à tous les hôtes. Les VLANs permettent de segmenter les domaines de diffusion."
+    },
+    {
+      "id": "q_4",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Dans le processus ARP, quel type de trame est utilisé pour la requête ARP initiale ?",
+      "options": [
+        "Unicast",
+        "Broadcast",
+        "Multicast",
+        "Anycast"
+      ],
+      "reponse_correcte": "Broadcast",
+      "explication": "La requête ARP (ARP Request) est envoyée en broadcast (D.MAC = FF:FF:FF:FF:FF:FF) car l'initiateur ne connaît pas l'adresse MAC du destinataire. Seul l'hôte possédant l'adresse IP recherchée répond avec une réponse ARP en unicast."
+    },
+    {
+      "id": "q_5",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quel est le rôle du Proxy ARP ?",
+      "options": [
+        "Remplacer le serveur DNS",
+        "Permettre à un routeur de répondre aux requêtes ARP pour un hôte d'un autre réseau",
+        "Chiffrer les communications ARP",
+        "Empêcher les attaques ARP poisoning"
+      ],
+      "reponse_correcte": "Permettre à un routeur de répondre aux requêtes ARP pour un hôte d'un autre réseau",
+      "explication": "Le Proxy ARP permet à un routeur de répondre aux requêtes ARP à la place d'un hôte situé sur un autre réseau. Le routeur répond avec sa propre adresse MAC, permettant ainsi la communication inter-réseaux pour des hôtes sans passerelle configurée."
+    },
+    {
+      "id": "q_6",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un administrateur configure un switch avec VLANs. Le port G0/0/1 est configuré en mode access avec PVID 10. Une trame untagged arrive sur ce port. Quel VLAN lui sera assigné ?",
+      "options": [
+        "VLAN 1 (défaut)",
+        "VLAN 10 (PVID du port)",
+        "Aucun VLAN, la trame sera rejetée",
+        "VLAN natif du trunk"
+      ],
+      "reponse_correcte": "VLAN 10 (PVID du port)",
+      "explication": "Le PVID (Port VLAN ID) représente le VLAN par défaut pour chaque interface. Lorsqu'une trame untagged arrive sur un port, le switch lui assigne le VLAN correspondant au PVID de ce port. Dans ce cas, le PVID est 10, donc la trame sera assignée au VLAN 10."
+    },
+    {
+      "id": "q_7",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Dans une trame 802.1Q tagged, quelle est la valeur du champ TPID (Tag Protocol Identifier) ?",
+      "options": [
+        "0x0800",
+        "0x0806",
+        "0x8100",
+        "0x05DC"
+      ],
+      "reponse_correcte": "0x8100",
+      "explication": "Le champ TPID (Tag Protocol Identifier) dans une trame 802.1Q a la valeur fixe 0x8100. Cette valeur identifie la trame comme étant une trame VLAN taggée. Les valeurs 0x0800 et 0x0806 correspondent respectivement à IPv4 et ARP dans le champ Type d'Ethernet II."
+    },
+    {
+      "id": "q_8",
+      "difficulty": "hard",
+      "bloom_level": "application",
+      "question": "Un technicien observe que deux hôtes dans le même VLAN mais sur des switches différents ne peuvent pas communiquer. Les liens inter-switch sont configurés en mode access. Quel est le problème probable ?",
+      "options": [
+        "Les hôtes ont des adresses IP dans des sous-réseaux différents",
+        "Le lien inter-switch devrait être configuré en mode trunk pour transporter les trames taggées",
+        "Le cache ARP est plein",
+        "Les switches ne supportent pas les VLANs"
+      ],
+      "reponse_correcte": "Le lien inter-switch devrait être configuré en mode trunk pour transporter les trames taggées",
+      "explication": "Pour que les VLANs s'étendent sur plusieurs switches, les liens inter-switch doivent être configurés en mode trunk. Un lien trunk transporte les trames taggées de plusieurs VLANs, tandis qu'un lien access ne transporte que le trafic d'un seul VLAN (untagged). Sans trunk, les trames VLAN ne peuvent pas traverser d'un switch à l'autre."
+    },
+    {
+      "id": "q_9",
+      "difficulty": "medium",
+      "bloom_level": "comprehension",
+      "question": "Quelle est la méthode d'affectation VLAN la plus couramment utilisée et recommandée par défaut ?",
+      "options": [
+        "MAC based",
+        "IP Subnet based",
+        "Port based",
+        "Policy based"
+      ],
+      "reponse_correcte": "Port based",
+      "explication": "Selon le document, l'affectation VLAN basée sur le port (Port based) est la méthode d'affectation par défaut et la plus couramment utilisée. Elle consiste à assigner un VLAN spécifique à chaque port physique du switch."
+    },
+    {
+      "id": "q_10",
+      "difficulty": "hard",
+      "bloom_level": "analysis",
+      "question": "Un hôte envoie un ARP Gratuit avec Source IP = 10.0.0.1 et Dest IP = 10.0.0.1. Quel est l'objectif principal de cette requête ?",
+      "options": [
+        "Résoudre l'adresse MAC de 10.0.0.1",
+        "Annoncer sa présence sur le réseau et détecter les conflits d'adresses IP",
+        "Demander l'adresse MAC de la passerelle par défaut",
+        "Initialiser une connexion TCP"
+      ],
+      "reponse_correcte": "Annoncer sa présence sur le réseau et détecter les conflits d'adresses IP",
+      "explication": "L'ARP Gratuit est une requête ARP où l'adresse IP source et destination sont identiques (adresse de l'émetteur). Il sert à : (1) annoncer la présence de l'hôte sur le réseau en mettant à jour les caches ARP des autres hôtes, et (2) détecter les conflits d'adresses IP (si une réponse est reçue, l'adresse est déjà utilisée)."
+    }
+  ]
+}
